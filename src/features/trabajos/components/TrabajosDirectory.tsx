@@ -14,11 +14,19 @@ export function TrabajosDirectory({
   selectedId,
   onSelect,
   disabled,
+  onNew,
+  onEdit,
+  onAnnul,
+  isAdmin,
 }: {
   directory: TrabajosDirectoryState
   selectedId?: string
   onSelect: (trabajo: Trabajo) => void
   disabled: boolean
+  onNew: () => void
+  onEdit: (trabajo: Trabajo) => void
+  onAnnul: (trabajo: Trabajo) => void
+  isAdmin: boolean
 }) {
   const {
     result,
@@ -76,6 +84,14 @@ export function TrabajosDirectory({
             ))}
           </select>
         </div>
+        <button
+          type="button"
+          className="button-primary trabajos-new"
+          onClick={onNew}
+          disabled={disabled}
+        >
+          + Nuevo trabajo
+        </button>
       </div>
       <div className="trabajos-resumen" aria-live="polite">
         <span>
@@ -115,11 +131,13 @@ export function TrabajosDirectory({
               <thead>
                 <tr>
                   <th scope="col">Trabajo</th>
+                  <th scope="col">Cliente</th>
                   <th scope="col">Fecha</th>
                   <th scope="col">Servicio</th>
                   <th scope="col">Horas</th>
                   <th scope="col">Total</th>
                   <th scope="col">Estado</th>
+                  <th scope="col">Acciones</th>
                 </tr>
               </thead>
               <tbody>
@@ -136,18 +154,40 @@ export function TrabajosDirectory({
                         <span className="trabajo-mark">
                           <Icon name="briefcase" size={16} />
                         </span>
-                        <span>
-                          {trabajo.codigoTrabajo}{' '}
-                          <small aria-hidden="true">{trabajo.nombreCliente}</small>
-                        </span>
+                        <span>{trabajo.codigoTrabajo} </span>
                       </button>
                     </td>
+                    <td className="trabajo-cliente-cell">{trabajo.nombreCliente}</td>
                     <td>{formatearFecha(trabajo.fechaTrabajo)}</td>
                     <td>{trabajo.tipoServicio}</td>
                     <td>{formatearHoras(trabajo.cantidadHoras)}</td>
                     <td className="trabajo-total-cell">{formatearMoneda(trabajo.montoTotal)}</td>
                     <td>
                       <span className={claseEstadoTrabajo(trabajo.estado)}>{trabajo.estado}</span>
+                    </td>
+                    <td>
+                      <div className="trabajo-row-actions">
+                        {trabajo.estado !== 'Anulado' && (
+                          <button
+                            type="button"
+                            disabled={disabled}
+                            aria-label={`Editar ${trabajo.codigoTrabajo}`}
+                            onClick={() => onEdit(trabajo)}
+                          >
+                            <Icon name="edit" size={17} />
+                          </button>
+                        )}
+                        {isAdmin && trabajo.estado !== 'Anulado' && trabajo.montoAbonado === 0 && (
+                          <button
+                            type="button"
+                            disabled={disabled}
+                            aria-label={`Anular ${trabajo.codigoTrabajo}`}
+                            onClick={() => onAnnul(trabajo)}
+                          >
+                            <Icon name="trash" size={17} />
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}

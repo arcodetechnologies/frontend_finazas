@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 finanzas_backend=$(cd "${1:-${EASY_FINANZAS_BACKEND_DIR:-../backend_finanzas}}" && pwd)
+if [[ "$#" -gt 0 ]]; then shift; fi
 [[ -f "$finanzas_backend/EasyFinanzas.Api.csproj" ]] || { printf '%s\n' 'Indica el checkout independiente del backend.' >&2; exit 1; }
 finanzas_prefix="easy-finanzas-e2e-$$"
 finanzas_network="$finanzas_prefix-net"
@@ -50,7 +51,7 @@ for finanzas_attempt in {1..60}; do
   sleep 0.5
 done
 [[ "$finanzas_ready" == true ]] || { printf '%s\n' 'El entorno integrado no está listo.' >&2; exit 1; }
-E2E_BASE_URL="$finanzas_url" npx playwright test --config playwright.fullstack.config.ts
+E2E_BASE_URL="$finanzas_url" npx playwright test --config playwright.fullstack.config.ts "$@"
 # Comprueba que readiness detecta una caída real de PostgreSQL y liveness conserva su significado.
 docker stop "$finanzas_db" >/dev/null
 docker exec "$finanzas_web" wget -q -O /dev/null "http://$finanzas_api:8080/health"

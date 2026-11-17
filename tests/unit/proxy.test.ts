@@ -92,6 +92,12 @@ it('permite las rutas de trabajos y cuentas y bloquea variantes no previstas', a
     '/api/cuentas',
     '/api/cuentas/00000000-0000-4000-8000-000000000001',
     '/api/cuentas/00000000-0000-4000-8000-000000000001/estado',
+    '/api/cuentas/00000000-0000-4000-8000-000000000001/movimientos',
+    '/api/abonos',
+    '/api/estadisticas/trabajos',
+    '/api/estadisticas/resumen',
+    '/api/abonos/00000000-0000-4000-8000-000000000001',
+    '/api/abonos/00000000-0000-4000-8000-000000000001/anular',
   ]
   for (const path of permitidas) {
     const { req, res } = request(path)
@@ -105,6 +111,7 @@ it('permite las rutas de trabajos y cuentas y bloquea variantes no previstas', a
     '/api/trabajos/00000000-0000-4000-8000-000000000001/otro',
     '/api/cuentas/xyz',
     '/api/cuentas/00000000-0000-4000-8000-000000000001/saldo',
+    '/api/abonos/00000000-0000-4000-8000-000000000001/editar',
   ]
   for (const path of bloqueadas) {
     const { req, res } = request(path)

@@ -14,6 +14,20 @@ import {
 import type { Cuenta, Trabajo } from '../../src/features/trabajos/types'
 import { TrabajosPage } from '../../src/pages/TrabajosPage'
 
+vi.mock('../../src/features/estadisticas/api/estadisticasApi', () => ({
+  obtenerEstadisticasTrabajos: vi.fn().mockResolvedValue({
+    totalTrabajos: 0,
+    conSaldo: 0,
+    pagados: 0,
+    pendientes: 0,
+    parciales: 0,
+    anulados: 0,
+    facturado: 0,
+    cobrado: 0,
+    porCobrar: 0,
+  }),
+}))
+
 vi.mock('../../src/features/trabajos/api/trabajosApi', () => ({
   listarTrabajos: vi.fn(),
   obtenerSiguienteCodigo: vi.fn(),

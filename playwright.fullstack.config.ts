@@ -9,6 +9,9 @@ export default defineConfig({
   retries: 0,
   reporter: 'list',
   use: {
+    actionTimeout: 10000,
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
     baseURL: process.env.E2E_BASE_URL,
     reducedMotion: 'reduce',
     launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH },

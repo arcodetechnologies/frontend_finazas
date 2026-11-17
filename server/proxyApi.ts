@@ -11,7 +11,7 @@ export async function proxyApi(request: ApiRequest, response: ServerResponse) {
   }
   const path = new URL(request.url || '/', 'http://localhost')
   if (
-    !/^\/api\/(auth\/(login|refresh|logout|me)|clientes(?:\/[0-9a-f-]+(?:\/estado)?)?|trabajos(?:\/siguiente-codigo|\/[0-9a-f-]+(?:\/anular)?)?|cuentas(?:\/[0-9a-f-]+(?:\/estado)?)?)$/i.test(
+    !/^\/api\/(auth\/(login|refresh|logout|me)|estadisticas\/(?:trabajos|resumen)|clientes(?:\/[0-9a-f-]+(?:\/estado)?)?|trabajos(?:\/siguiente-codigo|\/[0-9a-f-]+(?:\/anular)?)?|cuentas(?:\/[0-9a-f-]+(?:\/(?:estado|movimientos))?)?|abonos(?:\/[0-9a-f-]+(?:\/anular)?)?)$/i.test(
       path.pathname,
     )
   )

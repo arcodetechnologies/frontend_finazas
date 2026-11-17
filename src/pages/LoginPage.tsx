@@ -1,8 +1,8 @@
 import { LoginForm } from '../features/auth/components/LoginForm'
 import { useAuth } from '../features/auth/hooks/useAuth'
+import { LoginIllustration } from '../features/auth/components/LoginIllustration'
+import { Icon } from '../shared/ui/Icon'
 import './LoginPage.css'
-
-const currentYear = new Date().getFullYear()
 
 export function LoginPage() {
   const { notice } = useAuth()
@@ -15,18 +15,23 @@ export function LoginPage() {
           </div>
           <span>Easy Finanzas</span>
         </div>
-        <div className="brand-message">
-          <p className="eyebrow">CONTROL FINANCIERO</p>
-          <h1>
-            Tu negocio,
-            <br />
-            en orden.
-          </h1>
-          <p className="brand-description">
-            Una forma sencilla de mantener tus cuentas y tu trabajo bajo control.
-          </p>
+        <div className="brand-content">
+          <div className="brand-message">
+            <p className="eyebrow">CONTROL FINANCIERO</p>
+            <h1>
+              Tu negocio, <br />
+              en orden.
+            </h1>
+            <p className="brand-description">
+              Una forma sencilla de mantener tus cuentas y tu trabajo bajo control.
+            </p>
+          </div>
+          <LoginIllustration />
         </div>
-        <p className="brand-footer">Claro, práctico y hecho para el día a día.</p>
+        <p className="brand-footer">
+          <Icon name="shield" size={30} />
+          Claro, práctico y hecho para el día a día.
+        </p>
       </aside>
       <section aria-labelledby="login-title" className="login-panel">
         <div className="login-card">
@@ -45,7 +50,6 @@ export function LoginPage() {
             Si no tienes acceso, solicita ayuda a la persona administradora.
           </p>
         </div>
-        <p className="copyright">© {currentYear} Easy Finanzas</p>
       </section>
     </main>
   )

@@ -56,6 +56,53 @@ export async function mockApi(page: Page, role = 'Admin') {
       }
       if (state.expired) return route.fulfill({ status: 401, json: {} })
       if (url.pathname === '/api/auth/me') return route.fulfill({ json: user })
+      if (url.pathname === '/api/estadisticas/trabajos') {
+        let items = state.works
+        const search = url.searchParams.get('search')?.toLowerCase()
+        if (search)
+          items = items.filter((w) =>
+            [w.codigoTrabajo, w.nombreCliente, w.descripcion].some((value) =>
+              value?.toLowerCase().includes(search),
+            ),
+          )
+        const estado = url.searchParams.get('estado'),
+          tipo = url.searchParams.get('tipoServicio')
+        if (estado) items = items.filter((w) => w.estado === estado)
+        if (tipo) items = items.filter((w) => w.tipoServicio === tipo)
+        const active = items.filter((w) => w.estado !== 'Anulado')
+        return route.fulfill({
+          json: {
+            totalTrabajos: items.length,
+            conSaldo: items.filter(
+              (w) => (w.estado === 'Pendiente' || w.estado === 'Parcial') && w.saldoPendiente > 0,
+            ).length,
+            pagados: items.filter((w) => w.estado === 'Pagado').length,
+            pendientes: items.filter((w) => w.estado === 'Pendiente').length,
+            parciales: items.filter((w) => w.estado === 'Parcial').length,
+            anulados: items.filter((w) => w.estado === 'Anulado').length,
+            facturado: active.reduce((s, w) => s + w.montoTotal, 0),
+            cobrado: active.reduce((s, w) => s + w.montoAbonado, 0),
+            porCobrar: active.reduce((s, w) => s + w.saldoPendiente, 0),
+          },
+        })
+      }
+      if (url.pathname === '/api/estadisticas/resumen')
+        return route.fulfill({
+          json: {
+            saldoDisponible: state.accounts
+              .filter((c) => c.activa)
+              .reduce((s, c) => s + c.saldoActual, 0),
+            porCobrar: state.works
+              .filter((w) => w.estado !== 'Anulado')
+              .reduce((s, w) => s + w.saldoPendiente, 0),
+            ingresosNetosMes: state.works.reduce((s, w) => s + w.montoAbonado, 0),
+            gastosMes: 0,
+            periodoDesde: '2026-11-01',
+            periodoHasta: '2026-11-30',
+            actualizadoEn: new Date().toISOString(),
+          },
+        })
+
       if (url.pathname === '/api/clientes' && method === 'POST') {
         const cliente = {
           ...body,

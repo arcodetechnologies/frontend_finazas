@@ -13,6 +13,7 @@ export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [showHelp, setShowHelp] = useState(false)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -39,23 +40,27 @@ export function LoginForm() {
     <form className="login-form" onSubmit={handleSubmit} aria-busy={isSubmitting}>
       <div className="field-group">
         <label htmlFor="email">Correo electrónico</label>
-        <input
-          autoComplete="username"
-          id="email"
-          name="email"
-          type="email"
-          required
-          maxLength={150}
-          placeholder="nombre@ejemplo.com"
-          value={email}
-          disabled={isSubmitting}
-          aria-describedby={error ? 'login-error' : undefined}
-          onChange={(event) => setEmail(event.target.value)}
-        />
+        <div className="login-input">
+          <Icon name="mail" size={23} className="login-input-icon" />
+          <input
+            autoComplete="username"
+            id="email"
+            name="email"
+            type="email"
+            required
+            maxLength={150}
+            placeholder="nombre@ejemplo.com"
+            value={email}
+            disabled={isSubmitting}
+            aria-describedby={error ? 'login-error' : undefined}
+            onChange={(event) => setEmail(event.target.value)}
+          />
+        </div>
       </div>
       <div className="field-group">
         <label htmlFor="password">Contraseña</label>
-        <div className="password-field">
+        <div className="login-input password-field">
+          <Icon name="lock" size={23} className="login-input-icon" />
           <input
             autoComplete="current-password"
             id="password"
@@ -76,10 +81,27 @@ export function LoginForm() {
             aria-pressed={showPassword}
             onClick={() => setShowPassword(!showPassword)}
           >
-            <Icon name={showPassword ? 'eyeOff' : 'eye'} size={19} />
+            <Icon name={showPassword ? 'eyeOff' : 'eye'} size={23} />
           </button>
         </div>
       </div>
+      <div className="login-assistance">
+        <button
+          type="button"
+          className="login-help-button"
+          aria-expanded={showHelp}
+          aria-controls="login-help"
+          onClick={() => setShowHelp(!showHelp)}
+        >
+          ¿Olvidaste tu contraseña?
+        </button>
+      </div>
+      {showHelp && (
+        <p className="login-help" id="login-help" role="status">
+          Solicita a la persona administradora que restablezca tu contraseña para recuperar el
+          acceso.
+        </p>
+      )}
       {error && (
         <p className="form-error" id="login-error" role="alert">
           {error}

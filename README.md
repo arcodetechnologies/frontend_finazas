@@ -5,11 +5,14 @@ React, Vite y TypeScript. Repositorio independiente del backend, preparado para 
 ## Organización
 
 - `src/app`: composición, rutas y layout.
-- `src/pages`: login, dashboard, clientes y trabajos.
+- `src/pages`: login, dashboard, clientes, trabajos, abonos y cuentas.
 - `src/features/auth`: login, recuperación y renovación de sesión.
 - `src/features/clientes`: API, formulario, directorio, detalle y hooks.
 - `src/features/trabajos`: API, catálogos, editor, formulario, directorio, detalle y cálculo de vista previa.
-- `src/shared`: cliente HTTP e iconos.
+- `src/features/abonos`: registro, historial, detalle y anulación de cobros.
+- `src/features/cuentas`: cuentas, saldo inicial opcional y libro de movimientos.
+- `src/features/estadisticas`: contratos y consultas de agregados calculados por la API.
+- `src/shared`: cliente HTTP, iconos, tarjetas de indicadores, paginación y carga remota cancelable.
 - `api/[...path].ts` y `server/proxyApi.ts`: proxy del servidor de Vercel; nunca se integran en el bundle del navegador.
 - `tests/unit`, `tests/e2e`, `tests/fullstack`: pruebas de componentes, navegador y sistema real.
 
@@ -42,9 +45,13 @@ No se guardan tokens, contraseñas ni perfiles en `localStorage` o `sessionStora
 El backend usa un almacén acotado en memoria y una réplica. Reiniciar o desplegar la API exige entrar de nuevo. Consulta el README del backend antes de ampliar réplicas. Recuperación de contraseñas queda fuera del alcance actual.
 
 - `/login`: validación, mostrar/ocultar contraseña, errores y cuenta regresiva de `Retry-After`.
-- `/dashboard`: perfil real y acceso a clientes y trabajos; los indicadores financieros pendientes aparecen sin cifras ficticias.
+- `/dashboard`: perfil, acceso a los módulos y resumen financiero real: saldo disponible, por cobrar, ingresos netos y gastos del mes de Costa Rica.
 - `/clientes`: búsqueda, filtros, paginación, registro, edición y activación/desactivación para Admin. Los permisos también se comprueban en la API.
 - `/trabajos`: directorio con búsqueda, filtros por estado y servicio, registro, edición y anulación para Admin. El formulario separa horas completas y minutos (`00` a `59`), calcula la vista previa con céntimos enteros para coincidir con el redondeo decimal del backend y valida los límites monetarios antes de enviar. El buscador de clientes consulta todos los clientes activos, con resultados limitados a 100 por búsqueda y conservando la selección actual. El pago inmediato crea el abono y actualiza la cuenta en una sola operación; permite crear una cuenta inline cuando el usuario es Admin. Un trabajo con pagos solo admite editar la descripción, y anular conserva el historial. La ruta permite recarga directa en Nginx y Vercel.
+- `/abonos`: búsqueda de trabajos con deuda, registro sin duplicar el mismo intento, vista previa del saldo restante, historial filtrado y anulación con motivo para Admin. Permite crear una cuenta con saldo inicial opcional desde un diálogo que conserva el formulario del abono.
+- `/cuentas`: registro con monto inicial opcional, renombrado, activación y desactivación para Admin, consulta de saldo y movimientos con fechas y paginación. Renombrar conserva el saldo; la apertura queda en el libro de movimientos.
+
+Inicio y Trabajos reutilizan `StatCards`. Los indicadores de trabajos provienen de `/api/estadisticas/trabajos`, comparten los filtros del listado y abarcan todos los resultados, independientemente de la página visible. El resumen proviene de `/api/estadisticas/resumen`; las aperturas cuentan en el saldo, pero no como ingresos. Durante la carga se muestra una espera y los errores permiten reintentar. Los estados de los trabajos representan su cobro: Pendiente, Parcial, Pagado y Anulado.
 
 ## Docker independiente
 
@@ -89,7 +96,7 @@ Conecta **este repositorio frontend** como proyecto Vercel independiente:
 | `VITE_API_URL`    | `/api` o sin definir                                        |
 | `RAILWAY_API_URL` | `https://tu-api.up.railway.app`, variable solo del servidor |
 
-Vercel compila Vite y ejecuta la función `api/[...path].ts`. Esta función reenvía únicamente rutas de autenticación, clientes, trabajos y cuentas, preserva la cookie y `Retry-After`, limita el tamaño de la solicitud y rechaza destinos sin HTTPS. No reenvía otras cookies del sitio ni cabeceras de IP suministradas por el navegador. El origen del navegador debe coincidir con `Cors__FrontendOrigin` del backend. Cada entorno Preview necesita una configuración de origen explícita; no uses comodines.
+Vercel compila Vite y ejecuta la función `api/[...path].ts`. Esta función reenvía únicamente las rutas permitidas de autenticación, clientes, trabajos, abonos, cuentas y estadísticas, preserva la cookie y `Retry-After`, limita el tamaño de la solicitud y rechaza destinos sin HTTPS. No reenvía otras cookies del sitio ni cabeceras de IP suministradas por el navegador. El origen del navegador debe coincidir con `Cors__FrontendOrigin` del backend. Cada entorno Preview necesita una configuración de origen explícita; no uses comodines.
 
 `RAILWAY_API_URL` nunca lleva prefijo `VITE_`. No agregues contraseñas, claves JWT ni la conexión de Neon al frontend. La cookie se recibe desde el dominio del frontend a través del proxy, evitando cookies de terceros entre plataformas. Los repositorios, compilaciones y despliegues siguen separados. No se ha publicado nada desde este trabajo local.
 
@@ -113,8 +120,8 @@ bash scripts/test-fullstack.sh ../backend_finanzas
 
 - `check`: tipos de app, proxy y pruebas; lint, formato, pruebas unitarias y compilación.
 - `test:e2e`: recorridos rápidos con API simulada, accesibilidad y versiones escritorio/móvil en un servidor aislado en 4174.
-- `smoke-docker.sh`: frontend independiente sin API, rutas, cabeceras, error controlado y usuario sin privilegios.
-- `test-fullstack.sh`: recibe el checkout independiente del backend; crea dos imágenes y un PostgreSQL temporal sin puertos de base publicados. Aplica migraciones y crea una cuenta exclusivamente en esa base. Prueba login, cookie HttpOnly, recarga, clientes persistidos, creación de trabajo con cuenta y pago inmediato, cálculo de totales, saldo de cuenta y revocación en escritorio/móvil. Después detiene PostgreSQL para comprobar readiness. No lee `.env`, no accede a Neon y elimina contenedores, imágenes y red de prueba al salir.
+- `smoke-docker.sh`: frontend independiente sin API, rutas, cabeceras, error controlado y usuario sin privilegios. Nginx limita la resolución DNS a un segundo para responder 503 dentro del tiempo del chequeo cuando falta la API; los fallos incluyen diagnóstico del contenedor.
+- `test-fullstack.sh`: recibe el checkout independiente del backend; crea dos imágenes y un PostgreSQL temporal sin puertos de base publicados. Aplica migraciones y crea una cuenta exclusivamente en esa base. Prueba login, cookie HttpOnly, recarga, clientes persistidos, trabajos y pago inmediato, aperturas, abonos parciales y completos, anulaciones, movimientos y estadísticas en escritorio/móvil. Después detiene PostgreSQL para comprobar readiness. No lee `.env`, no accede a Neon y elimina contenedores, imágenes y red de prueba al salir.
 
 Para usar Chrome instalado en Linux:
 

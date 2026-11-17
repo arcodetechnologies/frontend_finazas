@@ -7,7 +7,9 @@
     { "source": "/login", "destination": "/index.html" },
     { "source": "/dashboard", "destination": "/index.html" },
     { "source": "/clientes", "destination": "/index.html" },
-    { "source": "/trabajos", "destination": "/index.html" }
+    { "source": "/trabajos", "destination": "/index.html" },
+    { "source": "/abonos", "destination": "/index.html" },
+    { "source": "/cuentas", "destination": "/index.html" }
   ],
   "headers": [
     {

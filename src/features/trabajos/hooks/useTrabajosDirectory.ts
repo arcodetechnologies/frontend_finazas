@@ -82,6 +82,7 @@ export function useTrabajosDirectory(token: string) {
     setTipoServicio,
     setPage,
     refresh,
+    revision,
   }
 }
 

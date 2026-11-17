@@ -1,13 +1,8 @@
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { useAuth } from '../../features/auth/hooks/useAuth'
 import { Icon } from '../../shared/ui/Icon'
-import type { IconName } from '../../shared/ui/Icon'
 import './AppLayout.css'
-
-const upcoming: { name: string; icon: IconName }[] = [
-  { name: 'Abonos', icon: 'incoming' },
-  { name: 'Cuentas y cajas', icon: 'wallet' },
-]
+import './WorkspaceTheme.css'
 
 export function AppLayout() {
   const { session, signOut } = useAuth()
@@ -28,7 +23,9 @@ export function AppLayout() {
       </a>
       <aside className="sidebar" aria-label="Navegación principal">
         <NavLink className="dashboard-brand" to="/dashboard">
-          <span className="dashboard-brand-mark">EF</span>
+          <span className="dashboard-brand-mark">
+            <Icon name="chart" size={27} />
+          </span>
           <span>
             Easy Finanzas<small>Tu negocio, en orden.</small>
           </span>
@@ -57,13 +54,20 @@ export function AppLayout() {
             <Icon name="briefcase" />
             <span>Trabajos</span>
           </NavLink>
-          {upcoming.map((module) => (
-            <button className="nav-item" key={module.name} disabled title="Disponible próximamente">
-              <Icon name={module.icon} />
-              <span>{module.name}</span>
-              <span className="soon-dot" aria-label="Próximamente" />
-            </button>
-          ))}
+          <NavLink
+            className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+            to="/abonos"
+          >
+            <Icon name="incoming" />
+            <span>Abonos</span>
+          </NavLink>
+          <NavLink
+            className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+            to="/cuentas"
+          >
+            <Icon name="wallet" />
+            <span>Cuentas y cajas</span>
+          </NavLink>
         </nav>
         <div className="sidebar-bottom">
           <div className="sidebar-note">
@@ -89,7 +93,11 @@ export function AppLayout() {
                 ? 'Clientes'
                 : pathname === '/trabajos'
                   ? 'Trabajos'
-                  : 'Inicio'}
+                  : pathname === '/abonos'
+                    ? 'Abonos'
+                    : pathname === '/cuentas'
+                      ? 'Cuentas y cajas'
+                      : 'Inicio'}
             </strong>
           </div>
           <NavLink className="profile-link" to="/dashboard">
@@ -101,6 +109,14 @@ export function AppLayout() {
           </NavLink>
         </header>
         <nav className="mobile-navigation" aria-label="Navegación móvil">
+          <NavLink to="/abonos">
+            <Icon name="incoming" size={16} />
+            Abonos
+          </NavLink>
+          <NavLink to="/cuentas">
+            <Icon name="wallet" size={16} />
+            Cuentas y cajas
+          </NavLink>
           <NavLink to="/dashboard">
             <Icon name="home" size={16} />
             Inicio

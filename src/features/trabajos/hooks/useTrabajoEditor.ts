@@ -45,6 +45,20 @@ export function useTrabajoEditor(token: string, onSaved: () => void) {
   function cancelEdit() {
     if (!busy.current) setMode('view')
   }
+  function editTrabajo(trabajo: Trabajo) {
+    if (busy.current || trabajo.estado === 'Anulado') return
+    setSelected(trabajo)
+    setMode('edit')
+    setFormKey((key) => key + 1)
+    clearMessages()
+  }
+  function openAnnul(trabajo: Trabajo) {
+    if (busy.current || trabajo.estado === 'Anulado' || trabajo.montoAbonado > 0) return
+    setSelected(trabajo)
+    setMode('view')
+    clearMessages()
+    setConfirmAnnul(true)
+  }
 
   async function handleSave(data: GuardarTrabajo) {
     if (busy.current) return
@@ -99,6 +113,8 @@ export function useTrabajoEditor(token: string, onSaved: () => void) {
     selectTrabajo,
     newTrabajo,
     startEdit,
+    editTrabajo,
+    openAnnul,
     cancelEdit,
     setConfirmAnnul,
     setAnnulError,

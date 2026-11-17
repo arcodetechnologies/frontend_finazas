@@ -1,6 +1,6 @@
 import { apiRequest } from '../../../shared/api/httpClient'
-import { isCuenta, isSiguienteCodigo, isTrabajo, isTrabajosPage } from '../types'
-import type { Cuenta, GuardarTrabajo, SiguienteCodigo, Trabajo, TrabajosPage } from '../types'
+import { isSiguienteCodigo, isTrabajo, isTrabajosPage } from '../types'
+import type { GuardarTrabajo, SiguienteCodigo, Trabajo, TrabajosPage } from '../types'
 
 export async function listarTrabajos(
   token: string,
@@ -54,28 +54,4 @@ export async function anularTrabajo(token: string, id: string, motivo: string): 
   return body
 }
 
-export async function listarCuentas(
-  token: string,
-  query: { activa?: boolean; signal?: AbortSignal } = {},
-): Promise<Cuenta[]> {
-  const params = new URLSearchParams()
-  if (query.activa !== undefined) params.set('activa', String(query.activa))
-  const suffix = params.size ? `?${params}` : ''
-  const body = await apiRequest(`/cuentas${suffix}`, {
-    accessToken: token,
-    signal: query.signal,
-  })
-  if (!Array.isArray(body) || !body.every(isCuenta))
-    throw new Error('No se pudo leer el listado de cuentas.')
-  return body
-}
-
-export async function crearCuenta(token: string, nombreCuenta: string): Promise<Cuenta> {
-  const body = await apiRequest('/cuentas', {
-    accessToken: token,
-    method: 'POST',
-    body: { nombreCuenta },
-  })
-  if (!isCuenta(body)) throw new Error('No se pudo leer la cuenta creada.')
-  return body
-}
+export { listarCuentas, crearCuenta } from '../../cuentas/api/cuentasApi'

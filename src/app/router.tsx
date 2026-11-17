@@ -7,12 +7,16 @@ import { LoginPage } from '../pages/LoginPage'
 import { DashboardPage } from '../pages/DashboardPage'
 import { ClientesPage } from '../pages/ClientesPage'
 import { TrabajosPage } from '../pages/TrabajosPage'
+import { AbonosPage } from '../pages/AbonosPage'
+import { CuentasPage } from '../pages/CuentasPage'
 import { AppLayout } from './layouts/AppLayout'
 
 const titles: Record<string, string> = {
   '/dashboard': 'Inicio',
   '/clientes': 'Clientes',
   '/trabajos': 'Trabajos',
+  '/abonos': 'Abonos',
+  '/cuentas': 'Cuentas y cajas',
 }
 
 export function AppRouter() {
@@ -36,6 +40,8 @@ export function AppRouter() {
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/clientes" element={<ClientesPage />} />
           <Route path="/trabajos" element={<TrabajosPage />} />
+          <Route path="/abonos" element={<AbonosPage />} />
+          <Route path="/cuentas" element={<CuentasPage />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to={session ? '/dashboard' : '/login'} replace />} />

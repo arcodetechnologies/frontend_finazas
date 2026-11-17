@@ -1,0 +1,338 @@
+.gestion-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.gestion-heading h1 {
+  margin: 6px 0;
+  font-size: 32px;
+}
+.gestion-heading p {
+  margin: 0;
+  color: #526b73;
+}
+.gestion-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(340px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.gestion-card {
+  min-width: 0;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #dbe5e6;
+  border-radius: 16px;
+}
+.gestion-card h2 {
+  margin: 0 0 20px;
+  font-size: 20px;
+}
+.gestion-card form,
+.gestion-card fieldset {
+  display: grid;
+  min-width: 0;
+  gap: 18px;
+}
+.gestion-card fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.gestion-card form .field-group {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+}
+.gestion-card form input,
+.gestion-card form select,
+.gestion-card form textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 11px 12px;
+  border: 1px solid #cbd9dc;
+  border-radius: 8px;
+  color: #172b3a;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+}
+.abono-form-heading .eyebrow {
+  margin: 0 0 8px;
+  font-size: 11px;
+}
+.abono-form-heading h2 {
+  margin-bottom: 8px;
+}
+.abono-form-heading > p:last-child {
+  margin: 0;
+  color: #526b73;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.abono-amount-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.abono-create-account {
+  justify-self: start;
+  margin-top: 4px;
+}
+.abono-payment-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding: 18px;
+  background: #edf5f2;
+  border: 1px solid #dbe9e2;
+  border-radius: 10px;
+}
+.abono-payment-summary span {
+  color: #526b73;
+  font-size: 12px;
+}
+.abono-payment-summary strong {
+  display: block;
+  margin-top: 8px;
+  color: #175a4f;
+  font-size: 20px;
+}
+.gestion-account-dialog {
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  padding: 28px;
+  border: 1px solid #dbe5e6;
+  border-radius: 16px;
+  color: #172b3a;
+}
+.gestion-account-dialog::backdrop {
+  background: #142d36a6;
+}
+@media (max-width: 480px) {
+  .abono-amount-row,
+  .abono-payment-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gestion-account-dialog {
+    padding: 20px;
+  }
+}
+.gestion-card form textarea {
+  resize: vertical;
+  min-height: 88px;
+}
+.gestion-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.gestion-toolbar input,
+.gestion-toolbar select,
+.gestion-card select {
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #cbd9dc;
+  border-radius: 8px;
+  background: #fff;
+  color: #172b3a;
+  font: inherit;
+  max-width: 100%;
+}
+.gestion-toolbar input[type='search'] {
+  flex: 1;
+  min-width: 160px;
+}
+.gestion-toolbar label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #3e5c66;
+  font-size: 13px;
+  font-weight: 600;
+}
+.gestion-toolbar select {
+  flex: 1;
+}
+.gestion-hint {
+  color: #526b73;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.gestion-empty {
+  padding: 32px 12px;
+  text-align: center;
+  color: #526b73;
+}
+.gestion-summary {
+  padding: 16px;
+  background: #edf5f2;
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+.gestion-summary strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 24px;
+  color: #175a4f;
+}
+.gestion-summary small {
+  display: block;
+  color: #526b73;
+  margin-top: 6px;
+}
+.gestion-accounts {
+  display: grid;
+  gap: 12px;
+}
+.gestion-account {
+  display: flex;
+  text-align: left;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid #dbe5e6;
+  border-radius: 10px;
+  background: #fff;
+  color: #172b3a;
+}
+.gestion-account[aria-pressed='true'] {
+  border-color: #1b6f61;
+  background: #f0f7f4;
+}
+.gestion-account small {
+  display: block;
+  margin-top: 6px;
+  color: #526b73;
+}
+.gestion-badge {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 16px;
+  background: #edf5f2;
+  color: #175a4f;
+  font-size: 12px;
+  font-weight: 700;
+}
+.gestion-badge.is-inactive {
+  color: #6c4b32;
+  background: #fbf0e5;
+}
+.gestion-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin: 24px 0;
+}
+.gestion-details dt {
+  font-size: 12px;
+  color: #526b73;
+  margin-bottom: 5px;
+}
+.gestion-details dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.gestion-table-wrap {
+  overflow-x: auto;
+}
+.gestion-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.gestion-table th {
+  text-align: left;
+  color: #526b73;
+  padding: 12px 8px;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.gestion-table td {
+  padding: 15px 8px;
+  border-top: 1px solid #e4ecec;
+  vertical-align: top;
+}
+.gestion-table td small {
+  display: block;
+  margin-top: 6px;
+  color: #526b73;
+}
+.gestion-table .text-button {
+  font-weight: 700;
+  text-align: left;
+}
+.gestion-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  color: #526b73;
+  font-size: 13px;
+}
+.gestion-pagination div {
+  display: flex;
+  gap: 8px;
+}
+.gestion-confirm {
+  border: 1px solid #ead8bf;
+  border-radius: 10px;
+  padding: 18px;
+  margin-top: 20px;
+  background: #fffaf2;
+}
+.gestion-confirm p {
+  margin-top: 0;
+  line-height: 1.6;
+}
+.gestion-confirm textarea {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 8px 0;
+  padding: 12px;
+  border: 1px solid #cbd9dc;
+  border-radius: 8px;
+  font: inherit;
+}
+.gestion-amount-out {
+  color: #963c2b;
+}
+.gestion-amount-in {
+  color: #175a4f;
+}
+.gestion-account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 0;
+}
+@media (max-width: 1100px) {
+  .gestion-workspace {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .gestion-card {
+    padding: 18px;
+  }
+  .gestion-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .gestion-heading h1 {
+    font-size: 28px;
+  }
+  .gestion-details {
+    gap: 14px;
+  }
+}

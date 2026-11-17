@@ -35,4 +35,5 @@ jobs:
           path: |
             playwright-report/
             test-results/
+            artifacts/
           retention-days: 7

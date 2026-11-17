@@ -4,12 +4,8 @@ export type TipoServicio = (typeof tiposServicio)[number]
 export const estadosTrabajo = ['Pendiente', 'Parcial', 'Pagado', 'Anulado'] as const
 export type EstadoTrabajo = (typeof estadosTrabajo)[number]
 
-export interface Cuenta {
-  id: string
-  nombreCuenta: string
-  saldoActual: number
-  activa: boolean
-}
+export type { Cuenta } from '../cuentas/types'
+export { isCuenta } from '../cuentas/types'
 
 export interface Trabajo {
   id: string
@@ -34,6 +30,7 @@ export interface Trabajo {
   fechaActualizacion: string
   fechaAnulacion: string | null
   motivoAnulacion: string | null
+  tieneHistorialAbonos?: boolean
 }
 
 export interface GuardarTrabajo {
@@ -77,17 +74,6 @@ const isTipoServicio = (value: unknown): value is TipoServicio =>
   typeof value === 'string' && (tiposServicio as readonly string[]).includes(value)
 const isEstadoTrabajo = (value: unknown): value is EstadoTrabajo =>
   typeof value === 'string' && (estadosTrabajo as readonly string[]).includes(value)
-
-export function isCuenta(value: unknown): value is Cuenta {
-  if (typeof value !== 'object' || value === null) return false
-  const cuenta = value as Record<string, unknown>
-  return (
-    typeof cuenta.id === 'string' &&
-    typeof cuenta.nombreCuenta === 'string' &&
-    isNumber(cuenta.saldoActual) &&
-    typeof cuenta.activa === 'boolean'
-  )
-}
 
 export function isTrabajo(value: unknown): value is Trabajo {
   if (typeof value !== 'object' || value === null) return false

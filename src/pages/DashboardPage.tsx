@@ -1,8 +1,12 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../features/auth/hooks/useAuth'
 import { Icon } from '../shared/ui/Icon'
 import type { IconName } from '../shared/ui/Icon'
+import { useRemoteData } from '../shared/hooks/useRemoteData'
+import { StatCards } from '../shared/ui/StatCards'
+import { obtenerResumen } from '../features/estadisticas/api/estadisticasApi'
+import { formatearMoneda } from '../features/trabajos/types'
 import './DashboardPage.css'
 
 const modules: { name: string; description: string; icon: IconName; path?: string }[] = [
@@ -18,15 +22,18 @@ const modules: { name: string; description: string; icon: IconName; path?: strin
     icon: 'briefcase',
     path: '/trabajos',
   },
-  { name: 'Abonos', description: 'Cada pago recibido, en el lugar correcto.', icon: 'incoming' },
-  { name: 'Cuentas y cajas', description: 'Tu dinero en efectivo y en el banco.', icon: 'wallet' },
-]
-
-const metrics: { label: string; detail: string; icon: IconName; tone: string }[] = [
-  { label: 'Saldo disponible', detail: 'Cuentas y cajas', icon: 'wallet', tone: 'green' },
-  { label: 'Por cobrar', detail: 'Trabajos pendientes', icon: 'incoming', tone: 'blue' },
-  { label: 'Ingresos del mes', detail: 'Abonos recibidos', icon: 'chart', tone: 'green' },
-  { label: 'Gastos del mes', detail: 'Salidas registradas', icon: 'outgoing', tone: 'amber' },
+  {
+    name: 'Abonos',
+    description: 'Cada pago recibido, en el lugar correcto.',
+    icon: 'incoming',
+    path: '/abonos',
+  },
+  {
+    name: 'Cuentas y cajas',
+    description: 'Tu dinero en efectivo y en el banco.',
+    icon: 'wallet',
+    path: '/cuentas',
+  },
 ]
 
 export function DashboardPage() {
@@ -34,6 +41,9 @@ export function DashboardPage() {
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [feedback, setFeedback] = useState('')
   const [hasError, setHasError] = useState(false)
+  const token = session?.accessToken ?? ''
+  const loadStats = useCallback((signal: AbortSignal) => obtenerResumen(token, signal), [token])
+  const stats = useRemoteData(loadStats)
 
   const { user } = session!
   const firstName = user.nombreCompleto.trim().split(/\s+/)[0] || 'de nuevo'
@@ -58,6 +68,7 @@ export function DashboardPage() {
     setHasError(false)
     try {
       await refreshUser()
+      stats.reload()
       setFeedback('La información de tu cuenta está actualizada.')
     } catch (error) {
       setHasError(true)
@@ -116,29 +127,49 @@ export function DashboardPage() {
       <section aria-labelledby="summary-title">
         <div className="section-heading">
           <h2 id="summary-title">Tu resumen financiero</h2>
-          <span className="pending-label">
-            <Icon name="clock" size={14} />
-            Pendiente de habilitar
-          </span>
+          <button className="text-button" onClick={stats.reload} disabled={stats.isLoading}>
+            Actualizar resumen
+          </button>
         </div>
-        <div className="metrics-grid">
-          {metrics.map((metric) => (
-            <article className="metric-card" key={metric.label}>
-              <div className="metric-top">
-                <span>{metric.label}</span>
-                <span className={`metric-icon ${metric.tone}`}>
-                  <Icon name={metric.icon} size={19} />
-                </span>
-              </div>
-              <p className="metric-value" aria-label="Datos aún no disponibles">
-                —
-              </p>
-              <p className="metric-detail">{metric.detail}</p>
-            </article>
-          ))}
-        </div>
+        <StatCards
+          label="Resumen financiero"
+          isLoading={stats.isLoading}
+          error={stats.error}
+          onRetry={stats.reload}
+          items={[
+            {
+              label: 'Saldo disponible',
+              value: formatearMoneda(stats.data?.saldoDisponible ?? 0),
+              icon: 'wallet',
+              tone: 'mint',
+              detail: 'Cuentas activas',
+            },
+            {
+              label: 'Por cobrar',
+              value: formatearMoneda(stats.data?.porCobrar ?? 0),
+              icon: 'incoming',
+              tone: 'violet',
+              detail: 'Trabajos sin anular',
+            },
+            {
+              label: 'Ingresos netos del mes',
+              value: formatearMoneda(stats.data?.ingresosNetosMes ?? 0),
+              icon: 'chart',
+              tone: 'green',
+              detail: 'Abonos y reversiones registrados',
+            },
+            {
+              label: 'Gastos del mes',
+              value: formatearMoneda(stats.data?.gastosMes ?? 0),
+              icon: 'outgoing',
+              tone: 'amber',
+              detail: 'Movimientos de gasto registrados',
+            },
+          ]}
+        />
         <p className="summary-note">
-          Los indicadores se mostrarán cuando estén disponibles los módulos de movimientos.
+          Los importes se calculan en el servidor. El saldo inicial de las cuentas no se cuenta como
+          ingreso.
         </p>
       </section>
 

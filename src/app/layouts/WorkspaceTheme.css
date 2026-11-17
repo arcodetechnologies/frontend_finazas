@@ -1,0 +1,110 @@
+.dashboard-layout {
+  background: #f4f7f7;
+}
+.sidebar {
+  border-right: 0;
+  background:
+    radial-gradient(ellipse at 5% 108%, #11715d 0, transparent 48%),
+    linear-gradient(155deg, #062b2b 0%, #073c35 70%, #07533f 100%);
+}
+.sidebar .dashboard-brand {
+  color: #fff;
+  font-size: 19px;
+  letter-spacing: -0.5px;
+}
+.sidebar .dashboard-brand small {
+  color: #b7d4cd;
+}
+.sidebar .dashboard-brand-mark {
+  width: 43px;
+  height: 43px;
+  background: linear-gradient(135deg, #0e8867, #075142);
+  box-shadow: 0 4px 12px #001b1940;
+}
+.sidebar .workspace-label,
+.sidebar .nav-section-label {
+  color: #b3cec8;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+.sidebar .nav-item {
+  color: #e1efeb;
+  min-height: 48px;
+  font-size: 13px;
+  gap: 13px;
+  border-radius: 10px;
+}
+.sidebar .nav-item:hover:not(:disabled) {
+  color: #fff;
+  background: #ffffff0f;
+}
+.sidebar .nav-item.active {
+  color: #fff;
+  background: linear-gradient(100deg, #0b8168, #08674f);
+  box-shadow: 0 5px 15px #001b1920;
+}
+.sidebar .nav-item.active::after {
+  background: #c7f8e8;
+}
+.sidebar .sidebar-note {
+  border-color: #ffffff25;
+  color: #bfdbd2;
+}
+.sidebar .sidebar-note p {
+  color: #bfdbd2;
+}
+.sidebar .logout-button {
+  color: #e1efeb;
+}
+.dashboard-topbar {
+  min-height: 76px;
+  background: #ffffffdd;
+  border-color: #e3eae9;
+}
+.profile-avatar {
+  background: linear-gradient(140deg, #a3e0cc, #53af92);
+  color: #143f35;
+}
+.button-primary {
+  background: linear-gradient(135deg, #087458, #07513e);
+  border-color: #075f49;
+  box-shadow: 0 3px 8px #06584312;
+  font-size: 12px;
+}
+.button-secondary {
+  font-size: 12px;
+}
+.gestion-card,
+.modules-panel,
+.account-panel {
+  box-shadow: 0 6px 22px #173f3410;
+}
+.gestion-heading h1,
+.dashboard-heading h1 {
+  color: #092d2b;
+  font-weight: 750;
+  letter-spacing: -1.1px;
+}
+.gestion-badge {
+  border: 1px solid #d4ece2;
+}
+.business-illustration {
+  flex: 0 1 320px;
+  width: min(42%, 320px);
+  height: auto;
+  align-self: flex-end;
+}
+@media (max-width: 640px) {
+  .sidebar {
+    padding-block: 15px;
+  }
+  .sidebar .dashboard-brand {
+    font-size: 16px;
+  }
+  .sidebar .logout-button {
+    font-size: 11px;
+  }
+  .business-illustration {
+    display: none;
+  }
+}

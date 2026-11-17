@@ -153,6 +153,7 @@
 @media (max-width: 640px) {
   .mobile-navigation {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     padding: 10px 20px 0;
   }

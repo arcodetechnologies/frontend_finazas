@@ -71,7 +71,8 @@ export function TrabajoForm({
 
   const esEdicion = Boolean(trabajo)
   const soloDescripcion = Boolean(
-    trabajo && (trabajo.montoAbonado > 0 || trabajo.estado !== 'Pendiente'),
+    trabajo &&
+    (trabajo.tieneHistorialAbonos || trabajo.montoAbonado > 0 || trabajo.estado !== 'Pendiente'),
   )
   const clienteActual =
     clienteElegido?.id === clienteId
