@@ -70,10 +70,122 @@ test('una cuenta User no tiene controles de desactivación', async ({ page }) =>
   await expect(page.getByRole('button', { name: 'Desactivar cliente' })).toHaveCount(0)
 })
 
-test('login, dashboard y clientes cumplen las comprobaciones automáticas de accesibilidad', async ({
+test('trabajos registra pago inmediato, edita la descripción y anula un pendiente', async ({
+  page,
+}) => {
+  const api = await mockApi(page)
+  api.clients.push({
+    id: 'cliente-trabajo',
+    nombreCompleto: 'Constructora Vega',
+    telefono: '+50688887777',
+    correo: null,
+    direccion: null,
+    notas: null,
+    activo: true,
+  })
+  api.accounts.push({
+    id: 'cuenta-caja',
+    nombreCuenta: 'Caja principal',
+    saldoActual: 0,
+    activa: true,
+  })
+  await signIn(page)
+  await page.getByRole('link', { name: 'Trabajos', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Trabajos', exact: true })).toBeVisible()
+
+  await page.getByRole('button', { name: /Nuevo trabajo/ }).click()
+  await expect(page.getByLabel(/Código del trabajo/)).toHaveValue('TRB-0001')
+  await page.getByLabel(/Cliente/).selectOption('cliente-trabajo')
+  await page.getByLabel('Horas completas').fill('2')
+  await page.getByLabel('Minutos').fill('30')
+  await page.getByLabel(/Tarifa por hora/).fill('1000')
+  await page.getByRole('checkbox', { name: /Registrar pago inmediato/ }).check()
+  await page.getByLabel(/Cuenta que recibe el pago/).selectOption('cuenta-caja')
+  await page.getByRole('button', { name: 'Registrar trabajo' }).click()
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Trabajo registrado correctamente.' }),
+  ).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'TRB-0001' })).toBeVisible()
+  expect(api.accounts[0].saldoActual).toBe(2500)
+
+  await page.getByRole('button', { name: 'Editar trabajo' }).click()
+  await expect(page.getByLabel(/Código del trabajo/)).toBeDisabled()
+  await page.getByLabel(/Descripción/).fill('Pago recibido en caja')
+  await page.getByRole('button', { name: 'Guardar descripción' }).click()
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Los datos del trabajo se actualizaron.' }),
+  ).toBeVisible()
+  await expect(page.getByText('Pago recibido en caja')).toBeVisible()
+
+  await page.getByRole('button', { name: /Nuevo trabajo/ }).click()
+  await expect(page.getByLabel(/Código del trabajo/)).toHaveValue('TRB-0002')
+  await page.getByLabel(/Cliente/).selectOption('cliente-trabajo')
+  await page.getByLabel('Horas completas').fill('1')
+  await page.getByLabel(/Tarifa por hora/).fill('500')
+  await page.getByRole('button', { name: 'Registrar trabajo' }).click()
+  await expect(page.getByRole('heading', { name: 'TRB-0002' })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Anular trabajo' }).click()
+  await page.getByLabel(/Motivo de la anulación/).fill('Registro duplicado')
+  await page.getByRole('button', { name: 'Confirmar anulación' }).click()
+  await expect(
+    page.getByRole('status').filter({ hasText: 'quedó anulado y conserva todo su historial' }),
+  ).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Anulado el/ })).toBeVisible()
+  await expect(page.getByText('Registro duplicado')).toBeVisible()
+
+  await page.getByRole('searchbox', { name: 'Buscar trabajos' }).fill('TRB-0001')
+  await expect(page.getByRole('button', { name: 'Ver TRB-0001 Constructora Vega' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Ver TRB-0002 Constructora Vega' })).toHaveCount(0)
+  await page.getByRole('searchbox', { name: 'Buscar trabajos' }).clear()
+  await page.getByLabel('Filtrar por estado del trabajo').selectOption('Anulado')
+  await expect(page.getByRole('button', { name: 'Ver TRB-0002 Constructora Vega' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Ver TRB-0001 Constructora Vega' })).toHaveCount(0)
+})
+
+test('login, dashboard, clientes y trabajos cumplen las comprobaciones automáticas de accesibilidad', async ({
   page,
 }, testInfo) => {
-  await mockApi(page)
+  const api = await mockApi(page)
+  api.clients.push({
+    id: 'cliente-accesible',
+    nombreCompleto: 'Cliente Accesible',
+    telefono: '+50688887777',
+    correo: null,
+    direccion: null,
+    notas: null,
+    activo: true,
+  })
+  api.accounts.push({
+    id: 'cuenta-accesible',
+    nombreCuenta: 'Caja accesible',
+    saldoActual: 0,
+    activa: true,
+  })
+  api.works.push({
+    id: 'trabajo-accesible',
+    codigoTrabajo: 'TRB-0001',
+    clienteId: 'cliente-accesible',
+    nombreCliente: 'Cliente Accesible',
+    cuentaId: null,
+    nombreCuenta: null,
+    tipoServicio: 'BackHoe',
+    fechaTrabajo: '2026-11-16',
+    cantidadHoras: 2.3,
+    tarifaPorHora: 1000,
+    subtotal: 2500,
+    porcentajeIva: 13,
+    montoTotal: 2825,
+    montoAbonado: 0,
+    saldoPendiente: 2825,
+    descripcion: 'Trabajo de accesibilidad',
+    pagadoInmediato: false,
+    estado: 'Pendiente',
+    fechaCreacion: '2026-11-16T12:00:00Z',
+    fechaActualizacion: '2026-11-16T12:00:00Z',
+    fechaAnulacion: null,
+    motivoAnulacion: null,
+  })
   await page.goto('/login')
   const failures: unknown[] = []
   const audit = async () => {
@@ -99,4 +211,12 @@ test('login, dashboard y clientes cumplen las comprobaciones automáticas de acc
   await audit()
   expect(failures).toEqual([])
   await page.screenshot({ path: testInfo.outputPath('clientes.png'), fullPage: true })
+  await page.getByRole('link', { name: 'Trabajos', exact: true }).click()
+  await audit()
+  await page.getByRole('button', { name: 'Ver TRB-0001 Cliente Accesible' }).click()
+  await audit()
+  await page.getByRole('button', { name: 'Editar trabajo' }).click()
+  await audit()
+  expect(failures).toEqual([])
+  await page.screenshot({ path: testInfo.outputPath('trabajos.png'), fullPage: true })
 })

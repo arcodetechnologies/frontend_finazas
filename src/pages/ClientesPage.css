@@ -158,6 +158,22 @@
 .clients-table tr.selected {
   background: #f0f7ef;
 }
+.client-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.client-cell-details {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.client-cell-details small {
+  display: block;
+  margin-top: 5px;
+  color: #53685a;
+  font-size: 11px;
+  font-weight: 400;
+}
 .client-name {
   display: flex;
   align-items: center;
@@ -189,13 +205,6 @@
   background: #f1f6ed;
   font-size: 13px;
   font-weight: 500;
-}
-.client-name small {
-  display: block;
-  margin-top: 5px;
-  color: #53685a;
-  font-size: 11px;
-  font-weight: 400;
 }
 .phone-cell {
   color: #53685a;

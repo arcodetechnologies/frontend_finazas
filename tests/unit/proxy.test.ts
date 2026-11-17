@@ -73,3 +73,43 @@ it('rechaza destinos inseguros y cuerpos demasiado grandes sin revelar configura
   expect(second.res.statusCode).toBe(413)
   expect(fetch).not.toHaveBeenCalled()
 })
+
+it('permite las rutas de trabajos y cuentas y bloquea variantes no previstas', async () => {
+  vi.stubEnv('RAILWAY_API_URL', 'https://api.example.test')
+  const fetch = vi.fn().mockImplementation(
+    async () =>
+      new Response('{}', {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+  )
+  vi.stubGlobal('fetch', fetch)
+  const permitidas = [
+    '/api/trabajos',
+    '/api/trabajos/siguiente-codigo',
+    '/api/trabajos/00000000-0000-4000-8000-000000000001',
+    '/api/trabajos/00000000-0000-4000-8000-000000000001/anular',
+    '/api/cuentas',
+    '/api/cuentas/00000000-0000-4000-8000-000000000001',
+    '/api/cuentas/00000000-0000-4000-8000-000000000001/estado',
+  ]
+  for (const path of permitidas) {
+    const { req, res } = request(path)
+    await proxyApi(req, res)
+    expect(res.statusCode, path).toBe(200)
+  }
+  expect(fetch).toHaveBeenCalledTimes(permitidas.length)
+
+  const bloqueadas = [
+    '/api/trabajos/xyz',
+    '/api/trabajos/00000000-0000-4000-8000-000000000001/otro',
+    '/api/cuentas/xyz',
+    '/api/cuentas/00000000-0000-4000-8000-000000000001/saldo',
+  ]
+  for (const path of bloqueadas) {
+    const { req, res } = request(path)
+    await proxyApi(req, res)
+    expect(res.statusCode, path).toBe(404)
+  }
+  expect(fetch).toHaveBeenCalledTimes(permitidas.length)
+})

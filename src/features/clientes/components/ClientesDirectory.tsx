@@ -81,21 +81,23 @@ export function ClientesDirectory({
                 {items.map((cliente) => (
                   <tr key={cliente.id} className={selectedId === cliente.id ? 'selected' : ''}>
                     <td>
-                      <button
-                        className="client-name"
-                        disabled={disabled}
-                        aria-controls="cliente-panel"
-                        onClick={() => onSelect(cliente)}
-                        aria-label={`Ver ${cliente.nombreCompleto}`}
-                      >
-                        <span className="client-initial">
+                      <div className="client-cell">
+                        <span className="client-initial" aria-hidden="true">
                           {cliente.nombreCompleto.trim().charAt(0).toUpperCase()}
                         </span>
-                        <span>
-                          {cliente.nombreCompleto}
+                        <div className="client-cell-details">
+                          <button
+                            className="client-name"
+                            disabled={disabled}
+                            aria-controls="cliente-panel"
+                            onClick={() => onSelect(cliente)}
+                            aria-label={`Ver ${cliente.nombreCompleto}`}
+                          >
+                            {cliente.nombreCompleto}
+                          </button>
                           <small>{cliente.correo || 'Sin correo registrado'}</small>
-                        </span>
-                      </button>
+                        </div>
+                      </div>
                     </td>
                     <td className="phone-cell">{cliente.telefono}</td>
                     <td>

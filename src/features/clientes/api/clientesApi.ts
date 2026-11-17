@@ -8,10 +8,14 @@ export async function listarClientes(
     search: string
     estado: string
     page: number
+    pageSize?: number
     signal?: AbortSignal
   },
 ): Promise<ClientesPage> {
-  const params = new URLSearchParams({ page: String(query.page), pageSize: '10' })
+  const params = new URLSearchParams({
+    page: String(query.page),
+    pageSize: String(query.pageSize ?? 10),
+  })
   if (query.search.trim()) params.set('search', query.search.trim())
   if (query.estado !== 'todos') params.set('activo', String(query.estado === 'activos'))
   const body = await apiRequest(`/clientes?${params}`, { accessToken: token, signal: query.signal })

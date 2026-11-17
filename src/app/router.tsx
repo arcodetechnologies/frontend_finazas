@@ -6,14 +6,21 @@ import { useAuth } from '../features/auth/hooks/useAuth'
 import { LoginPage } from '../pages/LoginPage'
 import { DashboardPage } from '../pages/DashboardPage'
 import { ClientesPage } from '../pages/ClientesPage'
+import { TrabajosPage } from '../pages/TrabajosPage'
 import { AppLayout } from './layouts/AppLayout'
+
+const titles: Record<string, string> = {
+  '/dashboard': 'Inicio',
+  '/clientes': 'Clientes',
+  '/trabajos': 'Trabajos',
+}
 
 export function AppRouter() {
   const { session, isRestoring, restoreError } = useAuth()
   const { pathname } = useLocation()
 
   useEffect(() => {
-    document.title = `Easy Finanzas | ${pathname === '/dashboard' ? 'Inicio' : pathname === '/clientes' ? 'Clientes' : 'Iniciar sesión'}`
+    document.title = `Easy Finanzas | ${titles[pathname] ?? 'Iniciar sesión'}`
   }, [pathname])
 
   if (isRestoring || restoreError) return <SessionRecovery />
@@ -28,6 +35,7 @@ export function AppRouter() {
         <Route element={<AppLayout />}>
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/clientes" element={<ClientesPage />} />
+          <Route path="/trabajos" element={<TrabajosPage />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to={session ? '/dashboard' : '/login'} replace />} />

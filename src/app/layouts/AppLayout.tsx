@@ -5,7 +5,6 @@ import type { IconName } from '../../shared/ui/Icon'
 import './AppLayout.css'
 
 const upcoming: { name: string; icon: IconName }[] = [
-  { name: 'Trabajos', icon: 'briefcase' },
   { name: 'Abonos', icon: 'incoming' },
   { name: 'Cuentas y cajas', icon: 'wallet' },
 ]
@@ -51,6 +50,13 @@ export function AppLayout() {
             <Icon name="users" />
             <span>Clientes</span>
           </NavLink>
+          <NavLink
+            className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+            to="/trabajos"
+          >
+            <Icon name="briefcase" />
+            <span>Trabajos</span>
+          </NavLink>
           {upcoming.map((module) => (
             <button className="nav-item" key={module.name} disabled title="Disponible próximamente">
               <Icon name={module.icon} />
@@ -78,7 +84,13 @@ export function AppLayout() {
         <header className="dashboard-topbar">
           <div className="breadcrumb">
             Mi negocio <span>/</span>
-            <strong>{pathname === '/clientes' ? 'Clientes' : 'Inicio'}</strong>
+            <strong>
+              {pathname === '/clientes'
+                ? 'Clientes'
+                : pathname === '/trabajos'
+                  ? 'Trabajos'
+                  : 'Inicio'}
+            </strong>
           </div>
           <NavLink className="profile-link" to="/dashboard">
             <span className="profile-avatar">{initials}</span>
@@ -96,6 +108,10 @@ export function AppLayout() {
           <NavLink to="/clientes">
             <Icon name="users" size={16} />
             Clientes
+          </NavLink>
+          <NavLink to="/trabajos">
+            <Icon name="briefcase" size={16} />
+            Trabajos
           </NavLink>
         </nav>
         <Outlet />

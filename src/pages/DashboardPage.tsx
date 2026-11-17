@@ -5,9 +5,19 @@ import { Icon } from '../shared/ui/Icon'
 import type { IconName } from '../shared/ui/Icon'
 import './DashboardPage.css'
 
-const modules: { name: string; description: string; icon: IconName }[] = [
-  { name: 'Clientes', description: 'Las personas y empresas con las que trabajas.', icon: 'users' },
-  { name: 'Trabajos', description: 'Servicios, horas y cuentas por cobrar.', icon: 'briefcase' },
+const modules: { name: string; description: string; icon: IconName; path?: string }[] = [
+  {
+    name: 'Clientes',
+    description: 'Las personas y empresas con las que trabajas.',
+    icon: 'users',
+    path: '/clientes',
+  },
+  {
+    name: 'Trabajos',
+    description: 'Servicios, horas y cuentas por cobrar.',
+    icon: 'briefcase',
+    path: '/trabajos',
+  },
   { name: 'Abonos', description: 'Cada pago recibido, en el lugar correcto.', icon: 'incoming' },
   { name: 'Cuentas y cajas', description: 'Tu dinero en efectivo y en el banco.', icon: 'wallet' },
 ]
@@ -148,8 +158,8 @@ export function DashboardPage() {
                   <h3>{module.name}</h3>
                   <p>{module.description}</p>
                 </div>
-                {module.name === 'Clientes' ? (
-                  <Link className="module-link" to="/clientes">
+                {module.path ? (
+                  <Link className="module-link" to={module.path}>
                     Abrir <Icon name="arrow" size={13} />
                   </Link>
                 ) : (

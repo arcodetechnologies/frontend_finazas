@@ -1,5 +1,14 @@
 import type { Page } from '@playwright/test'
 import type { Cliente } from '../../src/features/clientes/types'
+import type { Cuenta, Trabajo } from '../../src/features/trabajos/types'
+
+function calcular(cantidadHoras: number, tarifa: number, iva: number) {
+  const horas = Math.trunc(cantidadHoras)
+  const minutos = Math.round((cantidadHoras - horas) * 100)
+  const subtotal = Math.round((horas * tarifa + (tarifa / 60) * minutos) * 100) / 100
+  const montoIva = Math.round(subtotal * iva) / 100
+  return { subtotal, montoIva, montoTotal: Math.round((subtotal + montoIva) * 100) / 100 }
+}
 
 export async function mockApi(page: Page, role = 'Admin') {
   const user = {
@@ -8,7 +17,13 @@ export async function mockApi(page: Page, role = 'Admin') {
     correo: 'ana@example.test',
     rol: role,
   }
-  const state = { expired: false, authenticated: false, clients: [] as Cliente[] }
+  const state = {
+    expired: false,
+    authenticated: false,
+    clients: [] as Cliente[],
+    accounts: [] as Cuenta[],
+    works: [] as Trabajo[],
+  }
   const session = () => ({
     accessToken: 'token-e2e',
     expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
@@ -82,6 +97,172 @@ export async function mockApi(page: Page, role = 'Admin') {
             pageSize,
             totalCount: items.length,
             totalPages: Math.ceil(items.length / pageSize),
+          },
+        })
+      }
+      if (url.pathname === '/api/cuentas' && method === 'POST') {
+        if (role !== 'Admin') return route.fulfill({ status: 403, json: {} })
+        const nombreCuenta = String(body?.nombreCuenta ?? '').trim()
+        if (!nombreCuenta)
+          return route.fulfill({ status: 400, json: { detail: 'Nombre requerido.' } })
+        if (
+          state.accounts.some(
+            (item) => item.nombreCuenta.toLowerCase() === nombreCuenta.toLowerCase(),
+          )
+        )
+          return route.fulfill({
+            status: 409,
+            json: { detail: 'Ya existe una cuenta con ese nombre.' },
+          })
+        const cuenta: Cuenta = {
+          id: crypto.randomUUID(),
+          nombreCuenta,
+          saldoActual: 0,
+          activa: true,
+        }
+        state.accounts.push(cuenta)
+        return route.fulfill({ status: 201, json: cuenta })
+      }
+      if (url.pathname === '/api/cuentas') {
+        const activa = url.searchParams.get('activa')
+        const items = [...state.accounts]
+          .filter((item) => activa === null || item.activa === (activa === 'true'))
+          .sort((a, b) => a.nombreCuenta.localeCompare(b.nombreCuenta))
+        return route.fulfill({ json: items })
+      }
+      if (url.pathname === '/api/trabajos/siguiente-codigo') {
+        let max = 0
+        for (const trabajo of state.works) {
+          const match = /^TRB-(\d+)$/.exec(trabajo.codigoTrabajo)
+          if (match) max = Math.max(max, Number(match[1]))
+        }
+        return route.fulfill({
+          json: { codigoSugerido: `TRB-${String(max + 1).padStart(4, '0')}` },
+        })
+      }
+      if (url.pathname === '/api/trabajos' && method === 'POST') {
+        const codigo = String(body?.codigoTrabajo ?? '').toUpperCase()
+        if (state.works.some((item) => item.codigoTrabajo === codigo))
+          return route.fulfill({ status: 409, json: {} })
+        const cliente = state.clients.find((item) => item.id === body?.clienteId)
+        if (!cliente) return route.fulfill({ status: 400, json: {} })
+        const cuenta = state.accounts.find((item) => item.id === body?.cuentaId)
+        if (body?.pagadoInmediato && (!cuenta || !cuenta.activa))
+          return route.fulfill({ status: 400, json: {} })
+        const cantidadHoras = Number(body?.cantidadHoras)
+        const { subtotal, montoTotal } = calcular(
+          cantidadHoras,
+          Number(body?.tarifaPorHora),
+          Number(body?.porcentajeIva ?? 0),
+        )
+        const pagadoInmediato = Boolean(body?.pagadoInmediato)
+        const ahora = new Date().toISOString()
+        const trabajo: Trabajo = {
+          id: crypto.randomUUID(),
+          codigoTrabajo: codigo,
+          clienteId: cliente.id,
+          nombreCliente: cliente.nombreCompleto,
+          cuentaId: pagadoInmediato ? (cuenta?.id ?? null) : null,
+          nombreCuenta: pagadoInmediato ? (cuenta?.nombreCuenta ?? null) : null,
+          tipoServicio: body?.tipoServicio === 'Vagoneta' ? 'Vagoneta' : 'BackHoe',
+          fechaTrabajo: String(body?.fechaTrabajo),
+          cantidadHoras,
+          tarifaPorHora: Number(body?.tarifaPorHora),
+          subtotal,
+          porcentajeIva: Number(body?.porcentajeIva ?? 0),
+          montoTotal,
+          montoAbonado: pagadoInmediato ? montoTotal : 0,
+          saldoPendiente: pagadoInmediato ? 0 : montoTotal,
+          descripcion: typeof body?.descripcion === 'string' ? body.descripcion : null,
+          pagadoInmediato,
+          estado: pagadoInmediato ? 'Pagado' : 'Pendiente',
+          fechaCreacion: ahora,
+          fechaActualizacion: ahora,
+          fechaAnulacion: null,
+          motivoAnulacion: null,
+        }
+        state.works.push(trabajo)
+        if (pagadoInmediato && cuenta)
+          cuenta.saldoActual = Math.round((cuenta.saldoActual + montoTotal) * 100) / 100
+        return route.fulfill({ status: 201, json: trabajo })
+      }
+      if (
+        url.pathname.startsWith('/api/trabajos/') &&
+        url.pathname.endsWith('/anular') &&
+        method === 'PATCH'
+      ) {
+        if (role !== 'Admin') return route.fulfill({ status: 403, json: {} })
+        const trabajo = state.works.find((item) => item.id === url.pathname.split('/')[3])
+        if (!trabajo) return route.fulfill({ status: 404, json: {} })
+        if (trabajo.estado === 'Anulado' || trabajo.montoAbonado > 0)
+          return route.fulfill({ status: 409, json: {} })
+        trabajo.estado = 'Anulado'
+        trabajo.fechaAnulacion = new Date().toISOString()
+        trabajo.motivoAnulacion = String(body?.motivo ?? '')
+        trabajo.fechaActualizacion = trabajo.fechaAnulacion
+        return route.fulfill({ json: trabajo })
+      }
+      if (url.pathname.startsWith('/api/trabajos/') && method === 'PUT') {
+        const trabajo = state.works.find((item) => item.id === url.pathname.split('/')[3])
+        if (!trabajo) return route.fulfill({ status: 404, json: {} })
+        if (trabajo.estado === 'Anulado') return route.fulfill({ status: 409, json: {} })
+        const codigo = String(body?.codigoTrabajo ?? trabajo.codigoTrabajo).toUpperCase()
+        if (state.works.some((item) => item.id !== trabajo.id && item.codigoTrabajo === codigo))
+          return route.fulfill({ status: 409, json: {} })
+        if (trabajo.montoAbonado > 0) {
+          trabajo.descripcion = typeof body?.descripcion === 'string' ? body.descripcion : null
+        } else {
+          const cliente = state.clients.find((item) => item.id === body?.clienteId)
+          if (!cliente) return route.fulfill({ status: 400, json: {} })
+          const cantidadHoras = Number(body?.cantidadHoras)
+          const { subtotal, montoTotal } = calcular(
+            cantidadHoras,
+            Number(body?.tarifaPorHora),
+            Number(body?.porcentajeIva ?? 0),
+          )
+          Object.assign(trabajo, {
+            codigoTrabajo: codigo,
+            clienteId: cliente.id,
+            nombreCliente: cliente.nombreCompleto,
+            tipoServicio: body?.tipoServicio === 'Vagoneta' ? 'Vagoneta' : 'BackHoe',
+            fechaTrabajo: String(body?.fechaTrabajo),
+            cantidadHoras,
+            tarifaPorHora: Number(body?.tarifaPorHora),
+            subtotal,
+            porcentajeIva: Number(body?.porcentajeIva ?? 0),
+            montoTotal,
+            saldoPendiente: montoTotal,
+            descripcion: typeof body?.descripcion === 'string' ? body.descripcion : null,
+          })
+        }
+        trabajo.fechaActualizacion = new Date().toISOString()
+        return route.fulfill({ json: trabajo })
+      }
+      if (url.pathname === '/api/trabajos') {
+        let items = [...state.works]
+        const search = url.searchParams.get('search')?.toLowerCase()
+        if (search)
+          items = items.filter((item) =>
+            [item.codigoTrabajo, item.nombreCliente, item.descripcion].some((field) =>
+              field?.toLowerCase().includes(search),
+            ),
+          )
+        const estado = url.searchParams.get('estado')
+        if (estado) items = items.filter((item) => item.estado === estado)
+        const tipoServicio = url.searchParams.get('tipoServicio')
+        if (tipoServicio) items = items.filter((item) => item.tipoServicio === tipoServicio)
+        items.sort((a, b) => b.fechaCreacion.localeCompare(a.fechaCreacion))
+        const pageNumber = Number(url.searchParams.get('page') || 1)
+        const pageSize = Number(url.searchParams.get('pageSize') || 10)
+        return route.fulfill({
+          json: {
+            items: items.slice((pageNumber - 1) * pageSize, pageNumber * pageSize),
+            page: pageNumber,
+            pageSize,
+            totalCount: items.length,
+            totalPages: Math.ceil(items.length / pageSize),
+            gananciasDelPeriodo:
+              Math.round(items.reduce((total, item) => total + item.montoAbonado, 0) * 100) / 100,
           },
         })
       }
