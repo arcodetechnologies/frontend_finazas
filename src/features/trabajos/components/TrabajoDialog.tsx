@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Modal } from '../../../shared/ui/Modal'
+import { useDialogForm } from '../../../shared/hooks/useDialogForm'
+import { EditorModal } from '../../../shared/ui/EditorModal'
 import { Icon } from '../../../shared/ui/Icon'
 import { puedeAnularTrabajo, puedeEliminarTrabajo } from '../types'
 import type { TrabajoEditorState } from '../hooks/useTrabajoEditor'
@@ -17,7 +17,7 @@ export function TrabajoDialog({
   token: string
   isAdmin: boolean
 }) {
-  const [formPending, setFormPending] = useState(false)
+  const [formPending, setFormPending] = useDialogForm(editor)
   const { mode, selected } = editor
   if (mode === 'closed') return null
   const editing = mode === 'create' || mode === 'edit'
@@ -37,7 +37,8 @@ export function TrabajoDialog({
             : 'Detalle del trabajo'
 
   return (
-    <Modal
+    <EditorModal
+      editor={editor}
       title={title}
       description={
         editing
@@ -48,7 +49,7 @@ export function TrabajoDialog({
       }
       onClose={close}
       busy={busy}
-      contentKey={`${mode}-${editor.formKey}`}
+
       returnFocusId="nuevo-trabajo"
       size={editing || mode === 'view' ? 'wide' : 'default'}
     >
@@ -148,7 +149,7 @@ export function TrabajoDialog({
           </div>
         </>
       ) : null}
-    </Modal>
+    </EditorModal>
   )
 }
 

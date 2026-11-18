@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
-import { fechaHoyCostaRica } from '../../src/features/trabajos/types'
+import { fechaHoyCostaRica } from '../../src/shared/format/fechas'
 
 test('los botones de Abonos permiten editar y eliminar con confirmación y saldos correctos', async ({
   page,

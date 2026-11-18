@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
-import { fechaHoyCostaRica } from '../../src/features/trabajos/types'
+import { fechaHoyCostaRica } from '../../src/shared/format/fechas'
 
 test('Reportes descarga el documento PIS con todos los trabajos filtrados, horas, viajes e IVA', async ({
   page,

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
-import { fechaHoyCostaRica } from '../../src/features/trabajos/types'
+import { fechaHoyCostaRica } from '../../src/shared/format/fechas'
 
 test('cuentas y abonos registran pagos, conservan movimientos y revierten el saldo al anular', async ({
   page,

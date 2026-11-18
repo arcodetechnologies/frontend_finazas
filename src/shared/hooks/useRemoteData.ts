@@ -26,5 +26,5 @@ export function useRemoteData<T>(load: (signal: AbortSignal) => Promise<T>, dela
     }
   }, [load, delay, revision])
   const isLoading = completed?.load !== load || completed.revision !== revision
-  return { data, isLoading, error: isLoading ? '' : error, reload }
+  return { data, isLoading, error: isLoading ? '' : error, reload, revision }
 }

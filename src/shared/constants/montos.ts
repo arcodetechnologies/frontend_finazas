@@ -1,0 +1,1 @@
+export const MAXIMO_MONTO = 9_999_999_999.99

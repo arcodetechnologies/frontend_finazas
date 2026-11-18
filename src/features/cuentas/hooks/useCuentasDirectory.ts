@@ -1,5 +1,5 @@
-import { useCallback, useState } from 'react'
-import { useRemoteData } from '../../../shared/hooks/useRemoteData'
+import { useCallback } from 'react'
+import { usePagedDirectory } from '../../../shared/hooks/usePagedDirectory'
 import { filtrosIniciales } from '../../finanzas/types'
 import type { FiltrosFinancieros } from '../../finanzas/types'
 import { listarCuentas } from '../api/cuentasApi'
@@ -8,9 +8,8 @@ const PAGE_SIZE = 10
 
 /** Adapta el listado plano de cuentas al contrato del directorio financiero. */
 export function useCuentasDirectory(token: string) {
-  const [filtros, setFiltros] = useState<FiltrosFinancieros>(filtrosIniciales)
   const load = useCallback(
-    async (signal: AbortSignal) => {
+    async (filtros: FiltrosFinancieros, signal: AbortSignal) => {
       const cuentas = await listarCuentas(token, { signal })
       const search = filtros.search.trim().toLocaleLowerCase()
       const filtered = cuentas.filter((cuenta) => {
@@ -29,17 +28,8 @@ export function useCuentasDirectory(token: string) {
           .reduce((sum, cuenta) => sum + cuenta.saldoActual, 0),
       }
     },
-    [token, filtros],
+    [token],
   )
-  const remote = useRemoteData(load)
-
-  function filtrar(key: keyof FiltrosFinancieros, value: string | number) {
-    setFiltros((current) => ({
-      ...current,
-      [key]: value,
-      page: key === 'page' ? Number(value) : 1,
-    }))
-  }
-
-  return { ...remote, filtros, filtrar }
+  const directory = usePagedDirectory(filtrosIniciales, load)
+  return { ...directory, filtros: directory.filters, filtrar: directory.filter }
 }

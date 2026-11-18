@@ -28,7 +28,7 @@ export function useGastoEditor(
       editing
         ? 'Los datos del gasto se actualizaron y la cuenta fue ajustada.'
         : 'Gasto registrado correctamente.',
-      { requiresSelection: editing },
+      { requiresSelection: editing, throwOnError: true },
     )
   }
 

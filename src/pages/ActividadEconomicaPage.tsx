@@ -3,7 +3,8 @@ import { useAuth } from '../features/auth/hooks/useAuth'
 import { useRemoteData } from '../shared/hooks/useRemoteData'
 import { obtenerActividad } from '../features/estadisticas/actividadApi'
 import { PaginaFinanciera } from '../features/finanzas/components/PaginaFinanciera'
-import { formatearFecha, formatearMoneda } from '../features/trabajos/types'
+import { formatearFecha } from '../shared/format/fechas'
+import { formatearMoneda } from '../shared/format/colones'
 import { StatCards } from '../shared/ui/StatCards'
 export function ActividadEconomicaPage() {
   const { session } = useAuth(),

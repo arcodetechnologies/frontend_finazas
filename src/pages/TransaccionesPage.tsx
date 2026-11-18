@@ -4,7 +4,7 @@ import { useCuentasFinancieras } from '../features/finanzas/hooks/useCuentasFina
 import { PaginaFinanciera } from '../features/finanzas/components/PaginaFinanciera'
 import { DirectorioFinanciero } from '../features/finanzas/components/DirectorioFinanciero'
 import { isTransaccion } from '../features/tesoreria/types'
-import { formatearMoneda } from '../features/trabajos/types'
+import { formatearMoneda } from '../shared/format/colones'
 import { StatCards } from '../shared/ui/StatCards'
 const tipos = [
   'Abono',

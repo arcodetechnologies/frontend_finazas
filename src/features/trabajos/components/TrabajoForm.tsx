@@ -1,4 +1,5 @@
-import { MaterialTrabajoFields, crearMaterialDraft } from './MaterialTrabajoFields'
+import { MaterialTrabajoFields } from './MaterialTrabajoFields'
+import { crearMaterialDraft } from '../materialDraft'
 import { agregarMaterialesVistaPrevia, MAXIMO_CANTIDAD_MATERIAL } from '../calculoMaterialTrabajo'
 import { ColonesInput } from '../../../shared/ui/ColonesInput'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -10,14 +11,14 @@ import {
   calcularVistaPreviaViajes,
   componerHoras,
   descomponerHoras,
-  fechaHoyCostaRica,
-  formatearMoneda,
   MAXIMO_HORAS,
-  MAXIMO_MONTO,
   MAXIMO_VIAJES,
   tiposServicio,
   materialesDeTrabajo,
 } from '../types'
+import { fechaHoyCostaRica } from '../../../shared/format/fechas'
+import { formatearMoneda } from '../../../shared/format/colones'
+import { MAXIMO_MONTO } from '../../../shared/constants/montos'
 import type { Cuenta, GuardarTrabajo, TipoServicio, Trabajo, ModalidadCobro } from '../types'
 
 const IVA_PREDETERMINADO = '0'

@@ -1,6 +1,6 @@
-import { Modal } from '../../../shared/ui/Modal'
+import { EditorModal } from '../../../shared/ui/EditorModal'
 import { ConfirmarAccion } from '../../finanzas/components/ConfirmarAccion'
-import { formatearMoneda } from '../../trabajos/types'
+import { formatearMoneda } from '../../../shared/format/colones'
 import { AbonoDetalle } from './AbonoDetalle'
 import { AbonoForm } from './AbonoForm'
 import { AbonoEditForm } from './AbonoEditForm'
@@ -33,7 +33,8 @@ export function AbonoDialog({
   }
 
   return (
-    <Modal
+    <EditorModal
+      editor={editor}
       title={title}
       description={
         mode === 'create'
@@ -44,7 +45,7 @@ export function AbonoDialog({
       }
       busy={busy}
       onClose={cerrar}
-      contentKey={`${mode}-${editor.formKey}`}
+
       returnFocusId="nuevo-registro"
       size={mode === 'view' ? 'wide' : 'default'}
     >
@@ -120,6 +121,6 @@ export function AbonoDialog({
           </div>
         </>
       ) : null}
-    </Modal>
+    </EditorModal>
   )
 }

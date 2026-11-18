@@ -104,7 +104,7 @@ Vercel compila Vite y ejecuta la función `api/proxy.ts`. La primera reescritura
 
 En Production, el cliente usa siempre `/api`, incluso si `VITE_API_URL` se configuró por error con la URL de Railway. Mantén esa variable en `/api`; la URL HTTPS de Railway pertenece exclusivamente a `RAILWAY_API_URL`. Llamar directamente a Railway desde el navegador incumple la política `connect-src 'self'` y omite el proxy de cookies. Tras modificar variables, genera un nuevo despliegue; cambiar el valor no actualiza una compilación existente. Verifica también que la rama publicada incluya la corrección del proxy.
 
-`RAILWAY_API_URL` nunca lleva prefijo `VITE_`. No agregues contraseñas, claves JWT ni la conexión de Neon al frontend. La cookie se recibe desde el dominio del frontend a través del proxy, evitando cookies de terceros entre plataformas. Los repositorios, compilaciones y despliegues siguen separados. No se ha publicado nada desde este trabajo local.
+`RAILWAY_API_URL` nunca lleva prefijo `VITE_`. No agregues contraseñas, claves JWT ni la conexión de Neon al frontend. La cookie se recibe desde el dominio del frontend a través del proxy, evitando cookies de terceros entre plataformas. Los repositorios, compilaciones y despliegues siguen separados. Los despliegues de producción se verifican en los dominios reales después de fusionar la versión revisada.
 
 Tras un despliegue autorizado, verifica:
 
@@ -207,3 +207,13 @@ En Trabajos, Vagoneta permite activar **Agregar material** al cobrar por hora o 
 Puedes agregar varios materiales con **Agregar otro material** y quitar cada renglón de forma independiente. Los materiales se conservan al cambiar entre cobro por hora y por viaje. La vista previa suma todos sus importes y el documento de cobro muestra cada uno por separado.
 
 La tabla de Reportes sigue el orden servicio, horas/viajes, descripción, tarifa e importes. El PDF presenta una sola tabla con los materiales como renglones y un único subtotal, IVA cuando corresponde y total general al final.
+
+## Primitivas compartidas y calidad
+
+La aplicación compila con `strict: true`. Los formatos de moneda y fechas provienen de `shared/format`; los límites monetarios están en `shared/constants`. Los exports anteriores de Trabajos se conservan temporalmente para compatibilidad, pero los consumidores internos ya usan las rutas compartidas. Los formatters `Intl` de fecha se reutilizan en vez de reconstruirse por cada celda.
+
+`usePagedDirectory` centraliza filtros, reinicio de página, debounce, abort de consultas anteriores y corrección de páginas inexistentes. Lo usan Clientes, Trabajos, Abonos, Cuentas y los directorios financieros. La cancelación de lecturas no cancela una operación financiera ya enviada.
+
+`useRecordEditor` centraliza la selección, la exclusión de doble envío, el estado ocupado, los errores y el cierre tras éxito. Clientes, Trabajos y los editores financieros lo utilizan, conservando sus reglas propias. `EditorModal` comparte el marco del diálogo; `useDialogForm` evita que la finalización tardía de otro formulario desbloquee el actual. Las formas de cada módulo se mantienen explícitas para no mezclar permisos o reglas de dinero.
+
+Los estilos base de formularios se cargan desde `main.tsx`. Modal y Paginacion importan sus propios estilos; abrir una ruta directamente produce la misma presentación que visitarla después de Clientes. La prueba `sharedStyles.spec.ts` comprueba estilos calculados antes y después de navegar, en escritorio y móvil. Las pruebas de hooks comprueban respuestas tardías, páginas vacías, envíos duplicados y errores que conservan el modal.

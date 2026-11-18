@@ -1,4 +1,7 @@
-import { formatearColones, MAXIMO_MONTO_COLONES } from '../../shared/format/colones'
+import { MAXIMO_MONTO } from '../../shared/constants/montos'
+export { MAXIMO_MONTO } from '../../shared/constants/montos'
+export { formatearMoneda } from '../../shared/format/colones'
+export { formatearFecha, formatearFechaHora, fechaHoyCostaRica } from '../../shared/format/fechas'
 export const tiposServicio = ['BackHoe', 'Vagoneta'] as const
 export type TipoServicio = (typeof tiposServicio)[number]
 export type ModalidadCobro = 'Hora' | 'Viaje'
@@ -123,7 +126,6 @@ export interface VistaPreviaTrabajo {
 
 export const MAXIMO_HORAS = 999_999
 export const MAXIMO_VIAJES = 999_999
-export const MAXIMO_MONTO = MAXIMO_MONTO_COLONES
 
 const nullableString = (value: unknown) => value === null || typeof value === 'string'
 const isNumber = (value: unknown) => typeof value === 'number' && Number.isFinite(value)
@@ -266,8 +268,6 @@ export function calcularVistaPrevia(
   }
 }
 
-export const formatearMoneda = formatearColones
-
 export function formatearHoras(cantidadHoras: number) {
   const { horas, minutos } = descomponerHoras(cantidadHoras)
   if (minutos === 0) return `${horas} h`
@@ -311,39 +311,6 @@ export function calcularVistaPreviaViajes(
   }
 }
 
-export function formatearFecha(fecha: string) {
-  const date = new Date(`${fecha}T12:00:00Z`)
-  if (Number.isNaN(date.getTime())) return fecha
-  return new Intl.DateTimeFormat('es-CR', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'America/Costa_Rica',
-  }).format(date)
-}
-
 export function claseEstadoTrabajo(estado: EstadoTrabajo) {
   return `trabajo-status is-${estado.toLowerCase()}`
-}
-
-export function formatearFechaHora(fecha: string) {
-  const date = new Date(fecha)
-  if (Number.isNaN(date.getTime())) return fecha
-  return new Intl.DateTimeFormat('es-CR', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone: 'America/Costa_Rica',
-  }).format(date)
-}
-
-export function fechaHoyCostaRica() {
-  return new Intl.DateTimeFormat('en-CA', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    timeZone: 'America/Costa_Rica',
-  }).format(new Date())
 }

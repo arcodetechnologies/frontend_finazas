@@ -2,7 +2,8 @@ import { ActionButton } from '../../shared/ui/ActionButton'
 import { useDirectorioFinanciero } from '../finanzas/hooks/useDirectorioFinanciero'
 import { DirectorioFinanciero } from '../finanzas/components/DirectorioFinanciero'
 import { isAbonoDeuda } from './types'
-import { formatearFecha, formatearMoneda } from '../trabajos/types'
+import { formatearFecha } from '../../shared/format/fechas'
+import { formatearMoneda } from '../../shared/format/colones'
 
 export function AbonosDeuda({
   token,

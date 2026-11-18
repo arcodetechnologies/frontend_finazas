@@ -5,7 +5,7 @@ import { useRemoteData } from '../../shared/hooks/useRemoteData'
 import { OperacionForm } from '../finanzas/components/OperacionForm'
 import { Campo, FechaCampo } from '../finanzas/components/CamposFinancieros'
 import { texto } from '../finanzas/formValues'
-import { MAXIMO_MONTO } from '../trabajos/types'
+import { MAXIMO_MONTO } from '../../shared/constants/montos'
 import type { GuardarCotizacion } from './hooks/useCotizacionEditor'
 interface Linea {
   key: string

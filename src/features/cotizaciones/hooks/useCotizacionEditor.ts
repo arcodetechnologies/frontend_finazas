@@ -42,7 +42,7 @@ export function useCotizacionEditor(
           body: data,
         }),
       'Cotización creada correctamente.',
-      { requiresSelection: false },
+      { requiresSelection: false, throwOnError: true },
     )
   }
 

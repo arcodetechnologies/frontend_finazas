@@ -1,9 +1,10 @@
+import { useDialogForm } from '../../../shared/hooks/useDialogForm'
 import { ActionButton } from '../../../shared/ui/ActionButton'
-import { useState } from 'react'
-import { Modal } from '../../../shared/ui/Modal'
+import { EditorModal } from '../../../shared/ui/EditorModal'
 import { ConfirmarAccion } from '../../finanzas/components/ConfirmarAccion'
 import { DetalleFinanciero } from '../../finanzas/components/DetalleFinanciero'
-import { formatearFecha, formatearMoneda } from '../../trabajos/types'
+import { formatearFecha } from '../../../shared/format/fechas'
+import { formatearMoneda } from '../../../shared/format/colones'
 import { TransferenciaForm } from './TransferenciaForm'
 import type { TransferenciaEditorState } from '../hooks/useTransferenciaEditor'
 
@@ -16,7 +17,7 @@ export function TransferenciaDialog({
   token: string
   isAdmin: boolean
 }) {
-  const [formPending, setFormPending] = useState(false)
+  const [formPending, setFormPending] = useDialogForm(editor)
   const { mode, selected } = editor
   if (mode === 'closed') return null
   const editing = mode === 'create' || mode === 'edit'
@@ -30,7 +31,8 @@ export function TransferenciaDialog({
           : 'Detalle de la transferencia'
 
   return (
-    <Modal
+    <EditorModal
+      editor={editor}
       title={title}
       description={
         editing
@@ -43,7 +45,7 @@ export function TransferenciaDialog({
       onClose={() => {
         if (!formPending) editor.close()
       }}
-      contentKey={`${mode}-${editor.formKey}`}
+
       returnFocusId="nuevo-registro"
     >
       {editing ? (
@@ -116,6 +118,6 @@ export function TransferenciaDialog({
           </div>
         </>
       ) : null}
-    </Modal>
+    </EditorModal>
   )
 }

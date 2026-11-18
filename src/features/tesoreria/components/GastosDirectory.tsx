@@ -1,6 +1,7 @@
 import { ActionButton } from '../../../shared/ui/ActionButton'
 import { DirectorioFinanciero } from '../../finanzas/components/DirectorioFinanciero'
-import { formatearFecha, formatearMoneda } from '../../trabajos/types'
+import { formatearFecha } from '../../../shared/format/fechas'
+import { formatearMoneda } from '../../../shared/format/colones'
 import { categoriasGasto } from '../types'
 import type { GastoEditorState } from '../hooks/useGastoEditor'
 

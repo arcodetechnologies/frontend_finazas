@@ -1,5 +1,5 @@
 import { DetalleFinanciero } from '../../finanzas/components/DetalleFinanciero'
-import { formatearMoneda } from '../../trabajos/types'
+import { formatearMoneda } from '../../../shared/format/colones'
 import { OperacionForm } from '../../finanzas/components/OperacionForm'
 import { CuentaSelect } from '../../finanzas/components/CuentaSelect'
 import { CuentasStatus } from '../../finanzas/components/CuentasStatus'

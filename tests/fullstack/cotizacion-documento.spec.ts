@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
-import { fechaHoyCostaRica } from '../../src/features/trabajos/types'
+import { fechaHoyCostaRica } from '../../src/shared/format/fechas'
 import { referenciaCotizacion } from '../../src/features/cotizaciones/documentoCotizacion'
 
 test('Cotizaciones presenta un documento PIS con servicios, horas agrupadas e IVA y descarga su PDF', async ({

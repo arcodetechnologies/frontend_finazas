@@ -1,25 +1,18 @@
-import { useCallback, useState } from 'react'
-import { useRemoteData } from '../../../shared/hooks/useRemoteData'
+import { useCallback } from 'react'
+import { usePagedDirectory } from '../../../shared/hooks/usePagedDirectory'
 import { listarRegistros } from '../api/finanzasApi'
-import { filtrosIniciales } from '../types'
-import type { FiltrosFinancieros } from '../types'
+import { filtrosIniciales, type FiltrosFinancieros } from '../types'
+
 export function useDirectorioFinanciero<T>(
   token: string,
   path: string,
   guard: (row: unknown) => row is T,
 ) {
-  const [filtros, setFiltros] = useState<FiltrosFinancieros>(filtrosIniciales)
   const load = useCallback(
-    (signal: AbortSignal) => listarRegistros(token, path, filtros, guard, signal),
-    [token, path, filtros, guard],
+    (filters: FiltrosFinancieros, signal: AbortSignal) =>
+      listarRegistros(token, path, filters, guard, signal),
+    [token, path, guard],
   )
-  const remote = useRemoteData(load, filtros.search ? 250 : 0)
-  function filtrar(key: keyof FiltrosFinancieros, value: string | number) {
-    setFiltros((current) => ({
-      ...current,
-      [key]: value,
-      page: key === 'page' ? Number(value) : 1,
-    }))
-  }
-  return { ...remote, filtros, filtrar }
+  const directory = usePagedDirectory(filtrosIniciales, load)
+  return { ...directory, filtros: directory.filters, filtrar: directory.filter }
 }

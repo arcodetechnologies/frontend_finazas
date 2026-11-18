@@ -1,7 +1,8 @@
 import { useCallback, useState } from 'react'
 import { useRemoteData } from '../../../shared/hooks/useRemoteData'
 import { Paginacion } from '../../../shared/ui/Paginacion'
-import { formatearFechaHora, formatearMoneda } from '../../trabajos/types'
+import { formatearFechaHora } from '../../../shared/format/fechas'
+import { formatearMoneda } from '../../../shared/format/colones'
 import { listarMovimientos } from '../api/cuentasApi'
 
 export function CuentaMovimientos({

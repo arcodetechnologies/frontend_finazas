@@ -6,7 +6,8 @@ import { DeudaDialog } from '../features/deudas/components/DeudaDialog'
 import { useDirectorioFinanciero } from '../features/finanzas/hooks/useDirectorioFinanciero'
 import { PaginaFinanciera } from '../features/finanzas/components/PaginaFinanciera'
 import { DirectorioFinanciero } from '../features/finanzas/components/DirectorioFinanciero'
-import { formatearFecha, formatearMoneda } from '../features/trabajos/types'
+import { formatearFecha } from '../shared/format/fechas'
+import { formatearMoneda } from '../shared/format/colones'
 
 export function DeudasPage() {
   const { session } = useAuth()

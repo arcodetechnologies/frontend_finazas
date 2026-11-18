@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Modal } from '../../../shared/ui/Modal'
+import { EditorModal } from '../../../shared/ui/EditorModal'
 import { ConfirmarAccion } from '../../finanzas/components/ConfirmarAccion'
 import { OperacionForm } from '../../finanzas/components/OperacionForm'
 import { Campo } from '../../finanzas/components/CamposFinancieros'
@@ -12,7 +12,8 @@ export function TarjetaCreditoDialog({ editor }: { editor: TarjetaCreditoEditorS
   if (mode === 'closed') return null
   const deleting = mode === 'extra'
   return (
-    <Modal
+    <EditorModal
+      editor={editor}
       title={
         deleting ? 'Eliminar tarjeta' : selected ? 'Editar tarjeta' : 'Nueva tarjeta de crédito'
       }
@@ -23,7 +24,7 @@ export function TarjetaCreditoDialog({ editor }: { editor: TarjetaCreditoEditorS
       }
       onClose={editor.close}
       busy={editor.isBusy || pending}
-      contentKey={`${mode}-${editor.formKey}`}
+
       returnFocusId="nueva-tarjeta"
     >
       {deleting && selected ? (
@@ -92,6 +93,6 @@ export function TarjetaCreditoDialog({ editor }: { editor: TarjetaCreditoEditorS
           </Campo>
         </OperacionForm>
       )}
-    </Modal>
+    </EditorModal>
   )
 }

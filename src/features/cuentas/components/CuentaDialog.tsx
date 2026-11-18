@@ -1,8 +1,8 @@
 import { ActionButton } from '../../../shared/ui/ActionButton'
-import { Modal } from '../../../shared/ui/Modal'
+import { EditorModal } from '../../../shared/ui/EditorModal'
 import { ConfirmarAccion } from '../../finanzas/components/ConfirmarAccion'
 import { DetalleFinanciero } from '../../finanzas/components/DetalleFinanciero'
-import { formatearMoneda } from '../../trabajos/types'
+import { formatearMoneda } from '../../../shared/format/colones'
 import { CuentaForm } from './CuentaForm'
 import { CuentaMovimientos } from './CuentaMovimientos'
 import type { CuentaEditorState } from '../hooks/useCuentaEditor'
@@ -36,7 +36,8 @@ export function CuentaDialog({
   }
 
   return (
-    <Modal
+    <EditorModal
+      editor={editor}
       title={title}
       description={
         editando
@@ -47,7 +48,7 @@ export function CuentaDialog({
       }
       busy={busy}
       onClose={cerrar}
-      contentKey={`${mode}-${editor.formKey}`}
+
       returnFocusId="nuevo-registro"
       size={mode === 'view' ? 'wide' : 'default'}
     >
@@ -134,6 +135,6 @@ export function CuentaDialog({
           </div>
         </>
       ) : null}
-    </Modal>
+    </EditorModal>
   )
 }

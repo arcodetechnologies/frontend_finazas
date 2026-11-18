@@ -1,4 +1,5 @@
-export const MAXIMO_MONTO_COLONES = 9_999_999_999.99
+import { MAXIMO_MONTO } from '../constants/montos'
+export const MAXIMO_MONTO_COLONES = MAXIMO_MONTO
 
 const moneda = new Intl.NumberFormat('es-CR', {
   style: 'currency',
@@ -67,3 +68,5 @@ export function interpretarColones(input: string, edicion = false): EntradaColon
     error: '',
   }
 }
+
+export const formatearMoneda = formatearColones

@@ -1,4 +1,5 @@
-import { formatearFecha, formatearMoneda } from '../../trabajos/types'
+import { formatearFecha } from '../../../shared/format/fechas'
+import { formatearMoneda } from '../../../shared/format/colones'
 import {
   duracionCotizada,
   minutosCotizados,

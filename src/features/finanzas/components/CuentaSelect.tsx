@@ -1,6 +1,6 @@
 import type { Cuenta } from '../../cuentas/types'
 import { Campo } from './CamposFinancieros'
-import { formatearMoneda } from '../../trabajos/types'
+import { formatearMoneda } from '../../../shared/format/colones'
 export function CuentaSelect({
   cuentas,
   name = 'cuentaId',

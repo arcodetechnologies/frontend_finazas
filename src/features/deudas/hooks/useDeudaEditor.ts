@@ -7,7 +7,7 @@ import {
   type DirectorioFinancieroState,
 } from '../../finanzas/hooks/useFinancieroEditor'
 import type { Deuda } from '../types'
-import { formatearMoneda } from '../../trabajos/types'
+import { formatearMoneda } from '../../../shared/format/colones'
 
 export interface GuardarDeuda {
   fechaDeuda: string

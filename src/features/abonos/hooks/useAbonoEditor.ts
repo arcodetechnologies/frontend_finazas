@@ -15,7 +15,7 @@ export function useAbonoEditor(token: string, directory: AbonosDirectory, onSave
     await editor.run(
       () => registrarAbono(token, data),
       'Abono registrado. El trabajo y la cuenta se actualizaron.',
-      { requiresSelection: false },
+      { requiresSelection: false, throwOnError: true },
     )
   }
 
@@ -29,6 +29,7 @@ export function useAbonoEditor(token: string, directory: AbonosDirectory, onSave
     await editor.run(
       () => editarAbono(token, editor.selected!.id, data),
       'Abono actualizado. El saldo del trabajo y la cuenta se actualizaron.',
+      { throwOnError: true },
     )
   }
 

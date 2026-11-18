@@ -1,4 +1,4 @@
-import { MAXIMO_MONTO } from '../trabajos/types'
+import { MAXIMO_MONTO } from '../../shared/constants/montos'
 export function texto(data: FormData, key: string) {
   return String(data.get(key) ?? '').trim()
 }

@@ -4,12 +4,12 @@ import { useRemoteData } from '../../shared/hooks/useRemoteData'
 import { apiRequest } from '../../shared/api/httpClient'
 import {
   isTrabajosPage,
-  formatearFecha,
-  formatearMoneda,
   formatearDuracion,
   formatearHoras,
   materialesDeTrabajo,
 } from '../trabajos/types'
+import { formatearFecha } from '../../shared/format/fechas'
+import { formatearMoneda } from '../../shared/format/colones'
 import { PaginaFinanciera } from '../finanzas/components/PaginaFinanciera'
 import { Campo } from '../finanzas/components/CamposFinancieros'
 import { ClienteSelect } from '../finanzas/components/ClienteSelect'

@@ -1,9 +1,10 @@
+import { useDialogForm } from '../../../shared/hooks/useDialogForm'
 import { ActionButton } from '../../../shared/ui/ActionButton'
-import { useState } from 'react'
-import { Modal } from '../../../shared/ui/Modal'
+import { EditorModal } from '../../../shared/ui/EditorModal'
 import { ConfirmarAccion } from '../../finanzas/components/ConfirmarAccion'
 import { DetalleFinanciero } from '../../finanzas/components/DetalleFinanciero'
-import { formatearFecha, formatearMoneda } from '../../trabajos/types'
+import { formatearFecha } from '../../../shared/format/fechas'
+import { formatearMoneda } from '../../../shared/format/colones'
 import { nombreTarjeta } from '../types'
 import { ConsumoForm } from './ConsumoForm'
 import type { CatalogoTarjetasState } from '../hooks/useCatalogoTarjetas'
@@ -18,7 +19,7 @@ export function ConsumoDialog({
   isAdmin: boolean
   catalogo: CatalogoTarjetasState
 }) {
-  const [formPending, setFormPending] = useState(false)
+  const [formPending, setFormPending] = useDialogForm(editor)
   const { mode, selected } = editor
   if (mode === 'closed') return null
   const editing = mode === 'create' || mode === 'edit'
@@ -32,7 +33,8 @@ export function ConsumoDialog({
           : 'Detalle del consumo'
 
   return (
-    <Modal
+    <EditorModal
+      editor={editor}
       title={title}
       description={
         editing
@@ -45,7 +47,7 @@ export function ConsumoDialog({
       onClose={() => {
         if (!formPending) editor.close()
       }}
-      contentKey={`${mode}-${editor.formKey}`}
+
       returnFocusId="nuevo-registro"
     >
       {editing && catalogo.isLoading ? (
@@ -139,6 +141,6 @@ export function ConsumoDialog({
           </div>
         </>
       ) : null}
-    </Modal>
+    </EditorModal>
   )
 }

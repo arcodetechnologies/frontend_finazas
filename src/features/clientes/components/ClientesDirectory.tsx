@@ -1,3 +1,4 @@
+import { Paginacion } from '../../../shared/ui/Paginacion'
 import { Icon } from '../../../shared/ui/Icon'
 import type { Cliente } from '../types'
 import type { ClientesDirectoryState } from '../hooks/useClientesDirectory'
@@ -167,29 +168,12 @@ export function ClientesDirectory({
               </tbody>
             </table>
           </div>
-          <div className="clients-pagination">
-            <span>
-              Página {result?.page} de {Math.max(1, result?.totalPages ?? 1)}
-            </span>
-            <div>
-              <button
-                aria-label="Página anterior"
-                className="pagination-button"
-                disabled={page <= 1}
-                onClick={() => setPage((value) => value - 1)}
-              >
-                ←
-              </button>
-              <button
-                aria-label="Página siguiente"
-                className="pagination-button"
-                disabled={page >= (result?.totalPages ?? 1)}
-                onClick={() => setPage((value) => value + 1)}
-              >
-                →
-              </button>
-            </div>
-          </div>
+          <Paginacion
+            page={page}
+            totalPages={result?.totalPages ?? 1}
+            onChange={setPage}
+            disabled={isLoading}
+          />
         </>
       ) : (
         <div className="directory-empty">

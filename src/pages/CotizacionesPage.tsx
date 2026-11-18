@@ -5,7 +5,8 @@ import { CotizacionDialog } from '../features/cotizaciones/components/Cotizacion
 import { useDirectorioFinanciero } from '../features/finanzas/hooks/useDirectorioFinanciero'
 import { PaginaFinanciera } from '../features/finanzas/components/PaginaFinanciera'
 import { DirectorioFinanciero } from '../features/finanzas/components/DirectorioFinanciero'
-import { formatearMoneda, formatearFecha } from '../features/trabajos/types'
+import { formatearMoneda } from '../shared/format/colones'
+import { formatearFecha } from '../shared/format/fechas'
 
 export function CotizacionesPage() {
   const { session } = useAuth()
