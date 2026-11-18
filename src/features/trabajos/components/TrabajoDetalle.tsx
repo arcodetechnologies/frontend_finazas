@@ -1,12 +1,7 @@
 import { Icon } from '../../../shared/ui/Icon'
-import {
-  claseEstadoTrabajo,
-  formatearFecha,
-  formatearFechaHora,
-  formatearCantidadTrabajo,
-  formatearMoneda,
-  materialesDeTrabajo,
-} from '../types'
+import { claseEstadoTrabajo, formatearCantidadTrabajo, materialesDeTrabajo } from '../types'
+import { formatearFecha, formatearFechaHora } from '../../../shared/format/fechas'
+import { formatearMoneda } from '../../../shared/format/colones'
 import type { Trabajo } from '../types'
 
 export function TrabajoDetalle({ trabajo: selected }: { trabajo: Trabajo }) {

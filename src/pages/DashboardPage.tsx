@@ -6,7 +6,7 @@ import type { IconName } from '../shared/ui/Icon'
 import { useRemoteData } from '../shared/hooks/useRemoteData'
 import { StatCards } from '../shared/ui/StatCards'
 import { obtenerResumen } from '../features/estadisticas/api/estadisticasApi'
-import { formatearMoneda } from '../features/trabajos/types'
+import { formatearMoneda } from '../shared/format/colones'
 import './DashboardPage.css'
 
 const modules: { name: string; description: string; icon: IconName; path?: string }[] = [

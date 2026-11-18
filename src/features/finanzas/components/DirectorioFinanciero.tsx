@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Icon } from '../../../shared/ui/Icon'
 import { ActionButton } from '../../../shared/ui/ActionButton'
 import { Paginacion } from '../../../shared/ui/Paginacion'
-import { formatearMoneda } from '../../trabajos/types'
+import { formatearMoneda } from '../../../shared/format/colones'
 import type { FiltrosFinancieros } from '../types'
 export interface ColumnaFinanciera<T> {
   label: string

@@ -33,7 +33,7 @@ export function useUsuarioEditor(
           body: data,
         }),
       editing ? 'Los datos del usuario se actualizaron.' : 'Usuario creado correctamente.',
-      { requiresSelection: editing },
+      { requiresSelection: editing, throwOnError: true },
     )
   }
 

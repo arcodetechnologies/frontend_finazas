@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { ColonesInput } from '../../../shared/ui/ColonesInput'
-import { fechaHoyCostaRica, MAXIMO_MONTO } from '../../trabajos/types'
+import { fechaHoyCostaRica } from '../../../shared/format/fechas'
+import { MAXIMO_MONTO } from '../../../shared/constants/montos'
 export function Campo({
   name,
   label,

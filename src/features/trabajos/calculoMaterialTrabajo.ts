@@ -1,4 +1,5 @@
-import { MAXIMO_MONTO, type VistaPreviaTrabajo } from './types'
+import { type VistaPreviaTrabajo } from './types'
+import { MAXIMO_MONTO } from '../../shared/constants/montos'
 
 export const MAXIMO_CANTIDAD_MATERIAL = 999_999.99
 export const MAXIMO_MATERIALES = 20

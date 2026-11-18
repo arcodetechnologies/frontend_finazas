@@ -1,11 +1,13 @@
+import { useDialogForm } from '../../../shared/hooks/useDialogForm'
 import { ActionButton } from '../../../shared/ui/ActionButton'
 import { useState } from 'react'
-import { Modal } from '../../../shared/ui/Modal'
+import { EditorModal } from '../../../shared/ui/EditorModal'
 import { ConfirmarAccion } from '../../finanzas/components/ConfirmarAccion'
 import { DetalleFinanciero } from '../../finanzas/components/DetalleFinanciero'
 import { Campo } from '../../finanzas/components/CamposFinancieros'
 import { OperacionForm } from '../../finanzas/components/OperacionForm'
-import { formatearFecha, formatearMoneda } from '../../trabajos/types'
+import { formatearFecha } from '../../../shared/format/fechas'
+import { formatearMoneda } from '../../../shared/format/colones'
 import { texto } from '../../finanzas/formValues'
 import { PrestamoForm } from './PrestamoForm'
 import { AbonoPrestamoForm } from './AbonoPrestamoForm'
@@ -22,7 +24,7 @@ export function PrestamoDialog({
   token: string
   isAdmin: boolean
 }) {
-  const [formPending, setFormPending] = useState(false)
+  const [formPending, setFormPending] = useDialogForm(editor)
   const [abonoSeleccionado, setAbonoSeleccionado] = useState<AbonoPrestamo | null>(null)
   const { mode, selected } = editor
   if (mode === 'closed' || (mode !== 'create' && !selected)) return null
@@ -49,7 +51,8 @@ export function PrestamoDialog({
   }
 
   return (
-    <Modal
+    <EditorModal
+      editor={editor}
       title={title}
       description={
         editing
@@ -60,7 +63,7 @@ export function PrestamoDialog({
       }
       busy={editor.isBusy || formPending}
       onClose={cerrar}
-      contentKey={`${mode}-${editor.formKey}`}
+
       returnFocusId="nuevo-registro"
       size={mode === 'view' ? 'wide' : 'default'}
     >
@@ -215,6 +218,6 @@ export function PrestamoDialog({
           )}
         </>
       )}
-    </Modal>
+    </EditorModal>
   )
 }

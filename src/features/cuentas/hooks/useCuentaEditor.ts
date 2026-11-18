@@ -28,7 +28,7 @@ export function useCuentaEditor(token: string, directory: CuentasDirectory, onSa
         editor.setSelected(cuenta)
       },
       editing ? 'Cuenta actualizada.' : 'Cuenta creada correctamente.',
-      { requiresSelection: editing },
+      { requiresSelection: editing, throwOnError: true },
     )
   }
 

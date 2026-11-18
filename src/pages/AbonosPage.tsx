@@ -5,7 +5,8 @@ import { useAbonoEditor } from '../features/abonos/hooks/useAbonoEditor'
 import { AbonoDialog } from '../features/abonos/components/AbonoDialog'
 import { PaginaFinanciera } from '../features/finanzas/components/PaginaFinanciera'
 import { DirectorioFinanciero } from '../features/finanzas/components/DirectorioFinanciero'
-import { formatearFecha, formatearMoneda } from '../features/trabajos/types'
+import { formatearFecha } from '../shared/format/fechas'
+import { formatearMoneda } from '../shared/format/colones'
 
 export function AbonosPage() {
   const { session } = useAuth()

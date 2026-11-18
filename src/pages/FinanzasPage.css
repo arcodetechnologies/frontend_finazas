@@ -272,19 +272,7 @@
   font-weight: 700;
   text-align: left;
 }
-.gestion-pagination {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin-top: 20px;
-  color: #526b73;
-  font-size: 13px;
-}
-.gestion-pagination div {
-  display: flex;
-  gap: 8px;
-}
+
 .gestion-confirm {
   border: 1px solid #ead8bf;
   border-radius: 10px;
@@ -702,11 +690,7 @@
   padding: 18px 24px;
   border-top: 1px solid #e6eceb;
 }
-.gestion-pagination button {
-  min-width: 38px;
-  min-height: 38px;
-  padding: 8px 12px;
-}
+
 .gestion-directory > [role='status'],
 .gestion-directory > [role='alert'],
 .gestion-directory > .gestion-empty {

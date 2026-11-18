@@ -1,21 +1,7 @@
+import { crearMaterialDraft, type MaterialDraft } from '../materialDraft'
 import { ColonesInput } from '../../../shared/ui/ColonesInput'
-import { MAXIMO_MONTO, type MaterialTrabajo } from '../types'
+import { MAXIMO_MONTO } from '../../../shared/constants/montos'
 import { MAXIMO_MATERIALES } from '../calculoMaterialTrabajo'
-
-export interface MaterialDraft {
-  key: string
-  nombre: string
-  cantidad: string
-  precio: string | null
-}
-export function crearMaterialDraft(material?: MaterialTrabajo): MaterialDraft {
-  return {
-    key: crypto.randomUUID(),
-    nombre: material?.nombre ?? '',
-    cantidad: material ? String(material.cantidad) : '',
-    precio: material ? String(material.precioUnitario) : '',
-  }
-}
 
 export function MaterialTrabajoFields({
   enabled,

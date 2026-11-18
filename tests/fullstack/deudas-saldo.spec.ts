@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { fechaHoyCostaRica } from '../../src/features/trabajos/types'
+import { fechaHoyCostaRica } from '../../src/shared/format/fechas'
 
 test('el pago de deuda explica fondos insuficientes, conserva el borrador y permite corregir la cuenta', async ({
   page,

@@ -5,7 +5,7 @@ import { useCuentaEditor } from '../features/cuentas/hooks/useCuentaEditor'
 import { CuentaDialog } from '../features/cuentas/components/CuentaDialog'
 import { PaginaFinanciera } from '../features/finanzas/components/PaginaFinanciera'
 import { DirectorioFinanciero } from '../features/finanzas/components/DirectorioFinanciero'
-import { formatearMoneda } from '../features/trabajos/types'
+import { formatearMoneda } from '../shared/format/colones'
 
 export function CuentasPage() {
   const { session } = useAuth()

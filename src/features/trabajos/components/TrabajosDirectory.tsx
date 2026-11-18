@@ -1,14 +1,15 @@
+import { Paginacion } from '../../../shared/ui/Paginacion'
 import { Icon } from '../../../shared/ui/Icon'
 import {
   claseEstadoTrabajo,
-  formatearFecha,
   formatearCantidadTrabajo,
-  formatearMoneda,
   materialesDeTrabajo,
   tiposServicio,
   puedeAnularTrabajo,
   puedeEliminarTrabajo,
 } from '../types'
+import { formatearFecha } from '../../../shared/format/fechas'
+import { formatearMoneda } from '../../../shared/format/colones'
 import type { Trabajo } from '../types'
 import type { TrabajosDirectoryState } from '../hooks/useTrabajosDirectory'
 
@@ -239,29 +240,12 @@ export function TrabajosDirectory({
               </tbody>
             </table>
           </div>
-          <div className="trabajos-pagination">
-            <span>
-              Página {result?.page} de {Math.max(1, result?.totalPages ?? 1)}
-            </span>
-            <div>
-              <button
-                aria-label="Página anterior"
-                className="pagination-button"
-                disabled={page <= 1}
-                onClick={() => setPage((value) => value - 1)}
-              >
-                ←
-              </button>
-              <button
-                aria-label="Página siguiente"
-                className="pagination-button"
-                disabled={page >= (result?.totalPages ?? 1)}
-                onClick={() => setPage((value) => value + 1)}
-              >
-                →
-              </button>
-            </div>
-          </div>
+          <Paginacion
+            page={page}
+            totalPages={result?.totalPages ?? 1}
+            onChange={setPage}
+            disabled={isLoading}
+          />
         </>
       ) : (
         <div className="trabajos-empty">

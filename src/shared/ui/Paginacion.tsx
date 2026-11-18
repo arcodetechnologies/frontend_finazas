@@ -1,3 +1,4 @@
+import './Paginacion.css'
 export function Paginacion({
   page,
   totalPages,

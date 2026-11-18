@@ -1,4 +1,4 @@
-import { Modal } from '../../../shared/ui/Modal'
+import { EditorModal } from '../../../shared/ui/EditorModal'
 import { Icon } from '../../../shared/ui/Icon'
 import { ClienteForm } from './ClienteForm'
 import type { ClienteEditorState } from '../hooks/useClienteEditor'
@@ -21,7 +21,8 @@ export function ClienteDialog({ editor }: { editor: ClienteEditorState }) {
             : 'Datos del cliente'
 
   return (
-    <Modal
+    <EditorModal
+      editor={editor}
       title={title}
       description={
         mode === 'create' || mode === 'edit'
@@ -32,7 +33,7 @@ export function ClienteDialog({ editor }: { editor: ClienteEditorState }) {
       }
       busy={isBusy}
       onClose={editor.close}
-      contentKey={`${mode}-${editor.formKey}`}
+
       returnFocusId="nuevo-cliente"
     >
       {mode === 'create' || mode === 'edit' ? (
@@ -137,6 +138,6 @@ export function ClienteDialog({ editor }: { editor: ClienteEditorState }) {
           </div>
         </>
       ) : null}
-    </Modal>
+    </EditorModal>
   )
 }

@@ -28,7 +28,7 @@ export function useTransferenciaEditor(
       editing
         ? 'Los datos de la transferencia se actualizaron.'
         : 'Transferencia registrada correctamente.',
-      { requiresSelection: editing },
+      { requiresSelection: editing, throwOnError: true },
     )
   }
 

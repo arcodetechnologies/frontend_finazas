@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Modal } from '../../../shared/ui/Modal'
+import { useDialogForm } from '../../../shared/hooks/useDialogForm'
+import { EditorModal } from '../../../shared/ui/EditorModal'
 import { ConfirmarAccion } from '../../finanzas/components/ConfirmarAccion'
 import { DetalleFinanciero } from '../../finanzas/components/DetalleFinanciero'
 import { OperacionForm } from '../../finanzas/components/OperacionForm'
@@ -7,7 +7,8 @@ import { CuentaSelect } from '../../finanzas/components/CuentaSelect'
 import { CuentasStatus } from '../../finanzas/components/CuentasStatus'
 import { Campo, FechaCampo, MontoCampo } from '../../finanzas/components/CamposFinancieros'
 import { texto, monto } from '../../finanzas/formValues'
-import { formatearFecha, formatearMoneda } from '../../trabajos/types'
+import { formatearFecha } from '../../../shared/format/fechas'
+import { formatearMoneda } from '../../../shared/format/colones'
 import { AbonosDeuda } from '../AbonosDeuda'
 import type { DeudaEditorState } from '../hooks/useDeudaEditor'
 
@@ -20,7 +21,7 @@ export function DeudaDialog({
   token: string
   isAdmin: boolean
 }) {
-  const [formPending, setFormPending] = useState(false)
+  const [formPending, setFormPending] = useDialogForm(editor)
   const { mode, selected } = editor
   if (mode === 'closed') return null
   const editando = mode === 'create' || mode === 'abono'
@@ -42,7 +43,8 @@ export function DeudaDialog({
   }
 
   return (
-    <Modal
+    <EditorModal
+      editor={editor}
       title={title}
       description={
         editando
@@ -53,7 +55,7 @@ export function DeudaDialog({
       }
       busy={busy}
       onClose={cerrar}
-      contentKey={`${mode}-${editor.formKey}`}
+
       returnFocusId="nuevo-registro"
       size={mode === 'view' ? 'wide' : 'default'}
     >
@@ -195,6 +197,6 @@ export function DeudaDialog({
           </div>
         </>
       ) : null}
-    </Modal>
+    </EditorModal>
   )
 }

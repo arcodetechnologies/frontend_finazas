@@ -1,11 +1,11 @@
+import { useDialogForm } from '../../../shared/hooks/useDialogForm'
 import { ActionButton } from '../../../shared/ui/ActionButton'
-import { useState } from 'react'
-import { Modal } from '../../../shared/ui/Modal'
+import { EditorModal } from '../../../shared/ui/EditorModal'
 import { ConfirmarAccion } from '../../finanzas/components/ConfirmarAccion'
 import { DetalleFinanciero } from '../../finanzas/components/DetalleFinanciero'
 import { OperacionForm } from '../../finanzas/components/OperacionForm'
 import { Campo } from '../../finanzas/components/CamposFinancieros'
-import { formatearFecha } from '../../trabajos/types'
+import { formatearFecha } from '../../../shared/format/fechas'
 import { UsuarioForm } from '../UsuarioForm'
 import type { Rol } from '../types'
 import type { UsuarioEditorState } from '../hooks/useUsuarioEditor'
@@ -25,7 +25,7 @@ export function UsuarioDialog({
   rolesLoading?: boolean
   onRetryRoles: () => void
 }) {
-  const [formPending, setFormPending] = useState(false)
+  const [formPending, setFormPending] = useDialogForm(editor)
   const { mode, selected } = editor
   if (mode === 'closed') return null
   const editando = mode === 'create' || mode === 'edit' || mode === 'extra'
@@ -48,7 +48,8 @@ export function UsuarioDialog({
   }
 
   return (
-    <Modal
+    <EditorModal
+      editor={editor}
       title={title}
       description={
         editando
@@ -59,7 +60,7 @@ export function UsuarioDialog({
       }
       busy={busy}
       onClose={cerrar}
-      contentKey={`${mode}-${editor.formKey}`}
+
       returnFocusId="nuevo-registro"
     >
       {(mode === 'create' || mode === 'edit') &&
@@ -182,6 +183,6 @@ export function UsuarioDialog({
           </div>
         </>
       )}
-    </Modal>
+    </EditorModal>
   )
 }

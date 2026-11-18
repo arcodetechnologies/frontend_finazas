@@ -1,5 +1,6 @@
+import { useDialogForm } from '../../../shared/hooks/useDialogForm'
 import { useState } from 'react'
-import { Modal } from '../../../shared/ui/Modal'
+import { EditorModal } from '../../../shared/ui/EditorModal'
 import { CotizacionDocumento } from './CotizacionDocumento'
 import { referenciaCotizacion } from '../documentoCotizacion'
 import { descargarPdf } from '../../reportes/descargarPdf'
@@ -13,7 +14,7 @@ export function CotizacionDialog({
   editor: CotizacionEditorState
   token: string
 }) {
-  const [formPending, setFormPending] = useState(false)
+  const [formPending, setFormPending] = useDialogForm(editor)
   const [downloading, setDownloading] = useState(false)
   const [downloadError, setDownloadError] = useState('')
   const { mode, selected } = editor
@@ -41,7 +42,8 @@ export function CotizacionDialog({
   }
 
   return (
-    <Modal
+    <EditorModal
+      editor={editor}
       title={mode === 'create' ? 'Nueva cotización' : 'Detalle de la cotización'}
       description={
         mode === 'create'
@@ -50,7 +52,7 @@ export function CotizacionDialog({
       }
       busy={editor.isBusy || formPending || downloading}
       onClose={cerrar}
-      contentKey={`${mode}-${editor.formKey}`}
+
       returnFocusId="nuevo-registro"
       size="wide"
     >
@@ -93,6 +95,6 @@ export function CotizacionDialog({
           </div>
         </>
       ) : null}
-    </Modal>
+    </EditorModal>
   )
 }

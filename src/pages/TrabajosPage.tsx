@@ -9,7 +9,7 @@ import { useRemoteData } from '../shared/hooks/useRemoteData'
 import { StatCards } from '../shared/ui/StatCards'
 import { BusinessIllustration } from '../shared/ui/BusinessIllustration'
 import { obtenerEstadisticasTrabajos } from '../features/estadisticas/api/estadisticasApi'
-import { formatearMoneda } from '../features/trabajos/types'
+import { formatearMoneda } from '../shared/format/colones'
 import './TrabajosPage.css'
 
 export function TrabajosPage() {

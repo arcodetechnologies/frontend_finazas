@@ -1,4 +1,5 @@
-import { formatearFecha, formatearFechaHora, formatearMoneda } from '../../trabajos/types'
+import { formatearFecha, formatearFechaHora } from '../../../shared/format/fechas'
+import { formatearMoneda } from '../../../shared/format/colones'
 import type { Abono } from '../types'
 
 /** Detalle presentacional: la anulación se confirma en `AbonoDialog`. */
