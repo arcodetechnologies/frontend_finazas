@@ -259,3 +259,22 @@
     flex: 1;
   }
 }
+
+.app-modal-content .form-actions {
+  padding-top: 20px;
+  border-top: 1px solid #e6ecea;
+}
+.app-modal-content .button-primary,
+.app-modal-content .button-secondary {
+  min-height: 44px;
+  font-size: 13px;
+}
+@media (max-width: 640px) {
+  .app-modal-content .form-actions {
+    flex-wrap: wrap;
+  }
+}
+.app-modal .form-actions button {
+  min-height: 44px;
+  font-size: 13px;
+}

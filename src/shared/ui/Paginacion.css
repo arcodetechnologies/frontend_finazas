@@ -1,0 +1,18 @@
+.gestion-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  color: #526b73;
+  font-size: 13px;
+}
+.gestion-pagination div {
+  display: flex;
+  gap: 8px;
+}
+.gestion-pagination button {
+  min-width: 38px;
+  min-height: 38px;
+  padding: 8px 12px;
+}
