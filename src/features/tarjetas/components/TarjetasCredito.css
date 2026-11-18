@@ -1,0 +1,46 @@
+.tarjetas-catalogo {
+  padding: 0;
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+.tarjetas-catalogo-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  padding: 24px;
+}
+.tarjetas-catalogo-header h2 {
+  margin: 0 0 8px;
+  color: #183b3b;
+  font-size: 21px;
+}
+.tarjetas-catalogo-header p {
+  margin: 0;
+  color: #52666a;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.tarjetas-catalogo-header button {
+  flex-shrink: 0;
+}
+.tarjetas-catalogo-empty,
+.tarjetas-catalogo-feedback {
+  padding: 0 24px 24px;
+  color: #52666a;
+  line-height: 1.7;
+  margin: 0;
+}
+.tarjetas-catalogo-feedback {
+  color: #146044;
+}
+.tarjetas-catalogo .gestion-table {
+  min-width: 790px;
+}
+@media (max-width: 650px) {
+  .tarjetas-catalogo-header {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 20px;
+  }
+}

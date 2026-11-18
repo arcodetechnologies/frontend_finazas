@@ -1,0 +1,99 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/login",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/clientes",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/trabajos",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/abonos",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/cuentas",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/gastos",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/transferencias",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/transacciones",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/deudas",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/prestamos",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/tarjetas",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/cotizaciones",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/historial",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/reportes",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/actividad-economica",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/usuarios",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+        }
+      ]
+    }
+  ]
+}

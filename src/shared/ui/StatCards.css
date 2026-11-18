@@ -1,0 +1,110 @@
+.stat-section {
+  margin-bottom: 22px;
+  min-width: 0;
+}
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 20px 16px;
+  border: 1px solid #e5ecea;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 3px 12px #19352d04;
+}
+.stat-card h2 {
+  margin: 0 0 6px;
+  color: #283d3d;
+  font-size: 12px;
+  font-weight: 600;
+}
+.stat-card .stat-value {
+  margin: 0;
+  color: #102e2c;
+  font-size: 27px;
+  font-weight: 750;
+  letter-spacing: -1px;
+  overflow-wrap: anywhere;
+}
+.stat-card small {
+  display: block;
+  margin-top: 5px;
+  color: #526b69;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.stat-icon {
+  display: grid;
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border-radius: 13px;
+  background: #dcf4e9;
+  color: #08664e;
+}
+.stat-mint {
+  background: linear-gradient(120deg, #f4faf8, #fff);
+}
+.stat-green {
+  background: linear-gradient(120deg, #f6fbf5, #fff);
+}
+.stat-green .stat-icon {
+  background: #e4f6e8;
+  color: #126738;
+}
+.stat-amber {
+  background: linear-gradient(120deg, #fffbf5, #fff);
+}
+.stat-amber .stat-icon {
+  background: #fff1d7;
+  color: #945b00;
+}
+.stat-violet {
+  background: linear-gradient(120deg, #f7f7fe, #fff);
+}
+.stat-violet .stat-icon {
+  background: #ebebfb;
+  color: #555995;
+}
+.stat-error {
+  margin: 10px 0 0;
+  color: #8f392d;
+  font-size: 12px;
+  line-height: 1.6;
+}
+@media (max-width: 1400px) {
+  .stat-card {
+    gap: 10px;
+    padding: 16px 12px;
+  }
+  .stat-icon {
+    flex-basis: 38px;
+    width: 38px;
+    height: 38px;
+  }
+  .stat-card .stat-value {
+    font-size: 23px;
+  }
+}
+@media (max-width: 1100px) {
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  .stat-card {
+    padding: 15px 12px;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .stat-card .stat-value {
+    font-size: 24px;
+  }
+}

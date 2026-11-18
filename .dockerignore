@@ -1,0 +1,13 @@
+.git/
+node_modules/
+dist/
+.vite/
+.env
+.env.*
+!.env.example
+coverage/
+tests/
+test-results/
+playwright-report/
+.playwright-dist/
+artifacts/

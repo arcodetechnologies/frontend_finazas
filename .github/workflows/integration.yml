@@ -1,0 +1,45 @@
+name: Integration with independent backend
+on:
+  workflow_dispatch:
+    inputs:
+      backend_repository:
+        description: 'Repositorio backend (propietario/nombre)'
+        required: true
+        type: string
+      backend_ref:
+        description: 'SHA completo del backend revisado'
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Verify pinned backend revision
+        env:
+          BACKEND_REF: ${{ inputs.backend_ref }}
+        run: '[[ "$BACKEND_REF" =~ ^[0-9a-fA-F]{40}$ ]]'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: frontend
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ${{ inputs.backend_repository }}
+          ref: ${{ inputs.backend_ref }}
+          token: ${{ secrets.BACKEND_READ_TOKEN || github.token }}
+          path: backend
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: bash scripts/test-fullstack.sh ../backend
+        working-directory: frontend

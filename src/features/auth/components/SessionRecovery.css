@@ -1,0 +1,48 @@
+.session-recovery {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 24px;
+}
+
+.session-recovery-card {
+  width: min(100%, 460px);
+  padding: 32px;
+  border: 1px solid #d8e2e3;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.session-recovery-brand {
+  color: #1b6f61;
+  font-weight: 700;
+}
+
+.session-recovery-card h1 {
+  font-size: 24px;
+}
+
+.session-recovery-card p {
+  line-height: 1.6;
+}
+
+.session-recovery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.session-recovery-actions button {
+  padding: 12px 16px;
+  border: 1px solid #1b6f61;
+  border-radius: 8px;
+  background: #1b6f61;
+  color: #fff;
+  font-weight: 600;
+}
+
+.session-recovery-actions .session-recovery-exit {
+  background: #fff;
+  color: #1b6f61;
+}

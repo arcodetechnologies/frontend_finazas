@@ -1,0 +1,337 @@
+import { Fragment, useCallback, useState } from 'react'
+import { useAuth } from '../auth/hooks/useAuth'
+import { useRemoteData } from '../../shared/hooks/useRemoteData'
+import { apiRequest } from '../../shared/api/httpClient'
+import {
+  isTrabajosPage,
+  formatearFecha,
+  formatearMoneda,
+  formatearDuracion,
+  formatearHoras,
+  materialesDeTrabajo,
+} from '../trabajos/types'
+import { PaginaFinanciera } from '../finanzas/components/PaginaFinanciera'
+import { Campo } from '../finanzas/components/CamposFinancieros'
+import { ClienteSelect } from '../finanzas/components/ClienteSelect'
+import { StatCards } from '../../shared/ui/StatCards'
+import { Paginacion } from '../../shared/ui/Paginacion'
+import { descargarPdf } from './descargarPdf'
+import './Reportes.css'
+export function HistorialTrabajos() {
+  const { session } = useAuth(),
+    token = session?.accessToken ?? ''
+  const [filter, setFilter] = useState({
+    clienteId: '',
+    tipoServicio: '',
+    estado: '',
+    fechaDesde: '',
+    fechaHasta: '',
+    search: '',
+    page: 1,
+  })
+  const [downloading, setDownloading] = useState(false),
+    [downloadError, setDownloadError] = useState('')
+  const params = new URLSearchParams(
+    [['excluirAnulados', 'true'], ...Object.entries(filter)]
+      .filter(([key, value]) => key !== 'page' && value !== '')
+      .map(([k, v]) => [k, String(v)]),
+  ).toString()
+  const load = useCallback(
+    async (signal: AbortSignal) => {
+      const body = await apiRequest(`/trabajos?${params}&page=${filter.page}`, {
+        accessToken: token,
+        signal,
+      })
+      if (
+        !isTrabajosPage(body) ||
+        !Number.isFinite(body.totalFacturado) ||
+        !Number.isFinite(body.totalSubtotal) ||
+        !Number.isFinite(body.totalIva)
+      )
+        throw new Error('No se pudo cargar el reporte.')
+      return body
+    },
+    [token, params, filter.page],
+  )
+  const remote = useRemoteData(load, filter.search ? 250 : 0)
+  function filtrar(key: keyof typeof filter, value: string | number) {
+    setFilter((current) => ({ ...current, [key]: value, page: key === 'page' ? Number(value) : 1 }))
+  }
+  async function download() {
+    if (downloading) return
+    setDownloading(true)
+    setDownloadError('')
+    try {
+      await descargarPdf(token, `/reportes/trabajos.pdf?${params}`, 'Reporte-de-trabajos-PIS.pdf')
+    } catch (e) {
+      setDownloadError(e instanceof Error ? e.message : 'No se pudo descargar.')
+    } finally {
+      setDownloading(false)
+    }
+  }
+  return (
+    <PaginaFinanciera
+      title="Reportes"
+      description="Prepara un documento de cobro con el detalle de los servicios, sus horas o viajes, IVA y total."
+    >
+      <section className="reporte-presentacion" aria-label="Reporte de trabajos PIS">
+        <div className="reporte-logo">
+          <img src="/brand/pis-logo.png" alt="PIS Movimientos de tierra" />
+        </div>
+        <div>
+          <p className="eyebrow">PIS MOVIMIENTOS DE TIERRA</p>
+          <h2>Documento de cobro de servicios</h2>
+        </div>
+      </section>
+      <section className="gestion-card">
+        <div className="historial-filtros">
+          <ClienteSelect
+            token={token}
+            value={filter.clienteId}
+            onChange={(value) => filtrar('clienteId', value)}
+          />
+          <Campo name="servicio" label="Servicio">
+            <select
+              id="servicio"
+              value={filter.tipoServicio}
+              onChange={(e) => filtrar('tipoServicio', e.target.value)}
+            >
+              <option value="">Todos los servicios</option>
+              <option>BackHoe</option>
+              <option>Vagoneta</option>
+            </select>
+          </Campo>
+          <Campo name="estado" label="Estado">
+            <select
+              id="estado"
+              value={filter.estado}
+              onChange={(e) => filtrar('estado', e.target.value)}
+            >
+              <option value="">Todos los estados</option>
+              {['Pendiente', 'Parcial', 'Pagado'].map((x) => (
+                <option key={x}>{x}</option>
+              ))}
+            </select>
+          </Campo>
+          <Campo name="fechaDesde" label="Desde">
+            <input
+              id="fechaDesde"
+              type="date"
+              value={filter.fechaDesde}
+              onChange={(e) => filtrar('fechaDesde', e.target.value)}
+            />
+          </Campo>
+          <Campo name="fechaHasta" label="Hasta">
+            <input
+              id="fechaHasta"
+              type="date"
+              value={filter.fechaHasta}
+              onChange={(e) => filtrar('fechaHasta', e.target.value)}
+            />
+          </Campo>
+          <Campo name="search" label="Buscar trabajo">
+            <input
+              id="search"
+              type="search"
+              value={filter.search}
+              maxLength={150}
+              onChange={(e) => filtrar('search', e.target.value)}
+              placeholder="Código, cliente o descripción"
+            />
+          </Campo>
+        </div>
+        <div className="gestion-account-actions">
+          <button className="button-secondary" disabled={remote.isLoading} onClick={remote.reload}>
+            Actualizar reporte
+          </button>
+          <button
+            className="button-primary"
+            disabled={downloading || remote.isLoading || !!remote.error}
+            onClick={() => void download()}
+          >
+            {downloading ? 'Preparando PDF…' : 'Descargar reporte PDF'}
+          </button>
+        </div>
+        {downloadError && (
+          <p role="alert" className="form-error">
+            {downloadError}
+          </p>
+        )}
+        <div className="reporte-totales">
+          <StatCards
+            label="Totales del reporte"
+            isLoading={remote.isLoading}
+            error={remote.error}
+            onRetry={remote.reload}
+            items={[
+              {
+                label: 'Subtotal de servicios',
+                value: formatearMoneda(remote.data?.totalSubtotal ?? 0),
+                icon: 'briefcase',
+                tone: 'mint',
+                format: 'currency',
+                detail: 'Importe de los servicios antes de IVA',
+              },
+              {
+                label: 'IVA',
+                value: formatearMoneda(remote.data?.totalIva ?? 0),
+                icon: 'chart',
+                tone: 'violet',
+                format: 'currency',
+                detail: 'Impuesto aplicado a los servicios',
+              },
+              {
+                label: 'Total general',
+                value: formatearMoneda(remote.data?.totalFacturado ?? 0),
+                icon: 'wallet',
+                tone: 'green',
+                format: 'currency',
+                detail: 'Subtotal de servicios más IVA',
+              },
+            ]}
+          />
+        </div>
+        <div className="historial-horas" aria-live="polite">
+          <div className="gestion-summary">
+            Total de horas del filtro
+            <strong>
+              {remote.isLoading || remote.error
+                ? '—'
+                : formatearDuracion(remote.data?.totalHoras ?? 0)}
+            </strong>
+            <small>Horas reales HH:MM; excluye trabajos anulados.</small>
+            <small>
+              Total de viajes:{' '}
+              {remote.isLoading || remote.error ? '—' : (remote.data?.totalViajes ?? 0)}
+            </small>
+          </div>
+          <div className="gestion-card">
+            <h2>Horas por servicio</h2>
+            {remote.isLoading ? (
+              <p role="status">Calculando horas…</p>
+            ) : (
+              <ul className="historial-horas-lista">
+                {Object.entries(remote.data?.horasPorServicio ?? {}).length ? (
+                  Object.entries(remote.data?.horasPorServicio ?? {})
+                    .sort(([a], [b]) => a.localeCompare(b))
+                    .map(([servicio, horas]) => (
+                      <li key={servicio}>
+                        <span>{servicio}</span>
+                        <strong>{formatearDuracion(horas)}</strong>
+                      </li>
+                    ))
+                ) : (
+                  <li>
+                    <span>Sin servicios vigentes en este filtro</span>
+                    <strong>00:00</strong>
+                  </li>
+                )}
+              </ul>
+            )}
+          </div>
+        </div>
+        {remote.isLoading ? (
+          <p role="status">Consultando reporte…</p>
+        ) : remote.error ? (
+          <p role="alert">{remote.error}</p>
+        ) : (
+          <>
+            <div
+              className="gestion-table-wrap"
+              tabIndex={0}
+              role="region"
+              aria-label="Tabla de registros"
+            >
+              <table className="gestion-table">
+                <thead>
+                  <tr>
+                    <th>Servicio</th>
+                    <th>Horas / viajes</th>
+                    <th>Descripción</th>
+                    <th>Tarifa</th>
+                    <th>Subtotal</th>
+                    <th>IVA</th>
+                    <th>Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {remote.data?.items.map((x) => {
+                    const materiales = materialesDeTrabajo(x)
+                    return (
+                      <Fragment key={x.id}>
+                        <tr>
+                          <td>
+                            <strong>{x.tipoServicio}</strong>
+                            <small>{x.codigoTrabajo}</small>
+                            <small>{formatearFecha(x.fechaTrabajo)}</small>
+                          </td>
+                          <td>
+                            <strong>
+                              {x.modalidadCobro === 'Viaje'
+                                ? `${x.cantidadViajes ?? 0} viajes`
+                                : formatearHoras(x.cantidadHoras)}
+                            </strong>
+                          </td>
+                          <td>
+                            <span>{x.descripcion || 'Sin descripción registrada.'}</span>
+                            <small>{x.nombreCliente}</small>
+                          </td>
+                          <td>
+                            <span>
+                              {formatearMoneda(
+                                x.modalidadCobro === 'Viaje'
+                                  ? (x.tarifaPorViaje ?? 0)
+                                  : x.tarifaPorHora,
+                              )}{' '}
+                              / {x.modalidadCobro === 'Viaje' ? 'viaje' : 'hora'}
+                            </span>
+                          </td>
+                          <td>
+                            {formatearMoneda(
+                              x.subtotalServicio ??
+                                x.subtotal - materiales.reduce((sum, m) => sum + m.importe, 0),
+                            )}
+                          </td>
+                          <td rowSpan={materiales.length + 1}>
+                            {formatearMoneda(x.montoTotal - x.subtotal)}
+                            <small>{x.porcentajeIva}%</small>
+                          </td>
+                          <td rowSpan={materiales.length + 1}>
+                            <strong>{formatearMoneda(x.montoTotal)}</strong>
+                          </td>
+                        </tr>
+                        {materiales.map((material, index) => (
+                          <tr key={index}>
+                            <td>
+                              <strong>Material</strong>
+                            </td>
+                            <td>{material.cantidad}</td>
+                            <td>{material.nombre}</td>
+                            <td>{formatearMoneda(material.precioUnitario)} / unidad</td>
+                            <td>{formatearMoneda(material.importe)}</td>
+                          </tr>
+                        ))}
+                      </Fragment>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+            {!remote.data?.items.length && (
+              <p className="gestion-empty">No hay trabajos en este período.</p>
+            )}
+            <Paginacion
+              page={filter.page}
+              totalPages={Math.ceil((remote.data?.totalCount ?? 0) / 10)}
+              onChange={(page) => filtrar('page', page)}
+            />
+          </>
+        )}
+      </section>
+      <p className="gestion-hint">
+        El PDF incluye todos los servicios sin anular del filtro, hasta 5.000 trabajos. Las
+        cotizaciones se descargan desde su propio detalle.
+      </p>
+    </PaginaFinanciera>
+  )
+}
