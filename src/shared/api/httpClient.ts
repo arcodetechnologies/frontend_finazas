@@ -36,6 +36,8 @@ export function onUnauthorized(listener: (token: string) => void) {
 }
 
 function getApiUrl() {
+  // En producción, cookies HttpOnly y CSP requieren el proxy del mismo dominio.
+  if (import.meta.env.PROD) return '/api'
   const configuredUrl = import.meta.env.VITE_API_URL?.trim()
   const url = configuredUrl || '/api'
   if (!url) throw new Error('No se ha configurado la conexión con el servidor.')

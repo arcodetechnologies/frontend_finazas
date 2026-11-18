@@ -13,7 +13,7 @@ React, Vite y TypeScript. Repositorio independiente del backend, preparado para 
 - `src/features/cuentas`: cuentas, saldo inicial opcional y libro de movimientos.
 - `src/features/estadisticas`: contratos y consultas de agregados calculados por la API.
 - `src/shared`: cliente HTTP, iconos, tarjetas de indicadores, paginación y carga remota cancelable.
-- `api/[...path].ts` y `server/proxyApi.ts`: proxy del servidor de Vercel; nunca se integran en el bundle del navegador.
+- `api/proxy.ts` y `server/proxyApi.ts`: proxy del servidor de Vercel; nunca se integran en el bundle del navegador.
 - `tests/unit`, `tests/e2e`, `tests/fullstack`: pruebas de componentes, navegador y sistema real.
 
 ## Desarrollo local
@@ -100,7 +100,9 @@ Conecta **este repositorio frontend** como proyecto Vercel independiente:
 | `VITE_API_URL`    | `/api` o sin definir                                        |
 | `RAILWAY_API_URL` | `https://tu-api.up.railway.app`, variable solo del servidor |
 
-Vercel compila Vite y ejecuta la función `api/[...path].ts`. Esta función reenvía únicamente las rutas permitidas de autenticación, clientes, trabajos, abonos, cuentas y estadísticas, preserva la cookie y `Retry-After`, limita el tamaño de la solicitud y rechaza destinos sin HTTPS. No reenvía otras cookies del sitio ni cabeceras de IP suministradas por el navegador. El origen del navegador debe coincidir con `Cors__FrontendOrigin` del backend. Cada entorno Preview necesita una configuración de origen explícita; no uses comodines.
+Vercel compila Vite y ejecuta la función `api/proxy.ts`. La primera reescritura de `vercel.json` dirige `/api/:path*` a esta función, incluidas rutas anidadas como `/api/auth/refresh`, movimientos y PDF. El adaptador recupera la ruta pública y elimina el parámetro interno de enrutamiento antes de llamar al backend. Esta función reenvía únicamente las rutas permitidas, preserva la cookie y `Retry-After`, limita el tamaño de la solicitud y rechaza destinos sin HTTPS. No reenvía otras cookies del sitio ni cabeceras de IP suministradas por el navegador. El origen del navegador debe coincidir con `Cors__FrontendOrigin` del backend. Cada entorno Preview necesita una configuración de origen explícita; no uses comodines.
+
+En Production, el cliente usa siempre `/api`, incluso si `VITE_API_URL` se configuró por error con la URL de Railway. Mantén esa variable en `/api`; la URL HTTPS de Railway pertenece exclusivamente a `RAILWAY_API_URL`. Llamar directamente a Railway desde el navegador incumple la política `connect-src 'self'` y omite el proxy de cookies. Tras modificar variables, genera un nuevo despliegue; cambiar el valor no actualiza una compilación existente. Verifica también que la rama publicada incluya la corrección del proxy.
 
 `RAILWAY_API_URL` nunca lleva prefijo `VITE_`. No agregues contraseñas, claves JWT ni la conexión de Neon al frontend. La cookie se recibe desde el dominio del frontend a través del proxy, evitando cookies de terceros entre plataformas. Los repositorios, compilaciones y despliegues siguen separados. No se ha publicado nada desde este trabajo local.
 
