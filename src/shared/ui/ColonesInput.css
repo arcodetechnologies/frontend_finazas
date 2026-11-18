@@ -1,0 +1,34 @@
+.colones-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.colones-control {
+  position: relative;
+  min-width: 0;
+}
+.colones-symbol {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #326153;
+  font-weight: 650;
+  pointer-events: none;
+}
+.colones-control > input.colones-input {
+  width: 100%;
+  padding-left: 34px;
+  font-variant-numeric: tabular-nums;
+}
+.colones-hint {
+  color: #526b73;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.colones-field .colones-error {
+  color: #b42318;
+}
+.colones-control > input.colones-input[aria-invalid='true'] {
+  border-color: #b42318;
+}

@@ -6,11 +6,19 @@ export function ClientesDirectory({
   directory,
   selectedId,
   onSelect,
+  onEdit,
+  onStatus,
+  onDelete,
+  isAdmin,
   disabled,
 }: {
   directory: ClientesDirectoryState
   selectedId?: string
   onSelect: (cliente: Cliente) => void
+  onEdit: (cliente: Cliente) => void
+  onStatus: (cliente: Cliente) => void
+  onDelete: (cliente: Cliente) => void
+  isAdmin: boolean
   disabled: boolean
 }) {
   const { result, isLoading, error, search, estado, page, setPage, setSearch, setEstado, refresh } =
@@ -65,7 +73,15 @@ export function ClientesDirectory({
         </div>
       ) : items.length ? (
         <>
-          <div className="clients-table-wrap">
+          <p className="clientes-scroll-hint">
+            Desliza la tabla para ver todas las columnas y acciones.
+          </p>
+          <div
+            className="clients-table-wrap"
+            role="region"
+            aria-label="Tabla de clientes"
+            tabIndex={0}
+          >
             <table className="clients-table">
               <caption className="sr-only">
                 Directorio de clientes. Selecciona un nombre para ver los detalles.
@@ -74,7 +90,9 @@ export function ClientesDirectory({
                 <tr>
                   <th scope="col">Cliente</th>
                   <th scope="col">Teléfono</th>
+                  <th scope="col">Correo electrónico</th>
                   <th scope="col">Estado</th>
+                  <th scope="col">Acciones</th>
                 </tr>
               </thead>
               <tbody>
@@ -89,21 +107,60 @@ export function ClientesDirectory({
                           <button
                             className="client-name"
                             disabled={disabled}
-                            aria-controls="cliente-panel"
+                            aria-haspopup="dialog"
                             onClick={() => onSelect(cliente)}
                             aria-label={`Ver ${cliente.nombreCompleto}`}
                           >
                             {cliente.nombreCompleto}
                           </button>
-                          <small>{cliente.correo || 'Sin correo registrado'}</small>
                         </div>
                       </div>
                     </td>
                     <td className="phone-cell">{cliente.telefono}</td>
+                    <td className="client-email">{cliente.correo || 'Sin registrar'}</td>
                     <td>
                       <span className={`client-status ${cliente.activo ? 'is-active' : ''}`}>
                         {cliente.activo ? 'Activo' : 'Inactivo'}
                       </span>
+                    </td>
+                    <td>
+                      <div className="client-row-actions">
+                        <button
+                          type="button"
+                          className="client-action is-edit"
+                          aria-label={`Editar a ${cliente.nombreCompleto}`}
+                          aria-haspopup="dialog"
+                          onClick={() => onEdit(cliente)}
+                          disabled={disabled}
+                        >
+                          <Icon name="edit" size={16} /> Editar
+                        </button>
+                        {isAdmin && (
+                          <>
+                            <button
+                              type="button"
+                              className={`client-action${cliente.activo ? ' is-warning' : ''}`}
+                              aria-label={`${cliente.activo ? 'Desactivar' : 'Activar'} a ${cliente.nombreCompleto}`}
+                              aria-haspopup="dialog"
+                              onClick={() => onStatus(cliente)}
+                              disabled={disabled}
+                            >
+                              <Icon name="power" size={16} />{' '}
+                              {cliente.activo ? 'Desactivar' : 'Activar'}
+                            </button>
+                            <button
+                              type="button"
+                              className="client-action is-danger"
+                              aria-label={`Eliminar a ${cliente.nombreCompleto}`}
+                              aria-haspopup="dialog"
+                              onClick={() => onDelete(cliente)}
+                              disabled={disabled}
+                            >
+                              <Icon name="trash" size={16} /> Eliminar
+                            </button>
+                          </>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}

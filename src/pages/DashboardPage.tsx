@@ -29,6 +29,30 @@ const modules: { name: string; description: string; icon: IconName; path?: strin
     path: '/abonos',
   },
   {
+    name: 'Gastos',
+    description: 'Cada salida de dinero y su categoría.',
+    icon: 'outgoing',
+    path: '/gastos',
+  },
+  {
+    name: 'Deudas por pagar',
+    description: 'Compromisos con proveedores y sus pagos.',
+    icon: 'hourglass',
+    path: '/deudas',
+  },
+  {
+    name: 'Transferencias',
+    description: 'Traslados entre tus propias cuentas.',
+    icon: 'refresh',
+    path: '/transferencias',
+  },
+  {
+    name: 'Actividad económica',
+    description: 'Flujos del período y compromisos actuales.',
+    icon: 'chart',
+    path: '/actividad-economica',
+  },
+  {
     name: 'Cuentas y cajas',
     description: 'Tu dinero en efectivo y en el banco.',
     icon: 'wallet',
@@ -131,45 +155,94 @@ export function DashboardPage() {
             Actualizar resumen
           </button>
         </div>
-        <StatCards
-          label="Resumen financiero"
-          isLoading={stats.isLoading}
-          error={stats.error}
-          onRetry={stats.reload}
-          items={[
-            {
-              label: 'Saldo disponible',
-              value: formatearMoneda(stats.data?.saldoDisponible ?? 0),
-              icon: 'wallet',
-              tone: 'mint',
-              detail: 'Cuentas activas',
-            },
-            {
-              label: 'Por cobrar',
-              value: formatearMoneda(stats.data?.porCobrar ?? 0),
-              icon: 'incoming',
-              tone: 'violet',
-              detail: 'Trabajos sin anular',
-            },
-            {
-              label: 'Ingresos netos del mes',
-              value: formatearMoneda(stats.data?.ingresosNetosMes ?? 0),
-              icon: 'chart',
-              tone: 'green',
-              detail: 'Abonos y reversiones registrados',
-            },
-            {
-              label: 'Gastos del mes',
-              value: formatearMoneda(stats.data?.gastosMes ?? 0),
-              icon: 'outgoing',
-              tone: 'amber',
-              detail: 'Movimientos de gasto registrados',
-            },
-          ]}
-        />
+        <div role="region" aria-label="Resumen financiero" aria-busy={stats.isLoading}>
+          <StatCards
+            label="Saldos por cuenta"
+            isLoading={stats.isLoading}
+            error={stats.error}
+            onRetry={stats.reload}
+            items={[
+              {
+                label: 'Efectivo',
+                value: formatearMoneda(stats.data?.saldoEfectivo ?? 0),
+                icon: 'wallet',
+                tone: 'mint',
+                detail: 'Disponible en cajas y efectivo',
+                format: 'currency',
+              },
+              {
+                label: 'BCR',
+                value: formatearMoneda(stats.data?.saldoBcr ?? 0),
+                icon: 'wallet',
+                tone: 'green',
+                detail: 'Disponible en cuentas BCR',
+                format: 'currency',
+              },
+              {
+                label: 'BAC',
+                value: formatearMoneda(stats.data?.saldoBac ?? 0),
+                icon: 'wallet',
+                tone: 'violet',
+                detail: 'Disponible en cuentas BAC',
+                format: 'currency',
+              },
+              {
+                label: 'Mutual',
+                value: formatearMoneda(stats.data?.saldoMutual ?? 0),
+                icon: 'wallet',
+                tone: 'amber',
+                detail: 'Disponible en cuentas Mutual',
+                format: 'currency',
+              },
+            ]}
+          />
+          <div className="dashboard-totals">
+            <StatCards
+              label="Totales del negocio"
+              isLoading={stats.isLoading}
+              error={stats.error}
+              onRetry={stats.reload}
+              items={[
+                {
+                  label: 'Total facturado',
+                  value: formatearMoneda(stats.data?.totalFacturado ?? 0),
+                  icon: 'chart',
+                  tone: 'green',
+                  detail: 'Todos los trabajos vigentes, con IVA si aplica',
+                  format: 'currency',
+                },
+                {
+                  label: 'Total de cuentas',
+                  value: formatearMoneda(stats.data?.totalCuentas ?? 0),
+                  icon: 'wallet',
+                  tone: 'mint',
+                  detail: 'Efectivo + BCR + BAC + Mutual',
+                  format: 'currency',
+                },
+                {
+                  label: 'Por cobrar de trabajos',
+                  value: formatearMoneda(stats.data?.porCobrar ?? 0),
+                  icon: 'incoming',
+                  tone: 'amber',
+                  detail: 'Saldo pendiente de trabajos sin anular',
+                  format: 'currency',
+                },
+                {
+                  label: 'Por cobrar de préstamos',
+                  value: formatearMoneda(stats.data?.prestamosPorCobrar ?? 0),
+                  icon: 'incoming',
+                  tone: 'violet',
+                  detail: 'Saldo pendiente de préstamos activos',
+                  format: 'currency',
+                },
+              ]}
+            />
+          </div>
+        </div>
         <p className="summary-note">
-          Los importes se calculan en el servidor. El saldo inicial de las cuentas no se cuenta como
-          ingreso.
+          Los saldos incluyen únicamente cuentas activas. Puedes asignar el grupo desde{' '}
+          <Link to="/cuentas">Organizar cuentas</Link>. Si un grupo todavía no tiene cuentas,
+          aparece en cero. Los totales son acumulados y excluyen registros anulados.
         </p>
       </section>
 

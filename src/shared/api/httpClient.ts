@@ -13,6 +13,7 @@ export class ApiError extends Error {
 type RequestOptions = Omit<RequestInit, 'body'> & {
   accessToken?: string
   body?: unknown
+  responseType?: 'json' | 'blob'
   retryAuthentication?: boolean
 }
 
@@ -78,11 +79,12 @@ export async function apiRequest(path: string, options: RequestOptions = {}): Pr
     body,
     headers: providedHeaders,
     signal,
+    responseType = 'json',
     retryAuthentication = true,
     ...init
   } = options
   const headers = new Headers(providedHeaders)
-  headers.set('Accept', 'application/json')
+  headers.set('Accept', responseType === 'blob' ? 'application/pdf' : 'application/json')
   if (body !== undefined) headers.set('Content-Type', 'application/json')
   if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`)
   headers.set('X-EasyFinanzas-Client', 'web')
@@ -119,6 +121,7 @@ export async function apiRequest(path: string, options: RequestOptions = {}): Pr
       Number.isFinite(retry) && retry > 0 ? Math.min(3600, Math.ceil(retry)) : null,
     )
   }
+  if (responseType === 'blob') return response.blob()
   if (response.status === 204) return null
   try {
     return await response.json()

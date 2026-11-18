@@ -89,12 +89,30 @@ export async function mockApi(page: Page, role = 'Admin') {
       if (url.pathname === '/api/estadisticas/resumen')
         return route.fulfill({
           json: {
+            saldoEfectivo: state.accounts
+              .filter((c) => c.activa && /caja|efectivo/i.test(c.nombreCuenta))
+              .reduce((s, c) => s + c.saldoActual, 0),
+            saldoBcr: 0,
+            saldoBac: 0,
+            saldoMutual: 0,
+            totalCuentas: state.accounts
+              .filter((c) => c.activa && /caja|efectivo/i.test(c.nombreCuenta))
+              .reduce((s, c) => s + c.saldoActual, 0),
+            totalFacturado: state.works
+              .filter((w) => w.estado !== 'Anulado')
+              .reduce((s, w) => s + w.montoTotal, 0),
+            prestamosPorCobrar: 0,
+            porCobrarTotal: state.works
+              .filter((w) => w.estado !== 'Anulado')
+              .reduce((s, w) => s + w.saldoPendiente, 0),
             saldoDisponible: state.accounts
               .filter((c) => c.activa)
               .reduce((s, c) => s + c.saldoActual, 0),
             porCobrar: state.works
               .filter((w) => w.estado !== 'Anulado')
               .reduce((s, w) => s + w.saldoPendiente, 0),
+            deudasPorPagar: 0,
+            pagosDeudasMes: 0,
             ingresosNetosMes: state.works.reduce((s, w) => s + w.montoAbonado, 0),
             gastosMes: 0,
             periodoDesde: '2026-11-01',
@@ -112,6 +130,19 @@ export async function mockApi(page: Page, role = 'Admin') {
         } as unknown as Cliente
         state.clients.push(cliente)
         return route.fulfill({ status: 201, json: cliente })
+      }
+      if (url.pathname.startsWith('/api/clientes/') && method === 'DELETE') {
+        if (role !== 'Admin') return route.fulfill({ status: 403, json: {} })
+        const id = url.pathname.split('/')[3]
+        const index = state.clients.findIndex((item) => item.id === id)
+        if (index === -1) return route.fulfill({ status: 404, json: {} })
+        if (state.works.some((work) => work.clienteId === id))
+          return route.fulfill({
+            status: 409,
+            json: { detail: 'Este cliente tiene historial. Puedes desactivarlo.' },
+          })
+        state.clients.splice(index, 1)
+        return route.fulfill({ status: 204 })
       }
       if (url.pathname.startsWith('/api/clientes/') && ['PUT', 'PATCH'].includes(method)) {
         if (method === 'PATCH' && role !== 'Admin') return route.fulfill({ status: 403, json: {} })
@@ -249,6 +280,24 @@ export async function mockApi(page: Page, role = 'Admin') {
         trabajo.fechaActualizacion = trabajo.fechaAnulacion
         return route.fulfill({ json: trabajo })
       }
+      if (url.pathname.startsWith('/api/trabajos/') && method === 'DELETE') {
+        if (role !== 'Admin') return route.fulfill({ status: 403, json: {} })
+        const index = state.works.findIndex((item) => item.id === url.pathname.split('/')[3])
+        if (index === -1) return route.fulfill({ status: 404, json: {} })
+        const work = state.works[index]
+        if (
+          work.estado !== 'Pendiente' ||
+          work.montoAbonado > 0 ||
+          work.pagadoInmediato ||
+          work.tieneHistorialAbonos
+        )
+          return route.fulfill({
+            status: 409,
+            json: { detail: 'El trabajo tiene historial y no se puede eliminar.' },
+          })
+        state.works.splice(index, 1)
+        return route.fulfill({ status: 204 })
+      }
       if (url.pathname.startsWith('/api/trabajos/') && method === 'PUT') {
         const trabajo = state.works.find((item) => item.id === url.pathname.split('/')[3])
         if (!trabajo) return route.fulfill({ status: 404, json: {} })
@@ -287,6 +336,8 @@ export async function mockApi(page: Page, role = 'Admin') {
       }
       if (url.pathname === '/api/trabajos') {
         let items = [...state.works]
+        if (url.searchParams.get('excluirAnulados') === 'true')
+          items = items.filter((item) => item.estado !== 'Anulado')
         const search = url.searchParams.get('search')?.toLowerCase()
         if (search)
           items = items.filter((item) =>
@@ -308,8 +359,35 @@ export async function mockApi(page: Page, role = 'Admin') {
             pageSize,
             totalCount: items.length,
             totalPages: Math.ceil(items.length / pageSize),
+            totalSubtotal: items
+              .filter((w) => w.estado !== 'Anulado')
+              .reduce((s, w) => s + w.subtotal, 0),
+            totalIva: items
+              .filter((w) => w.estado !== 'Anulado')
+              .reduce((s, w) => s + w.montoTotal - w.subtotal, 0),
+            totalFacturado: items
+              .filter((w) => w.estado !== 'Anulado')
+              .reduce((s, w) => s + w.montoTotal, 0),
+            totalPendiente: items
+              .filter((w) => w.estado !== 'Anulado')
+              .reduce((s, w) => s + w.saldoPendiente, 0),
             gananciasDelPeriodo:
               Math.round(items.reduce((total, item) => total + item.montoAbonado, 0) * 100) / 100,
+            totalHoras:
+              Math.round(
+                items.reduce((total, item) => {
+                  const horas = Math.trunc(item.cantidadHoras)
+                  const minutos = Math.round((item.cantidadHoras - horas) * 100)
+                  return total + horas + minutos / 60
+                }, 0) * 100,
+              ) / 100,
+            horasPorServicio: items.reduce<Record<string, number>>((acc, item) => {
+              const horas = Math.trunc(item.cantidadHoras)
+              const minutos = Math.round((item.cantidadHoras - horas) * 100)
+              acc[item.tipoServicio] =
+                Math.round(((acc[item.tipoServicio] ?? 0) + horas + minutos / 60) * 100) / 100
+              return acc
+            }, {}),
           },
         })
       }

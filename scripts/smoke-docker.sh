@@ -23,7 +23,7 @@ finanzas_html=$(curl --fail --silent --max-time 5 "$finanzas_url/clientes")
 [[ "$finanzas_html" == *'id="root"'* ]]
 docker exec "$finanzas_container" sh -c 'test ! -f /usr/share/nginx/html/.env'
 test "$(docker exec "$finanzas_container" id -u)" != 0
-for finanzas_path in /login /clientes /trabajos /abonos /cuentas /assets/no-existe.js; do
+for finanzas_path in /login /clientes /trabajos /abonos /cuentas /gastos /transferencias /transacciones /deudas /prestamos /tarjetas /cotizaciones /historial /reportes /actividad-economica /usuarios /assets/no-existe.js; do
   finanzas_headers=$(curl --silent --show-error --head --max-time 5 "$finanzas_url$finanzas_path")
   [[ "$finanzas_headers" == *'X-Content-Type-Options: nosniff'* ]]
   [[ "$finanzas_headers" == *'Referrer-Policy: strict-origin-when-cross-origin'* ]]

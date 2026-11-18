@@ -1,15 +1,21 @@
 import { useCallback, useRef, useState } from 'react'
-import { anularTrabajo, guardarTrabajo, obtenerSiguienteCodigo } from '../api/trabajosApi'
+import {
+  anularTrabajo,
+  eliminarTrabajo,
+  guardarTrabajo,
+  obtenerSiguienteCodigo,
+} from '../api/trabajosApi'
+import { puedeAnularTrabajo, puedeEliminarTrabajo } from '../types'
 import type { GuardarTrabajo, Trabajo } from '../types'
+
+type EditorMode = 'closed' | 'create' | 'view' | 'edit' | 'annul' | 'delete'
 
 export function useTrabajoEditor(token: string, onSaved: () => void) {
   const [selected, setSelected] = useState<Trabajo | null>(null)
-  const [mode, setMode] = useState<'create' | 'view' | 'edit'>('create')
+  const [mode, setMode] = useState<EditorMode>('closed')
   const [feedback, setFeedback] = useState('')
-  const [confirmAnnul, setConfirmAnnul] = useState(false)
-  const [annulError, setAnnulError] = useState('')
-  const [isSaving, setIsSaving] = useState(false)
-  const [isAnnulling, setIsAnnulling] = useState(false)
+  const [error, setError] = useState('')
+  const [isBusy, setIsBusy] = useState(false)
   const [formKey, setFormKey] = useState(0)
   const busy = useRef(false)
 
@@ -18,85 +24,82 @@ export function useTrabajoEditor(token: string, onSaved: () => void) {
     return codigoSugerido
   }, [token])
 
-  function clearMessages() {
-    setFeedback('')
-    setConfirmAnnul(false)
-    setAnnulError('')
-  }
-  function selectTrabajo(trabajo: Trabajo) {
+  function open(nextMode: EditorMode, trabajo: Trabajo | null) {
     if (busy.current) return
     setSelected(trabajo)
-    setMode('view')
-    clearMessages()
-  }
-  function newTrabajo() {
-    if (busy.current) return
-    setSelected(null)
-    setMode('create')
+    setMode(nextMode)
+    setError('')
+    setFeedback('')
     setFormKey((key) => key + 1)
-    clearMessages()
   }
-  function startEdit() {
-    if (busy.current || selected?.estado === 'Anulado') return
-    setMode('edit')
-    setFormKey((key) => key + 1)
-    clearMessages()
+  function close() {
+    if (!busy.current) setMode('closed')
   }
-  function cancelEdit() {
-    if (!busy.current) setMode('view')
+  function begin() {
+    if (busy.current) return false
+    busy.current = true
+    setIsBusy(true)
+    setError('')
+    return true
+  }
+  function finish() {
+    busy.current = false
+    setIsBusy(false)
+  }
+  function saved(message: string) {
+    setMode('closed')
+    setFeedback(message)
+    onSaved()
   }
   function editTrabajo(trabajo: Trabajo) {
-    if (busy.current || trabajo.estado === 'Anulado') return
-    setSelected(trabajo)
-    setMode('edit')
-    setFormKey((key) => key + 1)
-    clearMessages()
+    if (trabajo.estado !== 'Anulado') open('edit', trabajo)
   }
   function openAnnul(trabajo: Trabajo) {
-    if (busy.current || trabajo.estado === 'Anulado' || trabajo.montoAbonado > 0) return
-    setSelected(trabajo)
-    setMode('view')
-    clearMessages()
-    setConfirmAnnul(true)
+    if (puedeAnularTrabajo(trabajo)) open('annul', trabajo)
+  }
+  function openDelete(trabajo: Trabajo) {
+    if (puedeEliminarTrabajo(trabajo)) open('delete', trabajo)
   }
 
   async function handleSave(data: GuardarTrabajo) {
-    if (busy.current) return
-    busy.current = true
-    setIsSaving(true)
+    if (!begin()) return
     try {
       const editing = mode === 'edit' && selected !== null
       const trabajo = await guardarTrabajo(token, data, editing ? selected.id : undefined)
       setSelected(trabajo)
-      setMode('view')
-      setFeedback(
+      saved(
         editing ? 'Los datos del trabajo se actualizaron.' : 'Trabajo registrado correctamente.',
       )
-      onSaved()
     } finally {
-      busy.current = false
-      setIsSaving(false)
+      finish()
     }
   }
-
   async function handleAnular(motivo: string) {
-    if (!selected || busy.current) return
-    busy.current = true
-    setIsAnnulling(true)
-    setAnnulError('')
+    if (!selected || !begin()) return
     try {
       const trabajo = await anularTrabajo(token, selected.id, motivo.trim())
       setSelected(trabajo)
-      setConfirmAnnul(false)
-      setFeedback('El trabajo quedó anulado y conserva todo su historial.')
-      onSaved()
+      saved('El trabajo quedó anulado y conserva todo su historial.')
     } catch (requestError) {
-      setAnnulError(
+      setError(
         requestError instanceof Error ? requestError.message : 'No se pudo anular el trabajo.',
       )
     } finally {
-      busy.current = false
-      setIsAnnulling(false)
+      finish()
+    }
+  }
+  async function handleDelete() {
+    if (!selected || !begin()) return
+    try {
+      await eliminarTrabajo(token, selected.id)
+      setSelected(null)
+      saved('Trabajo eliminado correctamente.')
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error ? requestError.message : 'No se pudo eliminar el trabajo.',
+      )
+    } finally {
+      finish()
     }
   }
 
@@ -105,21 +108,18 @@ export function useTrabajoEditor(token: string, onSaved: () => void) {
     mode,
     formKey,
     feedback,
-    confirmAnnul,
-    annulError,
-    isAnnulling,
-    isBusy: isSaving || isAnnulling,
+    error,
+    isBusy,
     sugerirCodigo,
-    selectTrabajo,
-    newTrabajo,
-    startEdit,
+    close,
+    newTrabajo: () => open('create', null),
+    selectTrabajo: (trabajo: Trabajo) => open('view', trabajo),
     editTrabajo,
     openAnnul,
-    cancelEdit,
-    setConfirmAnnul,
-    setAnnulError,
+    openDelete,
     handleSave,
     handleAnular,
+    handleDelete,
   }
 }
 

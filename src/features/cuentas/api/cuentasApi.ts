@@ -1,6 +1,6 @@
 import { apiRequest } from '../../../shared/api/httpClient'
 import { isCuenta, isMovimientosPage } from '../types'
-import type { Cuenta, MovimientosCuentaPage } from '../types'
+import type { Cuenta, MovimientosCuentaPage, TipoCuenta } from '../types'
 
 export async function listarCuentas(
   token: string,
@@ -21,11 +21,12 @@ export async function guardarCuenta(
   nombreCuenta: string,
   id?: string,
   montoInicial?: number,
+  tipoCuenta?: TipoCuenta,
 ): Promise<Cuenta> {
   const body = await apiRequest(id ? `/cuentas/${id}` : '/cuentas', {
     accessToken: token,
     method: id ? 'PUT' : 'POST',
-    body: { nombreCuenta, ...(id ? {} : { montoInicial }) },
+    body: { nombreCuenta, ...(id ? {} : { montoInicial }), ...(tipoCuenta ? { tipoCuenta } : {}) },
   })
   if (!isCuenta(body)) throw new Error('No se pudo leer la cuenta guardada.')
   return body

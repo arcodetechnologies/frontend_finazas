@@ -129,6 +129,7 @@
 }
 .gestion-toolbar {
   display: flex;
+  align-items: flex-end;
   flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 20px;
@@ -334,5 +335,533 @@
   }
   .gestion-details {
     gap: 14px;
+  }
+}
+.cotizacion-lineas {
+  display: grid;
+  gap: 18px;
+}
+.cotizacion-linea {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid #dce8e2;
+  border-radius: 12px;
+  background: #f9fcfa;
+  margin-bottom: 16px;
+}
+.cotizacion-linea h3,
+.cotizacion-linea p {
+  margin: 0;
+}
+.historial-filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 18px;
+}
+.historial-filtros input,
+.historial-filtros select {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #cbd9dc;
+  border-radius: 8px;
+  padding: 10px;
+  background: white;
+  color: #172b3a;
+  font: inherit;
+}
+.financial-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.gestion-card .financial-checkbox input {
+  width: 18px;
+  min-height: 18px;
+  height: 18px;
+}
+.gestion-table .is-selected {
+  background: #edf7f1;
+}
+.deuda-pagos {
+  margin-top: 24px;
+}
+.deuda-pagos .gestion-card {
+  padding: 14px;
+}
+.gestion-details {
+  overflow-wrap: anywhere;
+}
+.gestion-hint {
+  white-space: pre-wrap;
+}
+.gestion-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.financiero-confirmacion {
+  display: grid;
+  gap: 16px;
+}
+.financiero-confirmacion > p {
+  margin: 0;
+  color: #263f42;
+  font-size: 15px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.financiero-confirm-help {
+  color: #52666a !important;
+  font-size: 13px !important;
+}
+.financiero-confirm-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  color: #8c5b15;
+  background: #fff5dc;
+}
+.financiero-confirm-icon.is-danger {
+  color: #ac302b;
+  background: #fff0ed;
+}
+.financiero-button-danger {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid #ad3028;
+  border-radius: 8px;
+  color: #fff;
+  background: #ad3028;
+  font: inherit;
+  font-weight: 600;
+}
+.financiero-button-danger:hover:not(:disabled) {
+  background: #8f261f;
+}
+.financiero-button-danger:disabled {
+  opacity: 0.65;
+}
+.prestamo-abonos {
+  margin-top: 22px;
+}
+.prestamo-abonos .gestion-card {
+  padding: 14px;
+}
+.historial-horas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin: 18px 0;
+}
+.historial-horas .gestion-card {
+  padding: 18px;
+}
+.historial-horas h2 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+.historial-horas-lista {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.historial-horas-lista li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #e6ecea;
+  color: #263f42;
+}
+.historial-horas-lista li:last-child {
+  border-bottom: 0;
+}
+@media (max-width: 760px) {
+  .historial-horas {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Shared module layout: every directory occupies the available workspace. */
+.financial-main {
+  width: 100%;
+  max-width: 1680px;
+}
+.financial-main .gestion-heading {
+  gap: 24px;
+  margin-bottom: 28px;
+}
+.financial-main .gestion-heading h1 {
+  margin: 7px 0 10px;
+  color: #142c2d;
+  font-size: 36px;
+  font-weight: 650;
+  letter-spacing: -1px;
+}
+.financial-main .gestion-heading .eyebrow {
+  color: #52666a;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 1.4px;
+}
+.financial-main .gestion-heading > div > p:last-child {
+  max-width: 75ch;
+  color: #52666a;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.financial-main .gestion-heading > button {
+  min-height: 44px;
+  padding-inline: 18px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.gestion-card.gestion-directory {
+  overflow: hidden;
+  padding: 0;
+  border-color: #e0e7e7;
+  border-radius: 16px;
+  box-shadow: 0 4px 18px #172f3510;
+}
+.gestion-directory .gestion-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px;
+  margin: 0;
+  padding: 24px 24px 18px;
+}
+.gestion-directory .search-field {
+  flex: 1 1 230px;
+  min-width: 180px;
+  height: 46px;
+  border-color: #d6e0df;
+  background: #fff;
+}
+.gestion-directory .search-field input {
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: #263b40;
+  background: transparent;
+  font-size: 14px;
+}
+.gestion-directory .gestion-toolbar > select {
+  flex: 0 1 auto;
+  min-width: 145px;
+  max-width: 240px;
+}
+.gestion-directory .gestion-toolbar input,
+.gestion-directory .gestion-toolbar select {
+  min-height: 46px;
+  border-color: #d6e0df;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.gestion-directory .gestion-toolbar label {
+  flex: 0 1 155px;
+  min-width: 0;
+  color: #52666a;
+  font-size: 12px;
+}
+.gestion-directory .gestion-toolbar label input {
+  width: 100%;
+}
+.gestion-directory .gestion-toolbar > button {
+  min-height: 46px;
+  font-size: 12px;
+}
+.gestion-directory-overview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 0 24px 20px;
+}
+.gestion-count {
+  margin: 0;
+  color: #52666a;
+  font-size: 13px;
+}
+.gestion-directory .gestion-summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  padding: 14px 18px;
+  border: 1px solid #d9e9df;
+  border-radius: 12px;
+  background: #f0f8f3;
+  color: #34604e;
+  font-size: 12px;
+}
+.gestion-directory .gestion-summary svg {
+  flex: 0 0 auto;
+}
+.gestion-directory .gestion-summary strong {
+  margin-top: 5px;
+  color: #174b39;
+  font-size: 23px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.5px;
+}
+.gestion-directory .gestion-summary small {
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.gestion-table-wrap:focus-visible {
+  outline: 3px solid #20836c;
+  outline-offset: -3px;
+}
+.gestion-directory .gestion-table {
+  min-width: 780px;
+}
+.financial-main .gestion-table th,
+.app-modal .gestion-table th {
+  padding: 16px 18px;
+  border-block: 1px solid #e6eceb;
+  color: #34494e;
+  background: #f5f8f7;
+  font-size: 12px;
+  font-weight: 650;
+}
+.financial-main .gestion-table td,
+.app-modal .gestion-table td {
+  max-width: 360px;
+  padding: 20px 18px;
+  border-bottom: 1px solid #e9eeed;
+  color: #40565a;
+  font-size: 13px;
+  line-height: 1.6;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+.gestion-directory .gestion-table th:first-child,
+.gestion-directory .gestion-table td:first-child {
+  padding-left: 24px;
+}
+.gestion-directory .gestion-table th:last-child,
+.gestion-directory .gestion-table td:last-child {
+  padding-right: 24px;
+}
+.gestion-table tbody tr:hover {
+  background: #f7faf9;
+}
+.gestion-table .is-selected {
+  background: #f0f7f4;
+}
+.gestion-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.financial-main .gestion-table .gestion-cell-primary,
+.app-modal .gestion-table .gestion-cell-primary {
+  min-width: 190px;
+  color: #111827;
+  font-weight: 650;
+}
+.gestion-table td small {
+  margin-top: 5px;
+  color: #52666a;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+.financial-main .gestion-table .gestion-cell-money,
+.app-modal .gestion-table .gestion-cell-money {
+  text-align: center;
+  color: #1b4d3b;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+.gestion-table .gestion-cell-date,
+.gestion-table .gestion-cell-status {
+  white-space: nowrap;
+}
+.gestion-row-actions {
+  flex-wrap: nowrap;
+  gap: 7px;
+  white-space: nowrap;
+}
+.gestion-directory .gestion-pagination {
+  margin: 0;
+  padding: 18px 24px;
+  border-top: 1px solid #e6eceb;
+}
+.gestion-pagination button {
+  min-width: 38px;
+  min-height: 38px;
+  padding: 8px 12px;
+}
+.gestion-directory > [role='status'],
+.gestion-directory > [role='alert'],
+.gestion-directory > .gestion-empty {
+  min-height: 230px;
+  margin: 0;
+  padding: 40px 24px;
+  color: #52666a;
+  text-align: center;
+  line-height: 1.7;
+}
+.gestion-directory > [role='alert'] button {
+  margin-top: 12px;
+}
+.gestion-scroll-hint {
+  display: none;
+}
+.gestion-badge {
+  padding: 5px 10px;
+  border: 1px solid #d4eadd;
+  border-radius: 20px;
+  color: #116346;
+  background: #e9f6ee;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.gestion-badge.state-pendiente,
+.gestion-badge.state-parcial {
+  color: #87500a;
+  background: #fff4d9;
+  border-color: #f4e4bb;
+}
+.gestion-badge.state-anulado,
+.gestion-badge.state-cancelado {
+  color: #85534e;
+  background: #fcf1ef;
+  border-color: #efdbd7;
+}
+.gestion-badge.is-inactive,
+.gestion-badge.state-inactivo,
+.gestion-badge.state-inactiva {
+  color: #526269;
+  background: #f1f4f4;
+  border-color: #dfe5e4;
+}
+.app-modal .deuda-pagos,
+.app-modal .prestamo-abonos {
+  margin-top: 24px;
+}
+.app-modal .deuda-pagos .gestion-directory,
+.app-modal .prestamo-abonos .gestion-directory {
+  padding: 0;
+}
+.app-modal .cotizacion-lineas {
+  grid-column: 1 / -1;
+  gap: 16px;
+}
+.app-modal .cotizacion-linea {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 0;
+  padding: 20px;
+  border-color: #dce8e2;
+  background: #f7fbf9;
+}
+.app-modal .cotizacion-linea > h3,
+.app-modal .cotizacion-linea > p,
+.app-modal .cotizacion-linea > button {
+  grid-column: 1 / -1;
+}
+.app-modal .cotizacion-linea > h3 {
+  color: #174b39;
+  font-size: 16px;
+}
+.app-modal .abono-payment-summary {
+  margin-block: 4px;
+}
+@media (max-width: 1200px) {
+  .gestion-scroll-hint {
+    display: block;
+    margin: 0;
+    padding: 0 24px 16px;
+    color: #52666a;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+}
+@media (max-width: 640px) {
+  .financial-main .gestion-heading {
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+  .financial-main .gestion-heading h1 {
+    font-size: 30px;
+  }
+  .financial-main .gestion-heading > div > p:last-child {
+    font-size: 13px;
+  }
+  .gestion-directory .gestion-toolbar {
+    padding: 18px 16px 14px;
+    gap: 12px;
+  }
+  .gestion-directory .search-field {
+    flex-basis: 100%;
+  }
+  .gestion-directory .gestion-toolbar > select {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+  .gestion-directory .gestion-toolbar label {
+    flex: 1 1 calc(50% - 12px);
+  }
+  .gestion-directory-overview {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 0 16px 18px;
+  }
+  .gestion-directory .gestion-summary {
+    padding: 14px;
+  }
+  .gestion-directory .gestion-pagination {
+    padding: 16px;
+  }
+  .gestion-scroll-hint {
+    padding-inline: 16px;
+  }
+  .app-modal .cotizacion-linea {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+}
+.abono-edit-context {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 22px;
+  padding: 20px;
+  border: 1px solid #dce8e2;
+  border-radius: 12px;
+  background: #f6faf8;
+}
+.abono-edit-context span {
+  display: block;
+  color: #52666a;
+  font-size: 12px;
+}
+.abono-edit-context strong {
+  display: block;
+  margin-top: 6px;
+  color: #111827;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  .abono-edit-context {
+    grid-template-columns: 1fr;
   }
 }

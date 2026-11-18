@@ -120,3 +120,55 @@ it('permite las rutas de trabajos y cuentas y bloquea variantes no previstas', a
   }
   expect(fetch).toHaveBeenCalledTimes(permitidas.length)
 })
+
+it.each([
+  '/api/gastos',
+  '/api/transferencias',
+  '/api/transacciones',
+  '/api/deudas',
+  '/api/deudas/12345678-1234-1234-1234-123456789abc/abonos',
+  '/api/deudas/abonos/12345678-1234-1234-1234-123456789abc/anular',
+  '/api/prestamos',
+  '/api/prestamos/12345678-1234-1234-1234-123456789abc',
+  '/api/prestamos/12345678-1234-1234-1234-123456789abc/abonos',
+  '/api/prestamos/12345678-1234-1234-1234-123456789abc/abonos/12345678-1234-1234-1234-123456789abc/anular',
+  '/api/prestamos/12345678-1234-1234-1234-123456789abc/cancelar',
+  '/api/gastos/12345678-1234-1234-1234-123456789abc',
+  '/api/transferencias/12345678-1234-1234-1234-123456789abc',
+  '/api/tarjetas/12345678-1234-1234-1234-123456789abc',
+  '/api/tarjetas',
+  '/api/tarjetas/catalogo',
+  '/api/tarjetas/catalogo/12345678-1234-1234-1234-123456789abc',
+  '/api/cotizaciones',
+  '/api/usuarios/roles',
+  '/api/actividad-economica',
+  '/api/reportes/trabajos.pdf',
+  '/api/reportes/cotizaciones/12345678-1234-1234-1234-123456789abc.pdf',
+])('el proxy permite el módulo financiero %s', async (path) => {
+  vi.stubEnv('RAILWAY_API_URL', 'https://api.example.test')
+  const fetch = vi
+    .fn()
+    .mockResolvedValue(new Response('{}', { headers: { 'Content-Type': 'application/json' } }))
+  vi.stubGlobal('fetch', fetch)
+  const { req, res } = request(path)
+  await proxyApi(req, res)
+  expect(fetch).toHaveBeenCalledOnce()
+  expect(res.statusCode).toBe(200)
+})
+
+it('reenvía DELETE de clientes y conserva la respuesta 204 para Vercel', async () => {
+  vi.stubEnv('RAILWAY_API_URL', 'https://api.example.test')
+  const fetch = vi.fn().mockResolvedValue(new Response(null, { status: 204 }))
+  vi.stubGlobal('fetch', fetch)
+  const { req, res } = request('/api/clientes/12345678-1234-1234-1234-123456789abc')
+  req.method = 'DELETE'
+  req.body = ''
+  req.headers.authorization = 'Bearer test-token'
+  await proxyApi(req, res)
+  expect(fetch).toHaveBeenCalledOnce()
+  const options = fetch.mock.calls[0][1] as RequestInit
+  expect(options.method).toBe('DELETE')
+  expect(new Headers(options.headers).get('authorization')).toBe('Bearer test-token')
+  expect(res.statusCode).toBe(204)
+  expect(res.end).toHaveBeenCalledWith(Buffer.alloc(0))
+})

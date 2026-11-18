@@ -2,6 +2,10 @@ import { apiRequest } from '../../../shared/api/httpClient'
 import { isCliente, isClientesPage } from '../types'
 import type { Cliente, ClientesPage, GuardarCliente } from '../types'
 
+export async function eliminarCliente(token: string, id: string): Promise<void> {
+  await apiRequest(`/clientes/${id}`, { accessToken: token, method: 'DELETE' })
+}
+
 export async function listarClientes(
   token: string,
   query: {

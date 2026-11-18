@@ -1,8 +1,12 @@
+export const tiposCuenta = ['Otra', 'Efectivo', 'BCR', 'BAC', 'Mutual'] as const
+export type TipoCuenta = (typeof tiposCuenta)[number]
+
 export interface Cuenta {
   id: string
   nombreCuenta: string
   saldoActual: number
   activa: boolean
+  tipoCuenta?: TipoCuenta
 }
 export interface MovimientoCuenta {
   id: string
@@ -32,7 +36,8 @@ export function isCuenta(value: unknown): value is Cuenta {
     typeof v.nombreCuenta === 'string' &&
     typeof v.saldoActual === 'number' &&
     Number.isFinite(v.saldoActual) &&
-    typeof v.activa === 'boolean'
+    typeof v.activa === 'boolean' &&
+    (v.tipoCuenta === undefined || tiposCuenta.includes(v.tipoCuenta as TipoCuenta))
   )
 }
 export function isMovimientosPage(value: unknown): value is MovimientosCuentaPage {

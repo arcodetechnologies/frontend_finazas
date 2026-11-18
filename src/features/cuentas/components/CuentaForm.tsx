@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { ColonesInput } from '../../../shared/ui/ColonesInput'
 import type { FormEvent } from 'react'
-import type { Cuenta } from '../types'
+import { tiposCuenta } from '../types'
+import type { Cuenta, TipoCuenta } from '../types'
 
 export function CuentaForm({
   cuenta,
@@ -10,12 +12,13 @@ export function CuentaForm({
 }: {
   cuenta?: Cuenta
   pending: boolean
-  onSave: (nombre: string, montoInicial?: number) => Promise<void>
+  onSave: (nombre: string, montoInicial?: number, tipoCuenta?: TipoCuenta) => Promise<void>
   onCancel: () => void
 }) {
   const [nombre, setNombre] = useState(cuenta?.nombreCuenta ?? '')
+  const [tipoCuenta, setTipoCuenta] = useState<TipoCuenta | ''>(cuenta?.tipoCuenta ?? '')
   const [error, setError] = useState('')
-  const [montoInicial, setMontoInicial] = useState('')
+  const [montoInicial, setMontoInicial] = useState<string | null>('')
   async function submit(event: FormEvent) {
     event.preventDefault()
     if (pending) return
@@ -26,8 +29,10 @@ export function CuentaForm({
     setError('')
     if (
       !cuenta &&
-      montoInicial.trim() &&
-      (!/^\d+(?:\.\d{1,2})?$/.test(montoInicial.trim()) || Number(montoInicial) > 9_999_999_999.99)
+      (montoInicial === null ||
+        (montoInicial.trim() &&
+          (!/^\d+(?:\.\d{1,2})?$/.test(montoInicial.trim()) ||
+            Number(montoInicial) > 9_999_999_999.99)))
     ) {
       setError(
         'El saldo inicial debe ser cero o positivo, con máximo dos decimales y hasta 9.999.999.999,99.',
@@ -35,7 +40,13 @@ export function CuentaForm({
       return
     }
     try {
-      if (!cuenta && montoInicial.trim()) await onSave(nombre.trim(), Number(montoInicial))
+      if (tipoCuenta)
+        await onSave(
+          nombre.trim(),
+          !cuenta && montoInicial?.trim() ? Number(montoInicial) : undefined,
+          tipoCuenta,
+        )
+      else if (!cuenta && montoInicial?.trim()) await onSave(nombre.trim(), Number(montoInicial))
       else await onSave(nombre.trim())
     } catch (error) {
       setError(error instanceof Error ? error.message : 'No se pudo guardar la cuenta.')
@@ -43,7 +54,6 @@ export function CuentaForm({
   }
   return (
     <form onSubmit={submit} aria-busy={pending} noValidate>
-      <h2>{cuenta ? 'Renombrar cuenta' : 'Nueva cuenta o caja'}</h2>
       <div className="field-group">
         <label htmlFor="cuenta-nombre">Nombre de la cuenta *</label>
         <input
@@ -54,24 +64,40 @@ export function CuentaForm({
           disabled={pending}
           required
           placeholder="Ej. Caja principal o SINPE BCR"
+          data-modal-autofocus
         />
+      </div>
+      <div className="field-group">
+        <label htmlFor="cuenta-tipo">Grupo de la cuenta</label>
+        <select
+          id="cuenta-tipo"
+          value={tipoCuenta}
+          disabled={pending}
+          onChange={(event) => setTipoCuenta(event.target.value as TipoCuenta | '')}
+        >
+          <option value="">Según el nombre (automático)</option>
+          {tiposCuenta.map((tipo) => (
+            <option key={tipo} value={tipo}>
+              {tipo === 'Otra' ? 'Otra cuenta' : tipo}
+            </option>
+          ))}
+        </select>
+        <small>
+          Inicio suma las cuentas activas de Efectivo, BCR, BAC y Mutual por separado. Las otras
+          cuentas quedan fuera de ese total.
+        </small>
       </div>
       {!cuenta && (
         <div className="field-group">
           <label htmlFor="cuenta-monto-inicial">
             Saldo inicial <span>Opcional</span>
           </label>
-          <input
+          <ColonesInput
             id="cuenta-monto-inicial"
-            type="number"
-            inputMode="decimal"
-            min="0"
-            max="9999999999.99"
-            step="0.01"
+            min={0}
             value={montoInicial}
-            onChange={(e) => setMontoInicial(e.target.value)}
+            onValueChange={setMontoInicial}
             disabled={pending}
-            placeholder="0.00"
           />
           <small>
             Dinero que la cuenta ya tiene. Si lo dejas vacío, empieza en cero y no genera un
@@ -81,7 +107,7 @@ export function CuentaForm({
       )}
       <p className="gestion-hint">
         {cuenta
-          ? 'Renombrar no modifica el saldo ni el historial de la cuenta.'
+          ? 'Cambiar el nombre o el grupo no modifica el saldo ni el historial de la cuenta.'
           : 'Un saldo inicial mayor que cero se guarda con su movimiento de apertura. Los pagos posteriores actualizan el saldo automáticamente.'}
       </p>
       {error && (

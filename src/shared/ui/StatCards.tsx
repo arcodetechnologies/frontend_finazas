@@ -3,11 +3,13 @@ import type { IconName } from './Icon'
 import './StatCards.css'
 
 export interface StatItem {
+  key?: string
   label: string
   value: string | number
   icon: IconName
   tone: 'mint' | 'green' | 'amber' | 'violet'
   detail?: string
+  format?: 'currency'
 }
 export function StatCards({
   items,
@@ -26,7 +28,10 @@ export function StatCards({
     <section className="stat-section" aria-label={label} aria-busy={isLoading}>
       <div className="stat-grid">
         {items.map((item) => (
-          <article className={`stat-card stat-${item.tone}`} key={item.label}>
+          <article
+            className={`stat-card stat-${item.tone}${item.format === 'currency' ? ' stat-currency' : ''}`}
+            key={item.key ?? item.label}
+          >
             <span className="stat-icon">
               <Icon name={item.icon} size={24} />
             </span>

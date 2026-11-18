@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { AuthContext } from '../../src/features/auth/context/AuthContext'
@@ -6,12 +6,15 @@ import { listarClientes } from '../../src/features/clientes/api/clientesApi'
 import type { Cliente } from '../../src/features/clientes/types'
 import {
   anularTrabajo,
+  eliminarTrabajo,
   guardarTrabajo,
   listarCuentas,
   listarTrabajos,
   obtenerSiguienteCodigo,
 } from '../../src/features/trabajos/api/trabajosApi'
 import type { Cuenta, Trabajo } from '../../src/features/trabajos/types'
+import { calcularVistaPreviaViajes } from '../../src/features/trabajos/types'
+import { obtenerEstadisticasTrabajos } from '../../src/features/estadisticas/api/estadisticasApi'
 import { TrabajosPage } from '../../src/pages/TrabajosPage'
 
 vi.mock('../../src/features/estadisticas/api/estadisticasApi', () => ({
@@ -33,6 +36,7 @@ vi.mock('../../src/features/trabajos/api/trabajosApi', () => ({
   obtenerSiguienteCodigo: vi.fn(),
   guardarTrabajo: vi.fn(),
   anularTrabajo: vi.fn(),
+  eliminarTrabajo: vi.fn(),
   listarCuentas: vi.fn(),
   crearCuenta: vi.fn(),
 }))
@@ -88,6 +92,8 @@ const emptyPage = {
   totalCount: 0,
   totalPages: 0,
   gananciasDelPeriodo: 0,
+  totalHoras: 0,
+  horasPorServicio: {},
 }
 const emptyClientes = {
   items: [cliente],
@@ -98,6 +104,7 @@ const emptyClientes = {
 }
 
 beforeEach(() => {
+  vi.mocked(eliminarTrabajo).mockResolvedValue()
   vi.mocked(listarTrabajos).mockResolvedValue(emptyPage)
   vi.mocked(obtenerSiguienteCodigo).mockResolvedValue({ codigoSugerido: 'TRB-0005' })
   vi.mocked(guardarTrabajo).mockResolvedValue(trabajo)
@@ -109,6 +116,86 @@ beforeEach(() => {
   })
   vi.mocked(listarCuentas).mockResolvedValue([cuenta])
   vi.mocked(listarClientes).mockResolvedValue(emptyClientes)
+})
+
+it('calcula viajes con IVA y rechaza cantidades fraccionarias, tarifas inválidas y desbordes', () => {
+  expect(calcularVistaPreviaViajes(3, 2000.5, 13)).toEqual({
+    subtotal: 6001.5,
+    montoIva: 780.2,
+    montoTotal: 6781.7,
+  })
+  expect(calcularVistaPreviaViajes(1.5, 1000, 0)).toBeNull()
+  expect(calcularVistaPreviaViajes(0, 1000, 0)).toBeNull()
+  expect(calcularVistaPreviaViajes(1, 1.001, 0)).toBeNull()
+  expect(calcularVistaPreviaViajes(999999, 9999999999.99, 100)).toBeNull()
+})
+
+it('Vagoneta permite registrar viajes sin horas y conserva el IVA y los montos numéricos', async () => {
+  const user = userEvent.setup()
+  renderPage()
+  await user.click(screen.getByRole('button', { name: '+ Nuevo trabajo' }))
+  await waitFor(() => expect(screen.getByLabelText(/Código del trabajo/)).toHaveValue('TRB-0005'))
+  expect(screen.queryByLabelText(/Forma de cobro/)).not.toBeInTheDocument()
+  await user.selectOptions(screen.getByLabelText(/^Cliente/), cliente.id)
+  await user.selectOptions(screen.getByLabelText(/Tipo de servicio/), 'Vagoneta')
+  await user.selectOptions(screen.getByLabelText(/Forma de cobro/), 'Viaje')
+  expect(screen.queryByLabelText('Horas completas')).not.toBeInTheDocument()
+  await user.clear(screen.getByLabelText(/Cantidad de viajes/))
+  await user.type(screen.getByLabelText(/Cantidad de viajes/), '1.5')
+  await user.type(screen.getByLabelText(/Precio por viaje/), '2000,50')
+  await user.clear(screen.getByLabelText(/IVA/))
+  await user.type(screen.getByLabelText(/IVA/), '13')
+  await user.click(screen.getByRole('button', { name: 'Registrar trabajo' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'La cantidad de viajes debe ser un entero',
+  )
+  expect(guardarTrabajo).not.toHaveBeenCalled()
+  await user.clear(screen.getByLabelText(/Cantidad de viajes/))
+  await user.type(screen.getByLabelText(/Cantidad de viajes/), '3')
+  expect(screen.getByText('₡6.781,70')).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Registrar trabajo' }))
+  await waitFor(() =>
+    expect(guardarTrabajo).toHaveBeenCalledWith(
+      'token',
+      expect.objectContaining({
+        tipoServicio: 'Vagoneta',
+        modalidadCobro: 'Viaje',
+        cantidadViajes: 3,
+        tarifaPorViaje: 2000.5,
+        cantidadHoras: 0,
+        tarifaPorHora: 0,
+        porcentajeIva: 13,
+      }),
+      undefined,
+    ),
+  )
+})
+
+it('al volver de viajes a BackHoe conserva horas y minutos sin enviar campos de viajes', async () => {
+  const user = userEvent.setup()
+  renderPage()
+  await completarTrabajo(user)
+  await user.selectOptions(screen.getByLabelText(/Tipo de servicio/), 'Vagoneta')
+  await user.selectOptions(screen.getByLabelText(/Forma de cobro/), 'Viaje')
+  await user.selectOptions(screen.getByLabelText(/Tipo de servicio/), 'BackHoe')
+  expect(screen.queryByLabelText(/Forma de cobro/)).not.toBeInTheDocument()
+  expect(screen.getByLabelText('Horas completas')).toHaveValue(2)
+  expect(screen.getByLabelText('Minutos')).toHaveValue(30)
+  await user.click(screen.getByRole('button', { name: 'Registrar trabajo' }))
+  await waitFor(() =>
+    expect(guardarTrabajo).toHaveBeenCalledWith(
+      'token',
+      expect.objectContaining({
+        tipoServicio: 'BackHoe',
+        modalidadCobro: 'Hora',
+        cantidadViajes: null,
+        tarifaPorViaje: null,
+        cantidadHoras: 2.3,
+        tarifaPorHora: 1000,
+      }),
+      undefined,
+    ),
+  )
 })
 
 function renderPage(rol = 'Admin') {
@@ -135,6 +222,7 @@ function renderPage(rol = 'Admin') {
 }
 
 async function completarTrabajo(user: ReturnType<typeof userEvent.setup>, minutos = '30') {
+  await user.click(screen.getByRole('button', { name: '+ Nuevo trabajo' }))
   await waitFor(() => expect(screen.getByLabelText(/Código del trabajo/)).toHaveValue('TRB-0005'))
   await user.selectOptions(await screen.findByLabelText(/Cliente/), cliente.id)
   await user.selectOptions(screen.getByLabelText(/Tipo de servicio/), 'BackHoe')
@@ -180,7 +268,7 @@ it('sugiere el código, calcula horas y minutos y registra el pago inmediato con
     ),
   )
   expect(await screen.findByRole('status')).toHaveTextContent('Trabajo registrado correctamente.')
-  expect(await screen.findByRole('heading', { name: 'TRB-0001' })).toBeInTheDocument()
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 })
 
 it('exige una cuenta antes de enviar un pago inmediato', async () => {
@@ -266,6 +354,8 @@ it('un usuario diario no encuentra controles de anulación ni de creación de cu
     totalCount: 1,
     totalPages: 1,
     gananciasDelPeriodo: 0,
+    totalHoras: 0,
+    horasPorServicio: {},
   })
   const user = userEvent.setup()
   renderPage('User')
@@ -277,13 +367,14 @@ it('un usuario diario no encuentra controles de anulación ni de creación de cu
   expect(screen.getByRole('button', { name: 'Editar trabajo' })).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Anular trabajo' })).not.toBeInTheDocument()
 
+  await user.click(screen.getByRole('button', { name: 'Cerrar' }))
   await user.click(screen.getByRole('button', { name: /Nuevo trabajo/ }))
   await user.click(screen.getByRole('checkbox', { name: /Registrar pago inmediato/ }))
   expect(screen.queryByRole('button', { name: /Crear una cuenta/ })).not.toBeInTheDocument()
   expect(screen.getByText(/Un administrador debe crear una cuenta activa/)).toBeInTheDocument()
 })
 
-it('con abonos registrados solo permite editar la descripción', async () => {
+it('con abonos registrados permite editar todos los datos del trabajo', async () => {
   const pagado = {
     ...trabajo,
     estado: 'Pagado' as const,
@@ -299,6 +390,8 @@ it('con abonos registrados solo permite editar la descripción', async () => {
     totalCount: 1,
     totalPages: 1,
     gananciasDelPeriodo: 2_825,
+    totalHoras: 0,
+    horasPorServicio: {},
   })
   const user = userEvent.setup()
   renderPage()
@@ -310,10 +403,11 @@ it('con abonos registrados solo permite editar la descripción', async () => {
   expect(screen.queryByRole('button', { name: 'Anular trabajo' })).not.toBeInTheDocument()
   expect(screen.getByText(/No puedes anular un trabajo con abonos/)).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Editar trabajo' }))
-  expect(screen.getByText(/solo puedes editar la descripción/)).toBeInTheDocument()
-  expect(screen.getByLabelText(/Código del trabajo/)).toBeDisabled()
+  expect(screen.getByText(/Puedes cambiar todos los datos/)).toBeInTheDocument()
+  expect(screen.getByLabelText(/Código del trabajo/)).toBeEnabled()
+  expect(screen.getByLabelText(/Horas completas/)).toBeEnabled()
   expect(screen.getByLabelText(/Descripción/)).toBeEnabled()
-  expect(screen.getByRole('button', { name: 'Guardar descripción' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Guardar cambios' })).toBeInTheDocument()
 })
 
 it('el administrador anula con motivo y conserva el historial visible', async () => {
@@ -323,6 +417,8 @@ it('el administrador anula con motivo y conserva el historial visible', async ()
     totalCount: 1,
     totalPages: 1,
     gananciasDelPeriodo: 0,
+    totalHoras: 0,
+    horasPorServicio: {},
   })
   const user = userEvent.setup()
   renderPage()
@@ -338,6 +434,112 @@ it('el administrador anula con motivo y conserva el historial visible', async ()
   expect(
     await screen.findByText('El trabajo quedó anulado y conserva todo su historial.'),
   ).toBeInTheDocument()
-  expect(screen.getByRole('heading', { name: /Anulado el/ })).toBeInTheDocument()
-  expect(screen.getByText('Duplicado')).toBeInTheDocument()
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+})
+
+function showWork(work: Trabajo = trabajo) {
+  vi.mocked(listarTrabajos).mockResolvedValue({
+    ...emptyPage,
+    items: [work],
+    totalCount: 1,
+    totalPages: 1,
+  })
+  renderPage()
+}
+
+it('editar desde la tabla abre el modal y cancelar conserva el trabajo', async () => {
+  const user = userEvent.setup()
+  showWork()
+  await user.click(await screen.findByRole('button', { name: `Editar ${trabajo.codigoTrabajo}` }))
+  const dialog = within(screen.getByRole('dialog', { name: 'Editar trabajo' }))
+  expect(dialog.getByLabelText(/Código del trabajo/)).toHaveValue(trabajo.codigoTrabajo)
+  await user.type(dialog.getByLabelText(/Descripción/), ' borrador')
+  await user.click(dialog.getByRole('button', { name: 'Cancelar' }))
+  expect(guardarTrabajo).not.toHaveBeenCalled()
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+})
+
+it('eliminar exige confirmación y cancelar no borra el trabajo', async () => {
+  const user = userEvent.setup()
+  showWork()
+  await user.click(await screen.findByRole('button', { name: `Eliminar ${trabajo.codigoTrabajo}` }))
+  expect(screen.getByRole('dialog', { name: 'Eliminar trabajo' })).toHaveTextContent(
+    trabajo.nombreCliente,
+  )
+  await user.click(screen.getByRole('button', { name: 'Cancelar' }))
+  expect(eliminarTrabajo).not.toHaveBeenCalled()
+  await user.click(screen.getByRole('button', { name: `Eliminar ${trabajo.codigoTrabajo}` }))
+  await user.click(screen.getByRole('button', { name: 'Sí, eliminar trabajo' }))
+  expect(eliminarTrabajo).toHaveBeenCalledExactlyOnceWith('token', trabajo.id)
+  expect(await screen.findByText('Trabajo eliminado correctamente.')).toBeInTheDocument()
+})
+
+it('el historial de abonos impide eliminar incluso después de una reversión', async () => {
+  const user = userEvent.setup()
+  showWork({ ...trabajo, tieneHistorialAbonos: true })
+  expect(
+    await screen.findByRole('button', { name: `Eliminar ${trabajo.codigoTrabajo}` }),
+  ).toBeDisabled()
+  await user.click(screen.getByRole('button', { name: `Editar ${trabajo.codigoTrabajo}` }))
+  expect(screen.getByLabelText(/Código del trabajo/)).toBeEnabled()
+  expect(screen.getByRole('button', { name: 'Guardar cambios' })).toBeEnabled()
+})
+
+it('bloquea el cierre y dobles envíos mientras la eliminación está pendiente', async () => {
+  let resolve!: () => void
+  vi.mocked(eliminarTrabajo).mockImplementation(
+    () =>
+      new Promise<void>((complete) => {
+        resolve = complete
+      }),
+  )
+  const user = userEvent.setup()
+  showWork()
+  await user.click(await screen.findByRole('button', { name: `Eliminar ${trabajo.codigoTrabajo}` }))
+  await user.click(screen.getByRole('button', { name: 'Sí, eliminar trabajo' }))
+  expect(screen.getByRole('button', { name: 'Cancelar' })).toBeDisabled()
+  expect(screen.getByRole('button', { name: 'Cerrar ventana' })).toBeDisabled()
+  expect(eliminarTrabajo).toHaveBeenCalledTimes(1)
+  await act(async () => resolve())
+  expect(await screen.findByText('Trabajo eliminado correctamente.')).toBeInTheDocument()
+})
+
+it('conserva la confirmación y muestra un rechazo del servidor al eliminar', async () => {
+  vi.mocked(eliminarTrabajo).mockRejectedValueOnce(new Error('El trabajo tiene abonos.'))
+  const user = userEvent.setup()
+  showWork()
+  await user.click(await screen.findByRole('button', { name: `Eliminar ${trabajo.codigoTrabajo}` }))
+  await user.click(screen.getByRole('button', { name: 'Sí, eliminar trabajo' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('tiene abonos')
+  expect(screen.getByRole('dialog', { name: 'Eliminar trabajo' })).toBeInTheDocument()
+})
+
+it('presenta seis indicadores del backend con colones y vuelve a consultarlos al filtrar', async () => {
+  vi.mocked(obtenerEstadisticasTrabajos).mockResolvedValueOnce({
+    totalTrabajos: 7,
+    pagados: 4,
+    pendientes: 1,
+    parciales: 1,
+    anulados: 1,
+    conSaldo: 2,
+    facturado: 100000,
+    cobrado: 80000,
+    porCobrar: 20000,
+  })
+  const user = userEvent.setup()
+  renderPage()
+  const stats = within(screen.getByRole('region', { name: 'Estadísticas de trabajos' }))
+  expect(await stats.findByText('₡100.000,00')).toBeInTheDocument()
+  expect(stats.getByText('₡80.000,00')).toBeInTheDocument()
+  expect(stats.getByText('₡20.000,00')).toBeInTheDocument()
+  expect(stats.getAllByRole('article')).toHaveLength(6)
+  expect(listarClientes).not.toHaveBeenCalled()
+  await user.selectOptions(screen.getByLabelText('Filtrar por tipo de servicio'), 'BackHoe')
+  await waitFor(() =>
+    expect(obtenerEstadisticasTrabajos).toHaveBeenLastCalledWith(
+      'token',
+      expect.objectContaining({ tipoServicio: 'BackHoe' }),
+      expect.any(AbortSignal),
+    ),
+  )
 })

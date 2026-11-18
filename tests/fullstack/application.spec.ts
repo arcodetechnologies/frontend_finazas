@@ -34,6 +34,7 @@ test('login, cookie HttpOnly, recarga, clientes persistidos y revocación funcio
 
   const clientName = `Cliente integrado ${crypto.randomUUID().slice(0, 8)}`
   await page.getByRole('link', { name: 'Clientes', exact: true }).click()
+  await page.getByRole('button', { name: '+ Nuevo cliente', exact: true }).click()
   await page.getByLabel(/Nombre completo o empresa/).fill(clientName)
   await page.getByLabel(/^Teléfono/).fill('88887777')
   const createResponse = page.waitForResponse(
@@ -49,7 +50,7 @@ test('login, cookie HttpOnly, recarga, clientes persistidos y revocación funcio
   await page.getByLabel(/Nombre completo o empresa/).fill(`${clientName} editado`)
   await page.getByRole('button', { name: 'Guardar cambios', exact: true }).click()
   await expect(
-    page.getByRole('heading', { name: `${clientName} editado`, exact: true }),
+    page.getByRole('button', { name: `Ver ${clientName} editado`, exact: true }),
   ).toBeVisible()
 
   await page.getByRole('link', { name: 'Trabajos', exact: true }).click()
@@ -78,8 +79,12 @@ test('login, cookie HttpOnly, recarga, clientes persistidos y revocación funcio
   await expect(
     page.getByRole('status').filter({ hasText: 'Trabajo registrado correctamente.' }),
   ).toBeVisible()
+  await page
+    .getByRole('button', { name: `Ver ${workCode} ${clientName} editado`, exact: true })
+    .click()
   await expect(page.getByRole('heading', { name: workCode, exact: true })).toBeVisible()
   await expect(page.getByText('Servicio integrado', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click()
 
   const workList = await page.request.get(`/api/trabajos?Search=${workCode}`, {
     headers: { Authorization: `Bearer ${accessToken}` },
@@ -119,10 +124,12 @@ test('login, cookie HttpOnly, recarga, clientes persistidos y revocación funcio
     .getByRole('button', { name: `Ver ${workCode} ${clientName} editado`, exact: true })
     .click()
   await expect(page.getByRole('heading', { name: workCode, exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click()
   await page.getByRole('link', { name: 'Clientes', exact: true }).click()
-  await page.getByRole('button', { name: `Ver ${clientName} editado`, exact: true }).click()
-  await page.getByRole('button', { name: 'Desactivar cliente', exact: true }).click()
-  await page.getByRole('button', { name: 'Confirmar', exact: true }).click()
+  await page
+    .getByRole('button', { name: `Desactivar a ${clientName} editado`, exact: true })
+    .click()
+  await page.getByRole('button', { name: 'Sí, desactivar cliente', exact: true }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Cliente desactivado.' })).toBeVisible()
   await page.getByLabel('Filtrar por estado').selectOption('todos')
   await expect(

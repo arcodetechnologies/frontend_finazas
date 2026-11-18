@@ -1,3 +1,5 @@
+import { ColonesInput } from '../../../shared/ui/ColonesInput'
+import { Modal } from '../../../shared/ui/Modal'
 import { useCallback, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ApiError } from '../../../shared/api/httpClient'
@@ -13,6 +15,7 @@ import type { RegistrarAbono } from '../types'
 export function AbonoForm({
   token,
   onSave,
+  onCancel,
   pending,
   isAdmin = false,
 }: {
@@ -20,6 +23,7 @@ export function AbonoForm({
   onSave: (data: RegistrarAbono) => Promise<void>
   pending: boolean
   isAdmin?: boolean
+  onCancel?: () => void
 }) {
   const [search, setSearch] = useState('')
   const loadWorks = useCallback(
@@ -35,7 +39,7 @@ export function AbonoForm({
   const [selected, setSelected] = useState<Trabajo | null>(null)
   const [cuentaId, setCuentaId] = useState('')
   const [fecha, setFecha] = useState(fechaHoyCostaRica)
-  const [monto, setMonto] = useState('')
+  const [monto, setMonto] = useState<string | null>('')
   const [nota, setNota] = useState('')
   const [error, setError] = useState('')
   const [showCuenta, setShowCuenta] = useState(false)
@@ -73,7 +77,7 @@ export function AbonoForm({
     if (!fecha || fecha > fechaHoyCostaRica())
       return setError('Selecciona una fecha válida, sin días futuros.')
     if (
-      !/^\d+(?:\.\d{1,2})?$/.test(monto.trim()) ||
+      !/^\d+(?:\.\d{1,2})?$/.test((monto ?? '').trim()) ||
       Number(monto) <= 0 ||
       Number(monto) > MAXIMO_MONTO
     )
@@ -110,11 +114,6 @@ export function AbonoForm({
   return (
     <>
       <form className="abono-form" onSubmit={submit} aria-busy={pending} noValidate>
-        <header className="abono-form-heading">
-          <p className="eyebrow">NUEVO PAGO</p>
-          <h2>Registrar abono</h2>
-          <p>Elige el trabajo, indica dónde recibiste el dinero y confirma el monto.</p>
-        </header>
         <fieldset disabled={pending}>
           <div className="field-group">
             <label htmlFor="abono-buscar">Buscar trabajo por código o cliente</label>
@@ -125,6 +124,7 @@ export function AbonoForm({
               maxLength={150}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Ej. TRB-0001 o nombre del cliente"
+              data-modal-autofocus
             />
           </div>
           {works.error && (
@@ -190,6 +190,7 @@ export function AbonoForm({
             )}
             {isAdmin && (
               <button
+                id="abono-crear-cuenta"
                 type="button"
                 className="text-button abono-create-account"
                 onClick={() => setShowCuenta(true)}
@@ -220,17 +221,12 @@ export function AbonoForm({
             </div>
             <div className="field-group">
               <label htmlFor="abono-monto">Monto del abono *</label>
-              <input
+              <ColonesInput
                 id="abono-monto"
-                type="number"
-                inputMode="decimal"
                 value={monto}
-                min="0.01"
                 max={current?.saldoPendiente ?? MAXIMO_MONTO}
-                step="0.01"
-                onChange={(e) => setMonto(e.target.value)}
+                onValueChange={setMonto}
                 required
-                placeholder="0.00"
               />
               {current && (
                 <button
@@ -257,7 +253,7 @@ export function AbonoForm({
           </div>
         </fieldset>
         {current &&
-          /^\d+(?:\.\d{1,2})?$/.test(monto.trim()) &&
+          /^\d+(?:\.\d{1,2})?$/.test((monto ?? '').trim()) &&
           Number(monto) > 0 &&
           Number(monto) <= current.saldoPendiente && (
             <div className="abono-payment-summary">
@@ -284,31 +280,41 @@ export function AbonoForm({
             {error}
           </p>
         )}
-        <button
-          className="button-primary"
-          disabled={pending || works.isLoading || accounts.isLoading}
-        >
-          {pending ? 'Registrando…' : 'Registrar abono'}
-        </button>
+        <div className="form-actions">
+          {onCancel && (
+            <button
+              type="button"
+              className="button-secondary"
+              onClick={onCancel}
+              disabled={pending}
+            >
+              Cancelar
+            </button>
+          )}
+          <button
+            className="button-primary"
+            disabled={pending || works.isLoading || accounts.isLoading}
+          >
+            {pending ? 'Registrando…' : 'Registrar abono'}
+          </button>
+        </div>
       </form>
       {showCuenta && (
-        <dialog
-          className="gestion-account-dialog"
-          aria-label="Crear cuenta sin salir del abono"
-          ref={(node) => {
-            if (node && !node.open) node.showModal()
-          }}
-          onCancel={(e) => {
-            e.preventDefault()
+        <Modal
+          title="Crear cuenta sin salir del abono"
+          description="La cuenta quedará activa y disponible para este pago."
+          busy={creatingCuenta}
+          onClose={() => {
             if (!creatingCuenta) setShowCuenta(false)
           }}
+          returnFocusId="abono-crear-cuenta"
         >
           <CuentaForm
             pending={creatingCuenta}
             onSave={createAccount}
             onCancel={() => setShowCuenta(false)}
           />
-        </dialog>
+        </Modal>
       )}
     </>
   )

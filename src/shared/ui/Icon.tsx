@@ -1,6 +1,8 @@
 import type { CSSProperties } from 'react'
 
 const paths = {
+  close: 'M6 6l12 12M18 6 6 18',
+  power: 'M12 2v10M6 5a9 9 0 1 0 12 0',
   mail: 'M3 5h18v14H3ZM3 5l9 8 9-8',
   lock: 'M6 10h12v11H6ZM8 10V6a4 4 0 0 1 8 0v4M12 14v3',
   coins:

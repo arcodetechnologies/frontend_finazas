@@ -1,8 +1,32 @@
 import { apiRequest } from '../../../shared/api/httpClient'
 import { isAbono, isAbonosPage } from '../types'
-import type { Abono, AbonosPage, AbonosFilter, RegistrarAbono } from '../types'
+import type { Abono, AbonosPage, AbonosFilter, RegistrarAbono, EditarAbono } from '../types'
 import { isTrabajosPage } from '../../trabajos/types'
 import type { TrabajosPage } from '../../trabajos/types'
+
+export async function obtenerAbono(
+  token: string,
+  id: string,
+  signal?: AbortSignal,
+): Promise<Abono> {
+  const body = await apiRequest(`/abonos/${id}`, { accessToken: token, signal })
+  if (!isAbono(body)) throw new Error('No se pudieron consultar los datos del abono.')
+  return body
+}
+export async function editarAbono(token: string, id: string, data: EditarAbono): Promise<Abono> {
+  const body = await apiRequest(`/abonos/${id}`, { accessToken: token, method: 'PUT', body: data })
+  if (!isAbono(body)) throw new Error('No se pudo leer el abono actualizado.')
+  return body
+}
+export async function eliminarAbono(token: string, id: string, motivo: string): Promise<Abono> {
+  const body = await apiRequest(`/abonos/${id}`, {
+    accessToken: token,
+    method: 'DELETE',
+    body: { motivo },
+  })
+  if (!isAbono(body)) throw new Error('No se pudo confirmar la eliminación del abono.')
+  return body
+}
 
 export async function listarAbonos(
   token: string,

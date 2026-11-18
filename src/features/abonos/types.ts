@@ -15,6 +15,7 @@ export interface Abono {
   permiteAnular: boolean
   fechaAnulacion: string | null
   motivoAnulacion: string | null
+  versionEdicion?: string
 }
 export interface RegistrarAbono {
   operacionId: string
@@ -24,6 +25,13 @@ export interface RegistrarAbono {
   fechaAbono: string
   montoAbono: number
   nota: string | null
+}
+export interface EditarAbono {
+  cuentaId: string
+  fechaAbono: string
+  montoAbono: number
+  nota: string | null
+  versionEsperada: string
 }
 export interface AbonosPage {
   items: Abono[]
@@ -55,6 +63,8 @@ export function isAbono(value: unknown): value is Abono {
       'fechaAbono',
       'fechaRegistro',
     ].every((k) => typeof v[k] === 'string') &&
+    (v.versionEdicion === undefined ||
+      (typeof v.versionEdicion === 'string' && /^[A-F0-9]{64}$/.test(v.versionEdicion))) &&
     typeof v.montoAbono === 'number' &&
     Number.isFinite(v.montoAbono) &&
     (v.origen === 'Manual' || v.origen === 'PagoInmediato') &&

@@ -60,6 +60,7 @@ export function ClienteForm({
           <label htmlFor="cliente-nombre">Nombre completo o empresa *</label>
           <input
             id="cliente-nombre"
+            data-modal-autofocus
             name="nombreCompleto"
             autoComplete="name"
             value={name}

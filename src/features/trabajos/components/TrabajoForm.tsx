@@ -1,18 +1,24 @@
+import { MaterialTrabajoFields, crearMaterialDraft } from './MaterialTrabajoFields'
+import { agregarMaterialesVistaPrevia, MAXIMO_CANTIDAD_MATERIAL } from '../calculoMaterialTrabajo'
+import { ColonesInput } from '../../../shared/ui/ColonesInput'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { Cliente } from '../../clientes/types'
 import { Icon } from '../../../shared/ui/Icon'
 import {
   calcularVistaPrevia,
+  calcularVistaPreviaViajes,
   componerHoras,
   descomponerHoras,
   fechaHoyCostaRica,
   formatearMoneda,
   MAXIMO_HORAS,
   MAXIMO_MONTO,
+  MAXIMO_VIAJES,
   tiposServicio,
+  materialesDeTrabajo,
 } from '../types'
-import type { Cuenta, GuardarTrabajo, TipoServicio, Trabajo } from '../types'
+import type { Cuenta, GuardarTrabajo, TipoServicio, Trabajo, ModalidadCobro } from '../types'
 
 const IVA_PREDETERMINADO = '0'
 
@@ -29,6 +35,7 @@ export function TrabajoForm({
   onCrearCuenta,
   onSave,
   onCancel,
+  onPendingChange,
 }: {
   trabajo?: Trabajo
   clientes: Cliente[]
@@ -42,19 +49,39 @@ export function TrabajoForm({
   onCrearCuenta: (nombreCuenta: string) => Promise<Cuenta>
   onSave: (data: GuardarTrabajo) => Promise<void>
   onCancel?: () => void
+  onPendingChange?: (pending: boolean) => void
 }) {
   const hoy = fechaHoyCostaRica()
   const horasIniciales = trabajo
     ? descomponerHoras(trabajo.cantidadHoras)
     : { horas: 0, minutos: 0 }
   const [codigo, setCodigo] = useState(trabajo?.codigoTrabajo ?? '')
+  const [loadingCode, setLoadingCode] = useState(!trabajo)
   const [clienteId, setClienteId] = useState(trabajo?.clienteId ?? '')
   const [clienteElegido, setClienteElegido] = useState<Cliente | null>(null)
   const [tipoServicio, setTipoServicio] = useState<TipoServicio>(trabajo?.tipoServicio ?? 'BackHoe')
   const [fechaTrabajo, setFechaTrabajo] = useState(trabajo?.fechaTrabajo ?? hoy)
   const [horas, setHoras] = useState(String(horasIniciales.horas))
   const [minutos, setMinutos] = useState(String(horasIniciales.minutos))
-  const [tarifa, setTarifa] = useState(trabajo ? String(trabajo.tarifaPorHora) : '')
+  const [tarifa, setTarifa] = useState<string | null>(trabajo ? String(trabajo.tarifaPorHora) : '')
+  const [modalidadCobro, setModalidadCobro] = useState<ModalidadCobro>(
+    trabajo?.modalidadCobro ?? 'Hora',
+  )
+  const [viajes, setViajes] = useState(String(trabajo?.cantidadViajes ?? 1))
+  const [precioViaje, setPrecioViaje] = useState<string | null>(
+    trabajo?.tarifaPorViaje == null ? '' : String(trabajo.tarifaPorViaje),
+  )
+  const materialesIniciales = trabajo ? materialesDeTrabajo(trabajo) : []
+  const [conMaterial, setConMaterial] = useState(materialesIniciales.length > 0)
+  const [materiales, setMateriales] = useState(() =>
+    materialesIniciales.length
+      ? materialesIniciales.map(crearMaterialDraft)
+      : [crearMaterialDraft()],
+  )
+  const tieneMaterial = tipoServicio === 'Vagoneta' && conMaterial
+  const porViaje = tipoServicio === 'Vagoneta' && modalidadCobro === 'Viaje'
+  const tarifaActiva = porViaje ? precioViaje : tarifa
+
   const [iva, setIva] = useState(trabajo ? String(trabajo.porcentajeIva) : IVA_PREDETERMINADO)
   const [descripcion, setDescripcion] = useState(trabajo?.descripcion ?? '')
   const [pagadoInmediato, setPagadoInmediato] = useState(trabajo?.pagadoInmediato ?? false)
@@ -69,11 +96,11 @@ export function TrabajoForm({
   const creatingCuenta = useRef(false)
   const saving = useRef(false)
 
+  useEffect(() => {
+    onPendingChange?.(isCreatingCuenta)
+  }, [isCreatingCuenta, onPendingChange])
+
   const esEdicion = Boolean(trabajo)
-  const soloDescripcion = Boolean(
-    trabajo &&
-    (trabajo.tieneHistorialAbonos || trabajo.montoAbonado > 0 || trabajo.estado !== 'Pendiente'),
-  )
   const clienteActual =
     clienteElegido?.id === clienteId
       ? clienteElegido
@@ -103,12 +130,16 @@ export function TrabajoForm({
         if (active && !codeTouched.current) setCodigo(sugerido)
       })
       .catch(() => undefined)
+      .finally(() => {
+        if (active) setLoadingCode(false)
+      })
     return () => {
       active = false
     }
   }, [trabajo, sugerirCodigo])
 
-  const vistaPrevia = useMemo(() => {
+  const vistaPreviaTransporte = useMemo(() => {
+    if (porViaje) return calcularVistaPreviaViajes(Number(viajes), Number(precioViaje), Number(iva))
     const horasNum = Number(horas)
     const minutosNum = Number(minutos)
     const tarifaNum = Number(tarifa)
@@ -125,11 +156,27 @@ export function TrabajoForm({
       minutos.trim() !== ''
     if (!horasValidas || !(tarifaNum > 0) || !(ivaNum >= 0 && ivaNum <= 100)) return null
     return calcularVistaPrevia(componerHoras(horasNum, minutosNum), tarifaNum, ivaNum)
-  }, [horas, minutos, tarifa, iva])
+  }, [horas, minutos, tarifa, iva, porViaje, viajes, precioViaje])
+
+  const vistaPreviaMaterial = useMemo(
+    () =>
+      tieneMaterial
+        ? agregarMaterialesVistaPrevia(
+            vistaPreviaTransporte,
+            materiales.map((item) => ({
+              cantidad: Number(item.cantidad),
+              precioUnitario: Number(item.precio),
+            })),
+            Number(iva),
+          )
+        : null,
+    [vistaPreviaTransporte, tieneMaterial, materiales, iva],
+  )
+  const vistaPrevia = tieneMaterial ? vistaPreviaMaterial : vistaPreviaTransporte
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (saving.current || creatingCuenta.current || isLoadingCatalogos) return
+    if (saving.current || creatingCuenta.current || isLoadingCatalogos || loadingCode) return
     setError('')
 
     const codigoLimpio = codigo.trim().toUpperCase()
@@ -142,33 +189,77 @@ export function TrabajoForm({
 
     const horasNum = Number(horas)
     const minutosNum = Number(minutos)
-    if (!horas.trim() || !minutos.trim())
-      return setError('Completa las horas y los minutos del trabajo.')
-    if (
-      !Number.isInteger(horasNum) ||
-      horasNum < 0 ||
-      !Number.isInteger(minutosNum) ||
-      minutosNum < 0 ||
-      minutosNum > 59
-    )
-      return setError('Indica horas completas y minutos entre 00 y 59.')
-    if (horasNum > MAXIMO_HORAS) return setError('Las horas no pueden superar 999.999.')
-    if (horasNum === 0 && minutosNum === 0)
-      return setError('El trabajo debe tener al menos un minuto de duración.')
-
-    const tarifaNum = Number(tarifa)
+    if (porViaje) {
+      if (!/^\d+$/.test(viajes) || Number(viajes) < 1 || Number(viajes) > MAXIMO_VIAJES)
+        return setError('La cantidad de viajes debe ser un entero entre 1 y 999.999.')
+    } else {
+      if (!horas.trim() || !minutos.trim())
+        return setError('Completa las horas y los minutos del trabajo.')
+      if (
+        !Number.isInteger(horasNum) ||
+        horasNum < 0 ||
+        !Number.isInteger(minutosNum) ||
+        minutosNum < 0 ||
+        minutosNum > 59
+      )
+        return setError('Indica horas completas y minutos entre 00 y 59.')
+      if (horasNum > MAXIMO_HORAS) return setError('Las horas no pueden superar 999.999.')
+      if (horasNum === 0 && minutosNum === 0)
+        return setError('El trabajo debe tener al menos un minuto de duración.')
+    }
+    if (tarifaActiva === null)
+      return setError(
+        porViaje
+          ? 'Revisa el precio por viaje: usa máximo dos decimales.'
+          : 'Revisa la tarifa: usa un monto válido con máximo dos decimales.',
+      )
+    const tarifaNum = Number(tarifaActiva)
     if (!Number.isFinite(tarifaNum) || tarifaNum <= 0)
-      return setError('La tarifa por hora debe ser mayor que cero.')
-    if (!/^\d+(?:\.\d{1,2})?$/.test(tarifa.trim()))
-      return setError('La tarifa por hora admite como máximo dos decimales.')
+      return setError(
+        porViaje
+          ? 'El precio por viaje debe ser mayor que cero.'
+          : 'La tarifa por hora debe ser mayor que cero.',
+      )
+    if (!/^\d+(?:\.\d{1,2})?$/.test((tarifaActiva ?? '').trim()))
+      return setError(
+        porViaje
+          ? 'El precio por viaje admite como máximo dos decimales.'
+          : 'La tarifa por hora admite como máximo dos decimales.',
+      )
     if (tarifaNum > MAXIMO_MONTO)
-      return setError('La tarifa por hora no puede superar 9.999.999.999,99.')
+      return setError(
+        porViaje
+          ? 'El precio por viaje no puede superar 9.999.999.999,99.'
+          : 'La tarifa por hora no puede superar 9.999.999.999,99.',
+      )
     const ivaTexto = iva.trim() || '0'
     const ivaNum = Number(ivaTexto)
     if (!Number.isFinite(ivaNum) || ivaNum < 0 || ivaNum > 100)
       return setError('El IVA debe estar entre 0 y 100.')
     if (!/^\d+(?:\.\d{1,2})?$/.test(ivaTexto))
       return setError('El IVA admite como máximo dos decimales.')
+    if (tieneMaterial) {
+      for (const [index, item] of materiales.entries()) {
+        const etiqueta = `Material ${index + 1}`
+        if (!item.nombre.trim() || item.nombre.trim().length > 150)
+          return setError(`${etiqueta}: indica el nombre (máximo 150 caracteres).`)
+        if (
+          !/^\d+(?:\.\d{1,2})?$/.test(item.cantidad) ||
+          Number(item.cantidad) <= 0 ||
+          Number(item.cantidad) > MAXIMO_CANTIDAD_MATERIAL
+        )
+          return setError(`${etiqueta}: indica una cantidad positiva, con máximo dos decimales.`)
+        if (
+          item.precio === null ||
+          !/^\d+(?:\.\d{1,2})?$/.test(item.precio) ||
+          Number(item.precio) <= 0 ||
+          Number(item.precio) > MAXIMO_MONTO
+        )
+          return setError(
+            `${etiqueta}: indica un precio unitario positivo, con máximo dos decimales.`,
+          )
+      }
+    }
     if (!vistaPrevia)
       return setError('El monto total debe ser mayor que cero y no puede superar 9.999.999.999,99.')
     if (descripcion.length > 500) return setError('La descripción no puede superar 500 caracteres.')
@@ -183,8 +274,18 @@ export function TrabajoForm({
         clienteId,
         tipoServicio,
         fechaTrabajo,
-        cantidadHoras: componerHoras(horasNum, minutosNum),
-        tarifaPorHora: tarifaNum,
+        cantidadHoras: porViaje ? 0 : componerHoras(horasNum, minutosNum),
+        tarifaPorHora: porViaje ? 0 : tarifaNum,
+        modalidadCobro: porViaje ? 'Viaje' : 'Hora',
+        cantidadViajes: porViaje ? Number(viajes) : null,
+        tarifaPorViaje: porViaje ? tarifaNum : null,
+        materiales: tieneMaterial
+          ? materiales.map((item) => ({
+              nombre: item.nombre.trim(),
+              cantidad: Number(item.cantidad),
+              precioUnitario: Number(item.precio),
+            }))
+          : [],
         porcentajeIva: ivaNum,
         descripcion: descripcion.trim() || null,
         pagadoInmediato,
@@ -230,19 +331,23 @@ export function TrabajoForm({
       <p className="form-hint">
         Los campos con <span aria-label="asterisco">*</span> son obligatorios.
       </p>
-      {soloDescripcion && (
+      {trabajo && (trabajo.montoAbonado > 0 || trabajo.tieneHistorialAbonos) && (
         <p className="form-notice">
           <Icon name="shield" size={16} />
-          Este trabajo ya tiene pagos registrados. Por seguridad, solo puedes editar la descripción.
+          Este trabajo tiene pagos registrados. Puedes cambiar todos los datos: el servidor ajusta
+          abonos, saldos y movimientos en una sola operación.
         </p>
       )}
-      <fieldset disabled={isSaving || isCreatingCuenta || soloDescripcion}>
+      <fieldset disabled={isSaving || isCreatingCuenta}>
         <div className="trabajo-form-grid">
           <div className="field-group">
             <label htmlFor="trabajo-codigo">Código del trabajo *</label>
             <input
               id="trabajo-codigo"
+              data-modal-autofocus
               name="codigoTrabajo"
+              disabled={loadingCode}
+              aria-busy={loadingCode}
               value={codigo}
               onChange={(event) => {
                 codeTouched.current = true
@@ -321,7 +426,14 @@ export function TrabajoForm({
               id="trabajo-tipo"
               name="tipoServicio"
               value={tipoServicio}
-              onChange={(event) => setTipoServicio(event.target.value as TipoServicio)}
+              onChange={(event) => {
+                const servicio = event.target.value as TipoServicio
+                setTipoServicio(servicio)
+                if (servicio !== 'Vagoneta') {
+                  setModalidadCobro('Hora')
+                  setConMaterial(false)
+                }
+              }}
               required
             >
               {tiposServicio.map((tipo) => (
@@ -331,58 +443,87 @@ export function TrabajoForm({
               ))}
             </select>
           </div>
-          <div className="field-group">
-            <span className="field-label">Duración *</span>
-            <div className="trabajo-duracion">
-              <label className="sr-only" htmlFor="trabajo-horas">
-                Horas completas
-              </label>
-              <input
-                id="trabajo-horas"
-                name="horas"
-                type="number"
-                inputMode="numeric"
-                min="0"
-                max="999999"
-                step="1"
-                value={horas}
-                onChange={(event) => setHoras(event.target.value)}
-                required
-              />
-              <span>h</span>
-              <label className="sr-only" htmlFor="trabajo-minutos">
-                Minutos
-              </label>
-              <input
-                id="trabajo-minutos"
-                name="minutos"
-                type="number"
-                inputMode="numeric"
-                min="0"
-                max="59"
-                step="1"
-                value={minutos}
-                onChange={(event) => setMinutos(event.target.value)}
-                required
-              />
-              <span>min</span>
+          {tipoServicio === 'Vagoneta' && (
+            <div className="field-group">
+              <label htmlFor="trabajo-modalidad">Forma de cobro *</label>
+              <select
+                id="trabajo-modalidad"
+                value={modalidadCobro}
+                onChange={(event) => setModalidadCobro(event.target.value as ModalidadCobro)}
+              >
+                <option value="Hora">Por hora</option>
+                <option value="Viaje">Por viaje</option>
+              </select>
             </div>
-            <small>Los minutos se guardan de 00 a 59, separados de las horas.</small>
-          </div>
+          )}
+          {porViaje ? (
+            <div className="field-group">
+              <label htmlFor="trabajo-viajes">Cantidad de viajes *</label>
+              <input
+                id="trabajo-viajes"
+                name="cantidadViajes"
+                type="number"
+                inputMode="numeric"
+                min="1"
+                max={MAXIMO_VIAJES}
+                step="1"
+                value={viajes}
+                onChange={(event) => setViajes(event.target.value)}
+                required
+              />
+              <small>Indica la cantidad de viajes completos.</small>
+            </div>
+          ) : (
+            <div className="field-group">
+              <span className="field-label">Duración *</span>
+              <div className="trabajo-duracion">
+                <label className="sr-only" htmlFor="trabajo-horas">
+                  Horas completas
+                </label>
+                <input
+                  id="trabajo-horas"
+                  name="horas"
+                  type="number"
+                  inputMode="numeric"
+                  min="0"
+                  max="999999"
+                  step="1"
+                  value={horas}
+                  onChange={(event) => setHoras(event.target.value)}
+                  required
+                />
+                <span>h</span>
+                <label className="sr-only" htmlFor="trabajo-minutos">
+                  Minutos
+                </label>
+                <input
+                  id="trabajo-minutos"
+                  name="minutos"
+                  type="number"
+                  inputMode="numeric"
+                  min="0"
+                  max="59"
+                  step="1"
+                  value={minutos}
+                  onChange={(event) => setMinutos(event.target.value)}
+                  required
+                />
+                <span>min</span>
+              </div>
+              <small>Los minutos se guardan de 00 a 59, separados de las horas.</small>
+            </div>
+          )}
           <div className="field-group">
-            <label htmlFor="trabajo-tarifa">Tarifa por hora *</label>
-            <input
+            <label htmlFor="trabajo-tarifa">
+              {porViaje ? 'Precio por viaje *' : 'Tarifa por hora *'}
+            </label>
+            <ColonesInput
               id="trabajo-tarifa"
-              name="tarifaPorHora"
-              type="number"
-              inputMode="decimal"
-              min="0.01"
+              name={porViaje ? 'tarifaPorViaje' : 'tarifaPorHora'}
               max={MAXIMO_MONTO}
-              step="0.01"
-              value={tarifa}
-              onChange={(event) => setTarifa(event.target.value)}
+              value={tarifaActiva}
+              onValueChange={porViaje ? setPrecioViaje : setTarifa}
               required
-              placeholder="0.00"
             />
           </div>
           <div className="field-group">
@@ -399,12 +540,45 @@ export function TrabajoForm({
               onChange={(event) => setIva(event.target.value)}
             />
           </div>
+          {tipoServicio === 'Vagoneta' && (
+            <MaterialTrabajoFields
+              enabled={conMaterial}
+              materiales={materiales}
+              onEnabled={setConMaterial}
+              onChange={setMateriales}
+            />
+          )}
         </div>
       </fieldset>
 
       <div className="trabajo-preview" aria-live="polite">
         <span className="trabajo-preview-title">Vista previa del cálculo</span>
+        {porViaje && (
+          <p className="trabajo-formula">
+            {tieneMaterial
+              ? 'Transporte + materiales, más el IVA indicado.'
+              : 'Cantidad de viajes × precio por viaje, más el IVA indicado.'}
+          </p>
+        )}
         <dl>
+          {tieneMaterial && (
+            <>
+              <div>
+                <dt>Transporte</dt>
+                <dd>
+                  {vistaPreviaTransporte ? formatearMoneda(vistaPreviaTransporte.subtotal) : '—'}
+                </dd>
+              </div>
+              <div>
+                <dt>Materiales</dt>
+                <dd>
+                  {vistaPreviaMaterial
+                    ? formatearMoneda(vistaPreviaMaterial.subtotalMaterial)
+                    : '—'}
+                </dd>
+              </div>
+            </>
+          )}
           <div>
             <dt>Subtotal</dt>
             <dd>{vistaPrevia ? formatearMoneda(vistaPrevia.subtotal) : '—'}</dd>
@@ -421,7 +595,7 @@ export function TrabajoForm({
         <small>El servidor confirma estos montos al guardar.</small>
       </div>
 
-      <fieldset disabled={isSaving || soloDescripcion}>
+      <fieldset disabled={isSaving}>
         <div className="trabajo-payment">
           <label className="trabajo-check">
             <input
@@ -568,15 +742,9 @@ export function TrabajoForm({
         <button
           className="button-primary"
           type="submit"
-          disabled={isSaving || isCreatingCuenta || isLoadingCatalogos}
+          disabled={isSaving || isCreatingCuenta || isLoadingCatalogos || loadingCode}
         >
-          {isSaving
-            ? 'Guardando…'
-            : soloDescripcion
-              ? 'Guardar descripción'
-              : trabajo
-                ? 'Guardar cambios'
-                : 'Registrar trabajo'}
+          {isSaving ? 'Guardando…' : trabajo ? 'Guardar cambios' : 'Registrar trabajo'}
         </button>
       </div>
     </form>

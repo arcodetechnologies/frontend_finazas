@@ -2,6 +2,10 @@ import { apiRequest } from '../../../shared/api/httpClient'
 import { isSiguienteCodigo, isTrabajo, isTrabajosPage } from '../types'
 import type { GuardarTrabajo, SiguienteCodigo, Trabajo, TrabajosPage } from '../types'
 
+export async function eliminarTrabajo(token: string, id: string): Promise<void> {
+  await apiRequest(`/trabajos/${id}`, { accessToken: token, method: 'DELETE' })
+}
+
 export async function listarTrabajos(
   token: string,
   query: {

@@ -60,6 +60,8 @@ beforeEach(() => {
     totalCount: 1,
     totalPages: 1,
     gananciasDelPeriodo: 0,
+    totalHoras: 0,
+    horasPorServicio: {},
   })
   vi.mocked(listarCuentas).mockResolvedValue([
     { id: 'cuenta-1', nombreCuenta: 'Caja', saldoActual: 0, activa: true },
@@ -102,18 +104,14 @@ it('conserva el borrador y la identidad del pago al reintentar tras un fallo de 
   })
 })
 it('User consulta el abono sin controles de anulación', () => {
-  render(<AbonoDetalle abono={abono} isAdmin={false} pending={false} onAnular={vi.fn()} />)
-  expect(screen.queryByRole('button', { name: 'Anular abono' })).not.toBeInTheDocument()
+  render(<AbonoDetalle abono={abono} isAdmin={false} onAnular={vi.fn()} />)
+  expect(screen.queryByRole('button', { name: 'Eliminar abono' })).not.toBeInTheDocument()
 })
-it('Admin debe indicar un motivo antes de confirmar una anulación', async () => {
+it('Admin solicita la anulación y deja la confirmación al diálogo compartido', async () => {
   const user = userEvent.setup(),
-    anular = vi.fn().mockResolvedValue(undefined)
-  render(<AbonoDetalle abono={abono} isAdmin pending={false} onAnular={anular} />)
-  await user.click(screen.getByRole('button', { name: 'Anular abono' }))
-  await user.click(screen.getByRole('button', { name: 'Confirmar anulación' }))
-  expect(await screen.findByRole('alert')).toHaveTextContent('Indica un motivo')
-  expect(anular).not.toHaveBeenCalled()
-  await user.type(screen.getByLabelText(/Motivo de anulación/), 'Registro duplicado')
-  await user.click(screen.getByRole('button', { name: 'Confirmar anulación' }))
-  await waitFor(() => expect(anular).toHaveBeenCalledWith('Registro duplicado'))
+    anular = vi.fn()
+  render(<AbonoDetalle abono={abono} isAdmin onAnular={anular} />)
+  await user.click(screen.getByRole('button', { name: 'Eliminar abono' }))
+  expect(anular).toHaveBeenCalledTimes(1)
+  expect(screen.queryByLabelText(/Motivo de anulación/)).not.toBeInTheDocument()
 })

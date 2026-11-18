@@ -1,0 +1,261 @@
+.app-modal {
+  position: fixed;
+  inset: 0;
+  width: min(720px, calc(100% - 48px));
+  max-width: none;
+  max-height: calc(100dvh - 48px);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #dbe5e2;
+  border-radius: 20px;
+  color: #172c2b;
+  background: #fff;
+  box-shadow: 0 28px 90px #102c304d;
+}
+.app-modal[open] {
+  display: flex;
+  flex-direction: column;
+}
+.app-modal::backdrop {
+  background: #0b242b99;
+  backdrop-filter: blur(4px);
+}
+.app-modal-wide {
+  width: min(960px, calc(100% - 48px));
+}
+.app-modal-heading {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 26px 30px 22px;
+  border-bottom: 1px solid #e5ece9;
+  background: linear-gradient(115deg, #f4faf7, #fff 75%);
+}
+.app-modal-heading > div {
+  min-width: 0;
+}
+.app-modal-heading h2 {
+  margin: 0;
+  color: #142b2b;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.6px;
+  overflow-wrap: anywhere;
+}
+.app-modal-heading p {
+  max-width: 60ch;
+  margin: 8px 0 0;
+  color: #53656a;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.app-modal-close {
+  display: grid;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #dce6e1;
+  border-radius: 11px;
+  color: #495d60;
+  background: #fff;
+}
+.app-modal-close:hover:not(:disabled) {
+  color: #134f3e;
+  background: #edf5f0;
+}
+.app-modal-close:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.app-modal-content {
+  min-height: 0;
+  padding: 26px 30px 30px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.app-modal :focus-visible {
+  outline: 3px solid #20836c;
+  outline-offset: 3px;
+}
+.app-modal-content form {
+  display: grid;
+  min-width: 0;
+  gap: 22px;
+}
+.app-modal-content fieldset {
+  display: grid;
+  min-width: 0;
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.app-modal-content .field-group {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  gap: 8px;
+}
+.app-modal-content label,
+.app-modal-content .field-label {
+  color: #30494d;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.app-modal-content
+  :where(input:not([type='checkbox']):not([type='radio']):not([type='hidden']), select, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 12px 13px;
+  border: 1px solid #d4dfdb;
+  border-radius: 9px;
+  color: #1e3238;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.app-modal-content textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+.app-modal-content input::placeholder,
+.app-modal-content textarea::placeholder {
+  color: #607479;
+  opacity: 1;
+}
+.app-modal-content input:disabled,
+.app-modal-content select:disabled,
+.app-modal-content textarea:disabled {
+  background: #f5f7f6;
+  color: #5c6f72;
+}
+.app-modal-content small,
+.app-modal-content .gestion-hint {
+  color: #52666a;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.app-modal-content .form-error {
+  margin: 0;
+  color: #ad3028;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.app-modal-content .form-actions {
+  position: sticky;
+  bottom: -1px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+  padding-block: 18px 4px;
+  border-top: 1px solid #e6ece9;
+  background: #fff;
+  box-shadow: 0 -12px 16px #ffffffed;
+}
+.app-modal-content .form-actions > button {
+  min-height: 44px;
+  padding: 11px 17px;
+  font-size: 13px;
+}
+.app-modal .operation-form > fieldset {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.app-modal .operation-form > fieldset > :not(.field-group),
+.app-modal .operation-form > fieldset > .field-wide {
+  grid-column: 1 / -1;
+}
+.app-modal-content .financial-detail-title {
+  margin: 0;
+  color: #111827;
+  font-size: 22px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.app-modal-content .gestion-details {
+  gap: 0;
+  margin-block: 22px;
+  border: 1px solid #e1e9e5;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fbfdfc;
+}
+.app-modal-content .gestion-details > div {
+  min-width: 0;
+  padding: 16px 18px;
+  border-bottom: 1px solid #e6ece9;
+}
+.app-modal-content .gestion-details dt {
+  color: #52666a;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.app-modal-content .gestion-details dd {
+  margin-top: 5px;
+  color: #1e3238;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+.app-modal-content .gestion-card {
+  box-shadow: none;
+  border-radius: 12px;
+}
+.app-modal .financial-checkbox {
+  font-weight: 500;
+}
+.app-modal .financial-checkbox input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #176b57;
+}
+@media (max-width: 640px) {
+  .app-modal {
+    width: calc(100% - 24px);
+    max-height: calc(100dvh - 24px);
+    border-radius: 16px;
+  }
+  .app-modal-heading {
+    gap: 14px;
+    padding: 20px;
+  }
+  .app-modal-heading h2 {
+    font-size: 21px;
+  }
+  .app-modal-content {
+    padding: 22px 20px;
+    scrollbar-gutter: auto;
+  }
+  .app-modal .operation-form > fieldset {
+    grid-template-columns: 1fr;
+  }
+  .app-modal-content
+    :where(
+      input:not([type='checkbox']):not([type='radio']):not([type='hidden']),
+      select,
+      textarea
+    ) {
+    font-size: 16px;
+  }
+  .app-modal-content .gestion-details {
+    grid-template-columns: 1fr;
+  }
+  .app-modal-content .form-actions > button {
+    flex: 1;
+  }
+}

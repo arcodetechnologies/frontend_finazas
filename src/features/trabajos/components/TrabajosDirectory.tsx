@@ -2,9 +2,12 @@ import { Icon } from '../../../shared/ui/Icon'
 import {
   claseEstadoTrabajo,
   formatearFecha,
-  formatearHoras,
+  formatearCantidadTrabajo,
   formatearMoneda,
+  materialesDeTrabajo,
   tiposServicio,
+  puedeAnularTrabajo,
+  puedeEliminarTrabajo,
 } from '../types'
 import type { Trabajo } from '../types'
 import type { TrabajosDirectoryState } from '../hooks/useTrabajosDirectory'
@@ -14,18 +17,18 @@ export function TrabajosDirectory({
   selectedId,
   onSelect,
   disabled,
-  onNew,
   onEdit,
   onAnnul,
+  onDelete,
   isAdmin,
 }: {
   directory: TrabajosDirectoryState
   selectedId?: string
   onSelect: (trabajo: Trabajo) => void
   disabled: boolean
-  onNew: () => void
   onEdit: (trabajo: Trabajo) => void
   onAnnul: (trabajo: Trabajo) => void
+  onDelete: (trabajo: Trabajo) => void
   isAdmin: boolean
 }) {
   const {
@@ -84,14 +87,6 @@ export function TrabajosDirectory({
             ))}
           </select>
         </div>
-        <button
-          type="button"
-          className="button-primary trabajos-new"
-          onClick={onNew}
-          disabled={disabled}
-        >
-          + Nuevo trabajo
-        </button>
       </div>
       <div className="trabajos-resumen" aria-live="polite">
         <span>
@@ -123,7 +118,15 @@ export function TrabajosDirectory({
         </div>
       ) : items.length ? (
         <>
-          <div className="trabajos-table-wrap">
+          <p className="trabajos-scroll-hint">
+            Desliza la tabla para ver todas las columnas y acciones.
+          </p>
+          <div
+            className="trabajos-table-wrap"
+            role="region"
+            aria-label="Tabla de trabajos"
+            tabIndex={0}
+          >
             <table className="trabajos-table">
               <caption className="sr-only">
                 Directorio de trabajos. Selecciona un código para ver sus detalles.
@@ -134,8 +137,9 @@ export function TrabajosDirectory({
                   <th scope="col">Cliente</th>
                   <th scope="col">Fecha</th>
                   <th scope="col">Servicio</th>
-                  <th scope="col">Horas</th>
+                  <th scope="col">Horas / viajes</th>
                   <th scope="col">Total</th>
+                  <th scope="col">Saldo pendiente</th>
                   <th scope="col">Estado</th>
                   <th scope="col">Acciones</th>
                 </tr>
@@ -147,7 +151,7 @@ export function TrabajosDirectory({
                       <button
                         className="trabajo-code"
                         disabled={disabled}
-                        aria-controls="trabajo-panel"
+                        aria-haspopup="dialog"
                         onClick={() => onSelect(trabajo)}
                         aria-label={`Ver ${trabajo.codigoTrabajo} ${trabajo.nombreCliente}`}
                       >
@@ -159,9 +163,26 @@ export function TrabajosDirectory({
                     </td>
                     <td className="trabajo-cliente-cell">{trabajo.nombreCliente}</td>
                     <td>{formatearFecha(trabajo.fechaTrabajo)}</td>
-                    <td>{trabajo.tipoServicio}</td>
-                    <td>{formatearHoras(trabajo.cantidadHoras)}</td>
+                    <td>
+                      {trabajo.tipoServicio}
+                      {materialesDeTrabajo(trabajo).length > 0 && (
+                        <small className="trabajo-cobro-label">
+                          {materialesDeTrabajo(trabajo)
+                            .map((m) => m.nombre)
+                            .join(', ')}
+                        </small>
+                      )}
+                      {trabajo.tipoServicio === 'Vagoneta' && (
+                        <small className="trabajo-cobro-label">
+                          {trabajo.modalidadCobro === 'Viaje' ? 'Por viaje' : 'Por hora'}
+                        </small>
+                      )}
+                    </td>
+                    <td>{formatearCantidadTrabajo(trabajo)}</td>
                     <td className="trabajo-total-cell">{formatearMoneda(trabajo.montoTotal)}</td>
+                    <td className="trabajo-saldo-cell">
+                      {trabajo.estado === 'Anulado' ? '—' : formatearMoneda(trabajo.saldoPendiente)}
+                    </td>
                     <td>
                       <span className={claseEstadoTrabajo(trabajo.estado)}>{trabajo.estado}</span>
                     </td>
@@ -171,21 +192,45 @@ export function TrabajosDirectory({
                           <button
                             type="button"
                             disabled={disabled}
+                            className="trabajo-button-edit"
+                            aria-haspopup="dialog"
                             aria-label={`Editar ${trabajo.codigoTrabajo}`}
                             onClick={() => onEdit(trabajo)}
                           >
-                            <Icon name="edit" size={17} />
+                            <Icon name="edit" size={16} /> Editar
                           </button>
                         )}
-                        {isAdmin && trabajo.estado !== 'Anulado' && trabajo.montoAbonado === 0 && (
+                        {isAdmin && puedeAnularTrabajo(trabajo) && (
                           <button
                             type="button"
                             disabled={disabled}
+                            className="trabajo-button-warning"
+                            aria-haspopup="dialog"
                             aria-label={`Anular ${trabajo.codigoTrabajo}`}
                             onClick={() => onAnnul(trabajo)}
                           >
-                            <Icon name="trash" size={17} />
+                            <Icon name="power" size={16} /> Anular
                           </button>
+                        )}
+                        {isAdmin && (
+                          <button
+                            type="button"
+                            className="trabajo-button-danger"
+                            disabled={disabled || !puedeEliminarTrabajo(trabajo)}
+                            aria-label={`Eliminar ${trabajo.codigoTrabajo}`}
+                            aria-haspopup="dialog"
+                            title={
+                              puedeEliminarTrabajo(trabajo)
+                                ? 'Eliminar trabajo sin abonos'
+                                : 'Solo se pueden eliminar trabajos pendientes sin historial de abonos.'
+                            }
+                            onClick={() => onDelete(trabajo)}
+                          >
+                            <Icon name="trash" size={16} /> Eliminar
+                          </button>
+                        )}
+                        {trabajo.estado === 'Anulado' && !isAdmin && (
+                          <span className="trabajo-action-note">Solo consulta</span>
                         )}
                       </div>
                     </td>

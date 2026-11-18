@@ -1,7 +1,6 @@
 import { useAuth } from '../features/auth/hooks/useAuth'
 import { TrabajosDirectory } from '../features/trabajos/components/TrabajosDirectory'
-import { TrabajoPanel } from '../features/trabajos/components/TrabajoPanel'
-import { useTrabajoCatalogos } from '../features/trabajos/hooks/useTrabajoCatalogos'
+import { TrabajoDialog } from '../features/trabajos/components/TrabajoDialog'
 import { useTrabajoEditor } from '../features/trabajos/hooks/useTrabajoEditor'
 import { useTrabajosDirectory } from '../features/trabajos/hooks/useTrabajosDirectory'
 import { Icon } from '../shared/ui/Icon'
@@ -17,7 +16,6 @@ export function TrabajosPage() {
   const { session } = useAuth()
   const token = session?.accessToken ?? ''
   const directory = useTrabajosDirectory(token)
-  const catalogos = useTrabajoCatalogos(token)
   const editor = useTrabajoEditor(token, directory.refresh)
   const { search, estado, tipoServicio, revision } = directory
   const loadStats = useCallback(
@@ -31,7 +29,7 @@ export function TrabajosPage() {
 
   return (
     <main className="dashboard-main trabajos-main" id="main-content" tabIndex={-1}>
-      <div className="trabajos-workspace trabajos-workspace-redesign">
+      <div className="trabajos-workspace">
         <div className="trabajos-content">
           <section className="trabajos-heading" aria-labelledby="trabajos-title">
             <div>
@@ -39,8 +37,22 @@ export function TrabajosPage() {
               <h1 id="trabajos-title">Trabajos</h1>
               <p>Servicios, horas y saldos, siempre bajo control.</p>
             </div>
-            <BusinessIllustration />
+            <div className="trabajos-heading-tools">
+              <BusinessIllustration />
+              <button
+                type="button"
+                id="nuevo-trabajo"
+                className="button-primary"
+                onClick={editor.newTrabajo}
+                disabled={editor.isBusy}
+              >
+                + Nuevo trabajo
+              </button>
+            </div>
           </section>
+          <p className="trabajos-stat-caption">
+            Resumen de los trabajos según los filtros seleccionados.
+          </p>
           <StatCards
             label="Estadísticas de trabajos"
             isLoading={stats.isLoading}
@@ -52,10 +64,11 @@ export function TrabajosPage() {
                 value: stats.data?.totalTrabajos ?? 0,
                 icon: 'briefcase',
                 tone: 'mint',
+                detail: stats.data ? `Incluye ${stats.data.anulados} anulados` : 'Incluye anulados',
               },
               { label: 'Pagados', value: stats.data?.pagados ?? 0, icon: 'check', tone: 'green' },
               {
-                label: 'Por cobrar',
+                label: 'Con saldo',
                 value: stats.data?.conSaldo ?? 0,
                 icon: 'hourglass',
                 tone: 'amber',
@@ -63,10 +76,27 @@ export function TrabajosPage() {
               },
               {
                 label: 'Facturado',
+                format: 'currency',
                 value: formatearMoneda(stats.data?.facturado ?? 0),
                 icon: 'coins',
                 tone: 'violet',
                 detail: 'Excluye anulados',
+              },
+              {
+                label: 'Cobrado',
+                format: 'currency',
+                value: formatearMoneda(stats.data?.cobrado ?? 0),
+                icon: 'incoming',
+                tone: 'green',
+                detail: 'Abonos vigentes',
+              },
+              {
+                label: 'Por cobrar',
+                format: 'currency',
+                value: formatearMoneda(stats.data?.porCobrar ?? 0),
+                icon: 'wallet',
+                tone: 'amber',
+                detail: 'Saldo pendiente',
               },
             ]}
           />
@@ -81,19 +111,14 @@ export function TrabajosPage() {
             selectedId={editor.selected?.id}
             onSelect={editor.selectTrabajo}
             disabled={editor.isBusy}
-            onNew={editor.newTrabajo}
             onEdit={editor.editTrabajo}
             onAnnul={editor.openAnnul}
+            onDelete={editor.openDelete}
             isAdmin={session?.user.rol === 'Admin'}
           />
         </div>
-        <TrabajoPanel
-          key={editor.selected?.id ?? 'new-work'}
-          editor={editor}
-          catalogos={catalogos}
-          isAdmin={session?.user.rol === 'Admin'}
-        />
       </div>
+      <TrabajoDialog editor={editor} token={token} isAdmin={session?.user.rol === 'Admin'} />
     </main>
   )
 }

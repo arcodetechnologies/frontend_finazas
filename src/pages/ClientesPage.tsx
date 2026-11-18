@@ -1,6 +1,6 @@
 import { useAuth } from '../features/auth/hooks/useAuth'
 import { ClientesDirectory } from '../features/clientes/components/ClientesDirectory'
-import { ClientePanel } from '../features/clientes/components/ClientePanel'
+import { ClienteDialog } from '../features/clientes/components/ClienteDialog'
 import { useClientesDirectory } from '../features/clientes/hooks/useClientesDirectory'
 import { useClienteEditor } from '../features/clientes/hooks/useClienteEditor'
 import { Icon } from '../shared/ui/Icon'
@@ -19,7 +19,12 @@ export function ClientesPage() {
           <h1 id="clientes-title">Clientes</h1>
           <p>Un directorio claro para cada próximo trabajo.</p>
         </div>
-        <button className="button-primary" onClick={editor.newCliente} disabled={editor.isBusy}>
+        <button
+          id="nuevo-cliente"
+          className="button-primary"
+          onClick={editor.newCliente}
+          disabled={editor.isBusy}
+        >
           + Nuevo cliente
         </button>
       </section>
@@ -34,10 +39,14 @@ export function ClientesPage() {
           directory={directory}
           selectedId={editor.selected?.id}
           onSelect={editor.selectCliente}
+          onEdit={editor.startEdit}
+          onStatus={editor.requestStatus}
+          onDelete={editor.requestDelete}
+          isAdmin={session?.user.rol === 'Admin'}
           disabled={editor.isBusy}
         />
-        <ClientePanel editor={editor} isAdmin={session?.user.rol === 'Admin'} />
       </div>
+      <ClienteDialog editor={editor} />
     </main>
   )
 }

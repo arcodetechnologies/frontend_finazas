@@ -12,7 +12,7 @@ test('recargar conserva el dashboard y la ruta de clientes; salir elimina la ses
   await page.getByRole('link', { name: 'Clientes', exact: true }).click()
   await page.reload()
   await expect(page).toHaveURL(/\/clientes$/)
-  await expect(page.getByRole('button', { name: 'Agregar cliente', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: '+ Nuevo cliente', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Cerrar sesión' }).click()
   await expect(page).toHaveURL(/\/login$/)
   await page.reload()

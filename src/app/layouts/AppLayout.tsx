@@ -1,12 +1,19 @@
 import { NavLink, Outlet, useLocation } from 'react-router'
+import { useEffect, useRef } from 'react'
 import { useAuth } from '../../features/auth/hooks/useAuth'
 import { Icon } from '../../shared/ui/Icon'
+import { navigationGroups, navigationItems } from '../navigation'
 import './AppLayout.css'
 import './WorkspaceTheme.css'
+import '../../shared/ui/TableLayout.css'
 
 export function AppLayout() {
   const { session, signOut } = useAuth()
   const { pathname } = useLocation()
+  const mobileMenu = useRef<HTMLDetailsElement>(null)
+  useEffect(() => {
+    if (mobileMenu.current) mobileMenu.current.open = false
+  }, [pathname])
   if (!session) return null
   const { user } = session
   const initials = user.nombreCompleto
@@ -30,44 +37,24 @@ export function AppLayout() {
             Easy Finanzas<small>Tu negocio, en orden.</small>
           </span>
         </NavLink>
-        <div className="workspace-label">ESPACIO DE TRABAJO</div>
         <nav className="sidebar-nav">
-          <NavLink
-            className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
-            to="/dashboard"
-          >
-            <Icon name="home" />
-            <span>Inicio</span>
-          </NavLink>
-          <p className="nav-section-label">GESTIÓN DEL NEGOCIO</p>
-          <NavLink
-            className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
-            to="/clientes"
-          >
-            <Icon name="users" />
-            <span>Clientes</span>
-          </NavLink>
-          <NavLink
-            className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
-            to="/trabajos"
-          >
-            <Icon name="briefcase" />
-            <span>Trabajos</span>
-          </NavLink>
-          <NavLink
-            className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
-            to="/abonos"
-          >
-            <Icon name="incoming" />
-            <span>Abonos</span>
-          </NavLink>
-          <NavLink
-            className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
-            to="/cuentas"
-          >
-            <Icon name="wallet" />
-            <span>Cuentas y cajas</span>
-          </NavLink>
+          {navigationGroups.map((group) => (
+            <div key={group.label}>
+              <p className="nav-section-label">{group.label}</p>
+              {group.items
+                .filter((item) => !item.admin || user.rol === 'Admin')
+                .map((item) => (
+                  <NavLink
+                    key={item.path}
+                    className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+                    to={item.path}
+                  >
+                    <Icon name={item.icon} />
+                    <span>{item.label}</span>
+                  </NavLink>
+                ))}
+            </div>
+          ))}
         </nav>
         <div className="sidebar-bottom">
           <div className="sidebar-note">
@@ -89,15 +76,7 @@ export function AppLayout() {
           <div className="breadcrumb">
             Mi negocio <span>/</span>
             <strong>
-              {pathname === '/clientes'
-                ? 'Clientes'
-                : pathname === '/trabajos'
-                  ? 'Trabajos'
-                  : pathname === '/abonos'
-                    ? 'Abonos'
-                    : pathname === '/cuentas'
-                      ? 'Cuentas y cajas'
-                      : 'Inicio'}
+              {navigationItems.find((item) => item.path === pathname)?.label ?? 'Inicio'}
             </strong>
           </div>
           <NavLink className="profile-link" to="/dashboard">
@@ -109,26 +88,35 @@ export function AppLayout() {
           </NavLink>
         </header>
         <nav className="mobile-navigation" aria-label="Navegación móvil">
-          <NavLink to="/abonos">
-            <Icon name="incoming" size={16} />
-            Abonos
-          </NavLink>
-          <NavLink to="/cuentas">
-            <Icon name="wallet" size={16} />
-            Cuentas y cajas
-          </NavLink>
-          <NavLink to="/dashboard">
-            <Icon name="home" size={16} />
-            Inicio
-          </NavLink>
-          <NavLink to="/clientes">
-            <Icon name="users" size={16} />
-            Clientes
-          </NavLink>
-          <NavLink to="/trabajos">
-            <Icon name="briefcase" size={16} />
-            Trabajos
-          </NavLink>
+          {navigationItems
+            .filter((item) =>
+              ['/dashboard', '/clientes', '/trabajos', '/abonos', '/cuentas'].includes(item.path),
+            )
+            .map((item) => (
+              <NavLink key={item.path} to={item.path}>
+                <Icon name={item.icon} size={16} />
+                {item.label}
+              </NavLink>
+            ))}
+          <details className="mobile-more" ref={mobileMenu}>
+            <summary>Más secciones</summary>
+            <div>
+              {navigationItems
+                .filter(
+                  (item) =>
+                    !['/dashboard', '/clientes', '/trabajos', '/abonos', '/cuentas'].includes(
+                      item.path,
+                    ) &&
+                    (!item.admin || user.rol === 'Admin'),
+                )
+                .map((item) => (
+                  <NavLink key={item.path} to={item.path}>
+                    <Icon name={item.icon} size={16} />
+                    {item.label}
+                  </NavLink>
+                ))}
+            </div>
+          </details>
         </nav>
         <Outlet />
       </div>

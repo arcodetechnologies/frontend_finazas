@@ -12,12 +12,23 @@ export interface EstadisticasTrabajos {
   porCobrar: number
 }
 export interface ResumenFinanciero {
+  saldoEfectivo: number
+  saldoBcr: number
+  saldoBac: number
+  saldoMutual: number
+  totalCuentas: number
+  totalFacturado: number
+  prestamosPorCobrar: number
+  porCobrarTotal: number
+
   saldoDisponible: number
   porCobrar: number
   ingresosNetosMes: number
   gastosMes: number
   periodoDesde: string
   periodoHasta: string
+  deudasPorPagar: number
+  pagosDeudasMes: number
   actualizadoEn: string
 }
 function numericObject(value: unknown, keys: string[]): value is Record<string, number> {
@@ -63,7 +74,22 @@ export async function obtenerResumen(
 ): Promise<ResumenFinanciero> {
   const body = await apiRequest('/estadisticas/resumen', { accessToken: token, signal })
   if (
-    !numericObject(body, ['saldoDisponible', 'porCobrar', 'ingresosNetosMes', 'gastosMes']) ||
+    !numericObject(body, [
+      'saldoEfectivo',
+      'saldoBcr',
+      'saldoBac',
+      'saldoMutual',
+      'totalCuentas',
+      'totalFacturado',
+      'prestamosPorCobrar',
+      'porCobrarTotal',
+      'saldoDisponible',
+      'porCobrar',
+      'ingresosNetosMes',
+      'gastosMes',
+      'deudasPorPagar',
+      'pagosDeudasMes',
+    ]) ||
     !['periodoDesde', 'periodoHasta', 'actualizadoEn'].every(
       (k) => typeof (body as Record<string, unknown>)[k] === 'string',
     )

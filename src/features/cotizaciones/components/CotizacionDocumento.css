@@ -1,0 +1,246 @@
+.cotizacion-documento {
+  --cotizacion-tinta: #123e50;
+  --cotizacion-dorado: #f6c54d;
+  color: var(--cotizacion-tinta);
+  background: #fff;
+  border-top: 6px solid var(--cotizacion-tinta);
+  border-radius: 8px;
+  padding: 26px 16px 12px;
+}
+.cotizacion-marca,
+.cotizacion-empresa {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.cotizacion-marca {
+  justify-content: space-between;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #dce5e8;
+}
+.cotizacion-logo {
+  position: relative;
+  width: 100px;
+  height: 96px;
+  flex: 0 0 100px;
+  overflow: hidden;
+}
+.cotizacion-logo img {
+  position: absolute;
+  width: 263px;
+  max-width: none;
+  height: 263px;
+  left: -82px;
+  top: -82px;
+}
+.cotizacion-empresa strong {
+  font-size: 30px;
+  line-height: 1;
+}
+.cotizacion-empresa p {
+  margin: 6px 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+.cotizacion-empresa small,
+.cotizacion-referencia small {
+  color: #58707a;
+}
+.cotizacion-referencia {
+  text-align: right;
+}
+.cotizacion-referencia h3 {
+  margin: 0 0 8px;
+  font-size: 24px;
+  color: var(--cotizacion-tinta);
+}
+.cotizacion-referencia p {
+  font-size: 12px;
+  font-weight: 700;
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+.cotizacion-destinatario {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+  background: #f2f6f7;
+  border-left: 3px solid var(--cotizacion-dorado);
+  padding: 20px;
+  margin: 24px 0;
+}
+.cotizacion-destinatario div {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+.cotizacion-destinatario span {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #58707a;
+}
+.cotizacion-destinatario strong {
+  color: #162f37;
+  overflow-wrap: anywhere;
+}
+.cotizacion-destinatario small {
+  color: #58707a;
+}
+.cotizacion-documento h4 {
+  margin: 0 0 12px;
+  color: var(--cotizacion-tinta);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.cotizacion-moneda {
+  margin: 0 0 14px;
+  color: #58707a;
+  font-size: 12px;
+}
+.cotizacion-tabla-scroll {
+  overflow-x: auto;
+  border-radius: 8px;
+  border: 1px solid #dce5e8;
+}
+.cotizacion-tabla-scroll:focus-visible {
+  outline: 3px solid #197565;
+  outline-offset: 3px;
+}
+.cotizacion-tabla {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 620px;
+  text-align: left;
+  font-size: 13px;
+}
+.cotizacion-tabla th {
+  background: var(--cotizacion-tinta);
+  color: #fff;
+  padding: 14px 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.cotizacion-tabla td {
+  padding: 17px 12px;
+  border-bottom: 1px solid #dce5e8;
+  vertical-align: top;
+}
+.cotizacion-tabla tr:last-child td {
+  border-bottom: 0;
+}
+.cotizacion-tabla tbody tr:nth-child(even) {
+  background: #fffaed;
+}
+.cotizacion-tabla td:nth-child(2) {
+  min-width: 185px;
+  max-width: 290px;
+}
+.cotizacion-tabla td:nth-child(2) strong {
+  color: #162f37;
+}
+.cotizacion-tabla td p {
+  color: #52656f;
+  margin: 7px 0 0;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.cotizacion-tabla :is(th, td):nth-child(n + 3) {
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.cotizacion-resumen-documento {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 34px;
+  margin-top: 28px;
+}
+.cotizacion-resumen-documento section {
+  min-width: 0;
+}
+.cotizacion-horas,
+.cotizacion-importes {
+  margin: 0;
+}
+.cotizacion-horas div,
+.cotizacion-importes div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 13px 0;
+  border-bottom: 1px solid #dce5e8;
+  font-size: 14px;
+}
+.cotizacion-documento dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.cotizacion-horas dd small {
+  display: block;
+  color: #58707a;
+  font-size: 12px;
+  margin-top: 5px;
+}
+.cotizacion-horas-total {
+  font-weight: 700;
+}
+.cotizacion-importes dd {
+  font-weight: 700;
+}
+.cotizacion-importes .cotizacion-total-documento {
+  background: var(--cotizacion-dorado);
+  padding: 18px 14px;
+  border: 0;
+  border-radius: 5px;
+  font-size: 20px;
+  font-weight: 700;
+  margin-top: 12px;
+}
+.cotizacion-condiciones {
+  margin-top: 30px;
+}
+.cotizacion-condiciones p {
+  margin: 0;
+  color: #52656f;
+  line-height: 1.65;
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.cotizacion-documento footer {
+  border-top: 1px solid #dce5e8;
+  margin-top: 28px;
+  padding-top: 18px;
+  font-size: 13px;
+  color: #58707a;
+}
+@media (max-width: 650px) {
+  .cotizacion-documento {
+    padding: 20px 0 10px;
+  }
+  .cotizacion-marca {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .cotizacion-referencia {
+    text-align: left;
+  }
+  .cotizacion-destinatario {
+    grid-template-columns: 1fr;
+  }
+  .cotizacion-resumen-documento {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .cotizacion-importes .cotizacion-total-documento {
+    font-size: 18px;
+  }
+}

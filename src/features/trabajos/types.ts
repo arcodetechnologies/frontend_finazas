@@ -1,11 +1,20 @@
+import { formatearColones, MAXIMO_MONTO_COLONES } from '../../shared/format/colones'
 export const tiposServicio = ['BackHoe', 'Vagoneta'] as const
 export type TipoServicio = (typeof tiposServicio)[number]
+export type ModalidadCobro = 'Hora' | 'Viaje'
 
 export const estadosTrabajo = ['Pendiente', 'Parcial', 'Pagado', 'Anulado'] as const
 export type EstadoTrabajo = (typeof estadosTrabajo)[number]
 
 export type { Cuenta } from '../cuentas/types'
 export { isCuenta } from '../cuentas/types'
+
+export interface MaterialTrabajo {
+  nombre: string
+  cantidad: number
+  precioUnitario: number
+  importe: number
+}
 
 export interface Trabajo {
   id: string
@@ -15,6 +24,12 @@ export interface Trabajo {
   cuentaId: string | null
   nombreCuenta: string | null
   tipoServicio: TipoServicio
+  modalidadCobro?: ModalidadCobro
+  cantidadViajes?: number | null
+  tarifaPorViaje?: number | null
+  material?: MaterialTrabajo | null
+  materiales?: MaterialTrabajo[]
+  subtotalServicio?: number
   fechaTrabajo: string
   cantidadHoras: number
   tarifaPorHora: number
@@ -37,6 +52,11 @@ export interface GuardarTrabajo {
   codigoTrabajo: string
   clienteId: string
   tipoServicio: TipoServicio
+  modalidadCobro?: ModalidadCobro
+  cantidadViajes?: number | null
+  tarifaPorViaje?: number | null
+  material?: Omit<MaterialTrabajo, 'importe'> | null
+  materiales?: Omit<MaterialTrabajo, 'importe'>[] | null
   fechaTrabajo: string
   cantidadHoras: number
   tarifaPorHora: number
@@ -46,6 +66,23 @@ export interface GuardarTrabajo {
   cuentaId: string | null
 }
 
+export function materialesDeTrabajo(trabajo: Trabajo): MaterialTrabajo[] {
+  return trabajo.materiales ?? (trabajo.material ? [trabajo.material] : [])
+}
+
+export function puedeEliminarTrabajo(trabajo: Trabajo): boolean {
+  return (
+    trabajo.estado === 'Pendiente' &&
+    trabajo.montoAbonado === 0 &&
+    !trabajo.pagadoInmediato &&
+    !trabajo.tieneHistorialAbonos
+  )
+}
+
+export function puedeAnularTrabajo(trabajo: Trabajo): boolean {
+  return trabajo.estado !== 'Anulado' && trabajo.montoAbonado === 0
+}
+
 export interface TrabajosPage {
   items: Trabajo[]
   page: number
@@ -53,6 +90,25 @@ export interface TrabajosPage {
   totalCount: number
   totalPages: number
   gananciasDelPeriodo: number
+  totalHoras: number
+  horasPorServicio: Record<string, number>
+  totalViajes?: number
+  totalFacturado?: number
+  totalPendiente?: number
+  totalSubtotal?: number
+  totalIva?: number
+}
+
+/** Convierte la representación HH.MM del backend a horas decimales para totales. */
+export function horasDecimales(cantidadHoras: number): number {
+  const horas = Math.trunc(cantidadHoras)
+  const minutos = Math.round((cantidadHoras - horas) * 100)
+  return horas + minutos / 60
+}
+
+export function formatearDuracion(horas: number): string {
+  const totalMinutos = Math.round(horas * 60)
+  return `${String(Math.floor(totalMinutos / 60)).padStart(2, '0')}:${String(totalMinutos % 60).padStart(2, '0')}`
 }
 
 export interface SiguienteCodigo {
@@ -66,7 +122,8 @@ export interface VistaPreviaTrabajo {
 }
 
 export const MAXIMO_HORAS = 999_999
-export const MAXIMO_MONTO = 9_999_999_999.99
+export const MAXIMO_VIAJES = 999_999
+export const MAXIMO_MONTO = MAXIMO_MONTO_COLONES
 
 const nullableString = (value: unknown) => value === null || typeof value === 'string'
 const isNumber = (value: unknown) => typeof value === 'number' && Number.isFinite(value)
@@ -74,6 +131,18 @@ const isTipoServicio = (value: unknown): value is TipoServicio =>
   typeof value === 'string' && (tiposServicio as readonly string[]).includes(value)
 const isEstadoTrabajo = (value: unknown): value is EstadoTrabajo =>
   typeof value === 'string' && (estadosTrabajo as readonly string[]).includes(value)
+
+function isMaterialTrabajo(value: unknown): value is MaterialTrabajo {
+  if (typeof value !== 'object' || value === null) return false
+  const m = value as Record<string, unknown>
+  return (
+    typeof m.nombre === 'string' &&
+    m.nombre.trim().length > 0 &&
+    ['cantidad', 'precioUnitario', 'importe'].every(
+      (field) => isNumber(m[field]) && Number(m[field]) > 0,
+    )
+  )
+}
 
 export function isTrabajo(value: unknown): value is Trabajo {
   if (typeof value !== 'object' || value === null) return false
@@ -86,6 +155,24 @@ export function isTrabajo(value: unknown): value is Trabajo {
     nullableString(trabajo.cuentaId) &&
     nullableString(trabajo.nombreCuenta) &&
     isTipoServicio(trabajo.tipoServicio) &&
+    (trabajo.modalidadCobro === undefined ||
+      trabajo.modalidadCobro === 'Hora' ||
+      trabajo.modalidadCobro === 'Viaje') &&
+    (trabajo.modalidadCobro !== 'Viaje' ||
+      (trabajo.tipoServicio === 'Vagoneta' &&
+        Number.isInteger(trabajo.cantidadViajes) &&
+        Number(trabajo.cantidadViajes) > 0 &&
+        typeof trabajo.tarifaPorViaje === 'number' &&
+        isNumber(trabajo.tarifaPorViaje) &&
+        trabajo.tarifaPorViaje > 0)) &&
+    (trabajo.materiales === undefined ||
+      (Array.isArray(trabajo.materiales) &&
+        trabajo.materiales.length <= 20 &&
+        trabajo.materiales.every(isMaterialTrabajo))) &&
+    (trabajo.material === undefined ||
+      trabajo.material === null ||
+      isMaterialTrabajo(trabajo.material)) &&
+    (trabajo.subtotalServicio === undefined || isNumber(trabajo.subtotalServicio)) &&
     typeof trabajo.fechaTrabajo === 'string' &&
     [
       'cantidadHoras',
@@ -112,9 +199,16 @@ export function isTrabajosPage(value: unknown): value is TrabajosPage {
   return (
     Array.isArray(page.items) &&
     page.items.every(isTrabajo) &&
-    ['page', 'pageSize', 'totalCount', 'totalPages', 'gananciasDelPeriodo'].every((field) =>
-      isNumber(page[field]),
-    )
+    ['page', 'pageSize', 'totalCount', 'totalPages', 'gananciasDelPeriodo', 'totalHoras'].every(
+      (field) => isNumber(page[field]),
+    ) &&
+    ['totalViajes', 'totalFacturado', 'totalPendiente', 'totalSubtotal', 'totalIva'].every(
+      (field) => page[field] === undefined || isNumber(page[field]),
+    ) &&
+    typeof page.horasPorServicio === 'object' &&
+    page.horasPorServicio !== null &&
+    !Array.isArray(page.horasPorServicio) &&
+    Object.values(page.horasPorServicio).every(isNumber)
   )
 }
 
@@ -172,21 +266,49 @@ export function calcularVistaPrevia(
   }
 }
 
-const moneda = new Intl.NumberFormat('es-CR', {
-  style: 'currency',
-  currency: 'CRC',
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-})
-
-export function formatearMoneda(valor: number) {
-  return moneda.format(valor)
-}
+export const formatearMoneda = formatearColones
 
 export function formatearHoras(cantidadHoras: number) {
   const { horas, minutos } = descomponerHoras(cantidadHoras)
   if (minutos === 0) return `${horas} h`
   return `${horas} h ${String(minutos).padStart(2, '0')} min`
+}
+
+export function formatearCantidadTrabajo(trabajo: Trabajo) {
+  return trabajo.modalidadCobro === 'Viaje'
+    ? `${trabajo.cantidadViajes} ${trabajo.cantidadViajes === 1 ? 'viaje' : 'viajes'}`
+    : formatearHoras(trabajo.cantidadHoras)
+}
+
+export function calcularVistaPreviaViajes(
+  cantidad: number,
+  precio: number,
+  iva: number,
+): VistaPreviaTrabajo | null {
+  const dosDecimales = (value: number) =>
+    Number.isFinite(value) && /^\d+(?:\.\d{1,2})?$/.test(String(value))
+  if (
+    !Number.isInteger(cantidad) ||
+    cantidad < 1 ||
+    cantidad > MAXIMO_VIAJES ||
+    !dosDecimales(precio) ||
+    precio <= 0 ||
+    precio > MAXIMO_MONTO ||
+    !dosDecimales(iva) ||
+    iva < 0 ||
+    iva > 100
+  )
+    return null
+  const centimos = (value: number) => BigInt(value.toFixed(2).replace('.', ''))
+  const subtotal = BigInt(cantidad) * centimos(precio)
+  const montoIva = (subtotal * centimos(iva) + 5_000n) / 10_000n
+  const total = subtotal + montoIva
+  if (total <= 0n || total > 999_999_999_999n) return null
+  return {
+    subtotal: Number(subtotal) / 100,
+    montoIva: Number(montoIva) / 100,
+    montoTotal: Number(total) / 100,
+  }
 }
 
 export function formatearFecha(fecha: string) {

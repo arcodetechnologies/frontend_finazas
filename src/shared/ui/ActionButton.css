@@ -1,0 +1,69 @@
+.action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 9px 12px;
+  border: 1px solid #d9e3e1;
+  border-radius: 9px;
+  color: #334c51;
+  background: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.action-button:hover:not(:disabled) {
+  background: #f1f6f4;
+  border-color: #b9cec5;
+}
+.action-edit {
+  color: #fff;
+  background: #2563eb;
+  border-color: #2563eb;
+}
+.action-edit:hover:not(:disabled) {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+.action-warning {
+  color: #422006;
+  background: #facc15;
+  border-color: #eab308;
+}
+.action-warning:hover:not(:disabled) {
+  background: #eab308;
+  border-color: #ca8a04;
+}
+.action-danger {
+  color: #ac302b;
+  background: #fff6f4;
+  border-color: #efd6d1;
+}
+.action-danger:hover:not(:disabled) {
+  background: #ffe9e5;
+  border-color: #dfb1ab;
+}
+.action-positive {
+  color: #146044;
+  background: #edf8f1;
+  border-color: #cfe7d9;
+}
+.action-positive:hover:not(:disabled) {
+  background: #dff2e7;
+  border-color: #a5ceba;
+}
+.action-button:focus-visible {
+  outline: 3px solid #20836c;
+  outline-offset: 3px;
+}
+.action-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.action-button svg {
+  flex: 0 0 auto;
+}
