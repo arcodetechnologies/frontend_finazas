@@ -12,8 +12,11 @@ import { formatearFecha } from '../../../shared/format/fechas'
 import { formatearMoneda } from '../../../shared/format/colones'
 import type { Trabajo } from '../types'
 import type { TrabajosDirectoryState } from '../hooks/useTrabajosDirectory'
+import { ClienteSelect } from '../../finanzas/components/ClienteSelect'
+import { Campo } from '../../finanzas/components/CamposFinancieros'
 
 export function TrabajosDirectory({
+  token,
   directory,
   selectedId,
   onSelect,
@@ -23,6 +26,7 @@ export function TrabajosDirectory({
   onDelete,
   isAdmin,
 }: {
+  token: string
   directory: TrabajosDirectoryState
   selectedId?: string
   onSelect: (trabajo: Trabajo) => void
@@ -39,15 +43,24 @@ export function TrabajosDirectory({
     search,
     estado,
     tipoServicio,
+    clienteId,
+    fechaDesde,
+    fechaHasta,
     page,
     setPage,
     setSearch,
     setEstado,
     setTipoServicio,
+    setClienteId,
+    setFechaDesde,
+    setFechaHasta,
     refresh,
   } = directory
   const items = result?.items ?? []
-  const hasFilters = Boolean(search) || estado !== 'todos' || tipoServicio !== 'todos'
+  const hasFilters =
+    Boolean(search || clienteId || fechaDesde || fechaHasta) ||
+    estado !== 'todos' ||
+    tipoServicio !== 'todos'
 
   return (
     <section className="trabajos-directory" aria-label="Directorio de trabajos">
@@ -88,6 +101,34 @@ export function TrabajosDirectory({
             ))}
           </select>
         </div>
+      </div>
+      <div className="trabajos-filtros-detalle">
+        <ClienteSelect
+          token={token}
+          value={clienteId}
+          onChange={setClienteId}
+          idPrefix="filtro-trabajos-"
+          label="Filtrar por cliente"
+          searchLabel="Buscar cliente para filtrar"
+        />
+        <Campo name="trabajos-desde" label="Desde">
+          <input
+            id="trabajos-desde"
+            type="date"
+            value={fechaDesde}
+            max={fechaHasta || undefined}
+            onChange={(event) => setFechaDesde(event.target.value)}
+          />
+        </Campo>
+        <Campo name="trabajos-hasta" label="Hasta">
+          <input
+            id="trabajos-hasta"
+            type="date"
+            value={fechaHasta}
+            min={fechaDesde || undefined}
+            onChange={(event) => setFechaHasta(event.target.value)}
+          />
+        </Campo>
       </div>
       <div className="trabajos-resumen" aria-live="polite">
         <span>

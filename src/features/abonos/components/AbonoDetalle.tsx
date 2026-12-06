@@ -51,7 +51,12 @@ export function AbonoDetalle({
           <h3>Abono anulado</h3>
           <p>{abono.motivoAnulacion}</p>
           <small>{abono.fechaAnulacion && formatearFechaHora(abono.fechaAnulacion)}</small>
-          <p>El original se conserva y un movimiento de reversión respalda la anulación.</p>
+          <p>El importe ya fue revertido.</p>
+          {isAdmin && (
+            <button type="button" className="button-secondary" onClick={onAnular}>
+              Eliminar abono
+            </button>
+          )}
         </div>
       ) : !abono.permiteAnular ? (
         <p className="gestion-hint">

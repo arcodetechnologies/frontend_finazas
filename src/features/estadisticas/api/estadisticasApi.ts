@@ -1,4 +1,5 @@
 import { apiRequest } from '../../../shared/api/httpClient'
+import { parametrosFiltroTrabajos, type FiltrosTrabajos } from '../../trabajos/api/filtrosTrabajos'
 
 export interface EstadisticasTrabajos {
   totalTrabajos: number
@@ -44,13 +45,10 @@ function numericObject(value: unknown, keys: string[]): value is Record<string, 
 }
 export async function obtenerEstadisticasTrabajos(
   token: string,
-  filter: { search: string; estado: string; tipoServicio: string },
+  filter: FiltrosTrabajos,
   signal?: AbortSignal,
 ): Promise<EstadisticasTrabajos> {
-  const params = new URLSearchParams()
-  if (filter.search.trim()) params.set('search', filter.search.trim())
-  if (filter.estado !== 'todos') params.set('estado', filter.estado)
-  if (filter.tipoServicio !== 'todos') params.set('tipoServicio', filter.tipoServicio)
+  const params = parametrosFiltroTrabajos(filter)
   const body = await apiRequest(`/estadisticas/trabajos?${params}`, { accessToken: token, signal })
   if (
     !numericObject(body, [

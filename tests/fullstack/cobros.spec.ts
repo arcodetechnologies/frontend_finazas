@@ -128,7 +128,8 @@ test('cuentas y abonos registran pagos, conservan movimientos y revierten el sal
     .fill('Comprobante duplicado de prueba')
   await page.getByRole('button', { name: 'Sí, eliminar abono', exact: true }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
-  await expect(page.getByRole('cell', { name: 'Anulado', exact: true })).toBeVisible()
+  await expect(page.getByRole('cell', { name: 'Anulado', exact: true })).toHaveCount(0)
+  expect((await page.request.get(`/api/abonos/${abono.id}`, { headers })).status()).toBe(404)
   expect(
     await (await page.request.get(`/api/trabajos/${work.id}`, { headers })).json(),
   ).toMatchObject({ estado: 'Parcial', montoAbonado: 400, saldoPendiente: 600 })

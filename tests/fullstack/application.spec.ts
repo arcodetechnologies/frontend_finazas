@@ -61,7 +61,7 @@ test('login, cookie HttpOnly, recarga, clientes persistidos y revocación funcio
   await expect(page.getByLabel(/^Cliente/)).toBeEnabled()
   await page.getByLabel(/^Cliente/).selectOption({ label: `${clientName} editado` })
   await page.getByLabel('Horas completas').fill('2')
-  await page.getByLabel('Minutos').fill('30')
+  await page.getByLabel('Minutos', { exact: true }).fill('30')
   await page.getByLabel(/Tarifa por hora/).fill('1000')
   await page.getByLabel(/IVA/).fill('13')
   await page.getByRole('checkbox', { name: /Registrar pago inmediato/ }).check()

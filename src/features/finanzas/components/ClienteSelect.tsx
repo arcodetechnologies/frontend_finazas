@@ -8,12 +8,18 @@ export function ClienteSelect({
   onChange,
   required = false,
   soloActivos = false,
+  idPrefix = '',
+  label,
+  searchLabel = 'Buscar cliente',
 }: {
   token: string
   value: string
   onChange: (value: string) => void
   required?: boolean
   soloActivos?: boolean
+  idPrefix?: string
+  label?: string
+  searchLabel?: string
 }) {
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState<{ id: string; nombreCompleto: string } | null>(null)
@@ -35,9 +41,9 @@ export function ClienteSelect({
   const options = selected && !rows.some((x) => x.id === selected.id) ? [selected, ...rows] : rows
   return (
     <>
-      <Campo name="buscarCliente" label="Buscar cliente">
+      <Campo name={`${idPrefix}buscarCliente`} label={searchLabel}>
         <input
-          id="buscarCliente"
+          id={`${idPrefix}buscarCliente`}
           value={search}
           maxLength={150}
           type="search"
@@ -53,10 +59,10 @@ export function ClienteSelect({
           </button>
         </p>
       )}
-      <Campo name="clienteId" label={required ? 'Cliente *' : 'Cliente'}>
+      <Campo name={`${idPrefix}clienteId`} label={label ?? (required ? 'Cliente *' : 'Cliente')}>
         <select
           name="clienteId"
-          id="clienteId"
+          id={`${idPrefix}clienteId`}
           required={required}
           value={value}
           onChange={(e) => {

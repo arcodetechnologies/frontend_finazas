@@ -11,9 +11,10 @@ export async function proxyApi(request: ApiRequest, response: ServerResponse) {
   }
   const path = new URL(request.url || '/', 'http://localhost')
   if (
-    !/^\/api\/(auth\/(login|refresh|logout|me)|actividad-economica|transacciones|reportes\/(?:trabajos\.pdf|cotizaciones\/[0-9a-f-]+\.pdf)|usuarios(?:\/roles|\/[0-9a-f-]+(?:\/password)?)?|deudas(?:\/[0-9a-f-]+(?:\/(?:abonos|anular))?|\/abonos\/[0-9a-f-]+\/anular)?|tarjetas(?:\/catalogo(?:\/[0-9a-f-]+)?|\/[0-9a-f-]+(?:\/anular)?)?|(?:gastos|transferencias)(?:\/[0-9a-f-]+(?:\/anular)?)?|prestamos(?:\/[0-9a-f-]+(?:\/(?:estado|abonos|cancelar)|\/abonos\/[0-9a-f-]+\/anular)?)?|cotizaciones(?:\/[0-9a-f-]+)?|estadisticas\/(?:trabajos|resumen)|clientes(?:\/[0-9a-f-]+(?:\/estado)?)?|trabajos(?:\/siguiente-codigo|\/[0-9a-f-]+(?:\/anular)?)?|cuentas(?:\/[0-9a-f-]+(?:\/(?:estado|movimientos))?)?|abonos(?:\/[0-9a-f-]+(?:\/anular)?)?)$/i.test(
+    !/^\/api\/(auth\/(login|refresh|logout|me)|actividad-economica|transacciones|reportes\/(?:trabajos\.pdf|cotizaciones\/[0-9a-f-]+\.pdf)|usuarios(?:\/roles|\/[0-9a-f-]+(?:\/password)?)?|deudas(?:\/[0-9a-f-]+(?:\/(?:abonos|anular))?|\/abonos\/[0-9a-f-]+\/anular)?|tarjetas(?:\/catalogo(?:\/[0-9a-f-]+)?|\/[0-9a-f-]+(?:\/anular)?)?|(?:gastos|transferencias)(?:\/[0-9a-f-]+(?:\/anular)?)?|prestamos(?:\/[0-9a-f-]+(?:\/(?:estado|abonos|cancelar)|\/abonos\/[0-9a-f-]+\/anular)?)?|cotizaciones(?:\/[0-9a-f-]+)?|estadisticas\/(?:trabajos|resumen|clientes-con-saldo)|clientes(?:\/[0-9a-f-]+(?:\/estado)?)?|trabajos(?:\/siguiente-codigo|\/[0-9a-f-]+(?:\/anular)?)?|cuentas(?:\/[0-9a-f-]+(?:\/(?:estado|movimientos))?)?|abonos(?:\/[0-9a-f-]+(?:\/anular)?)?)$/i.test(
       path.pathname,
-    )
+    ) &&
+    !/^\/api\/abonos\/por-cliente(?:\/[0-9a-f-]+\/distribucion)?$/i.test(path.pathname)
   )
     return reply(404, 'No se encontró este recurso.')
   if (!['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method || ''))

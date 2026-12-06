@@ -7,6 +7,7 @@ import { PaginaFinanciera } from '../features/finanzas/components/PaginaFinancie
 import { DirectorioFinanciero } from '../features/finanzas/components/DirectorioFinanciero'
 import { formatearFecha } from '../shared/format/fechas'
 import { formatearMoneda } from '../shared/format/colones'
+import { ClienteSelect } from '../features/finanzas/components/ClienteSelect'
 
 export function AbonosPage() {
   const { session } = useAuth()
@@ -36,6 +37,14 @@ export function AbonosPage() {
         disabled={editor.isBusy}
         resumen="Abonos vigentes del filtro"
         ariaLabel="Historial de abonos"
+        filtrosExtra={
+          <ClienteSelect
+            token={token}
+            value={directory.filtros.clienteId}
+            onChange={(value) => directory.filtrar('clienteId', value)}
+            idPrefix="historial-abonos-"
+          />
+        }
         columns={[
           {
             label: 'Trabajo y cliente',
@@ -68,7 +77,7 @@ export function AbonosPage() {
           },
         ]}
         acciones={(r) =>
-          isAdmin && !r.anulado ? (
+          isAdmin ? (
             <ActionButton
               icon="trash"
               tone="danger"
@@ -76,9 +85,9 @@ export function AbonosPage() {
               type="button"
               aria-label={`Eliminar abono ${r.id}`}
               aria-haspopup="dialog"
-              disabled={editor.isBusy || !r.permiteAnular}
+              disabled={editor.isBusy || (!r.anulado && !r.permiteAnular)}
               title={
-                !r.permiteAnular
+                !r.anulado && !r.permiteAnular
                   ? 'Este abono requiere revisar su conciliación antes de eliminarlo.'
                   : undefined
               }

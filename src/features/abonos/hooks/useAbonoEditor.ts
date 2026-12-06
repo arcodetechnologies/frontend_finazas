@@ -1,6 +1,6 @@
-import { editarAbono, eliminarAbono, registrarAbono } from '../api/abonosApi'
+import { editarAbono, eliminarAbono, registrarAbono, registrarAbonoCliente } from '../api/abonosApi'
 import { useFinancieroEditor } from '../../finanzas/hooks/useFinancieroEditor'
-import type { Abono, RegistrarAbono, EditarAbono } from '../types'
+import type { Abono, RegistrarAbono, RegistrarAbonoCliente, EditarAbono } from '../types'
 import type { useAbonosDirectory } from './useAbonosDirectory'
 
 type AbonosDirectory = ReturnType<typeof useAbonosDirectory>
@@ -19,10 +19,18 @@ export function useAbonoEditor(token: string, directory: AbonosDirectory, onSave
     )
   }
 
+  async function handleSaveCliente(data: RegistrarAbonoCliente) {
+    await editor.run(
+      () => registrarAbonoCliente(token, data),
+      'Abono distribuido entre los trabajos del cliente. Los saldos y la cuenta se actualizaron.',
+      { requiresSelection: false, throwOnError: true },
+    )
+  }
+
   async function handleAnular(motivo: string) {
     await editor.run(
       () => eliminarAbono(token, editor.selected!.id, motivo),
-      'Abono eliminado. Su historial se conserva y los saldos se actualizaron.',
+      'Abono eliminado de la base de datos. Los saldos se actualizaron.',
     )
   }
   async function handleEdit(data: EditarAbono) {
@@ -43,6 +51,7 @@ export function useAbonoEditor(token: string, directory: AbonosDirectory, onSave
     },
     requestAnular: (abono: Abono) => editor.open('anular', abono),
     handleSave,
+    handleSaveCliente,
     handleAnular,
     handleEdit,
   }
