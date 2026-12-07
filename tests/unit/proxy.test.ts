@@ -99,6 +99,7 @@ it('permite las rutas de trabajos y cuentas y bloquea variantes no previstas', a
     '/api/estadisticas/trabajos',
     '/api/estadisticas/resumen',
     '/api/estadisticas/clientes-con-saldo?page=2',
+    '/api/estadisticas/iva/reiniciar',
     '/api/abonos/00000000-0000-4000-8000-000000000001',
     '/api/abonos/00000000-0000-4000-8000-000000000001/anular',
   ]

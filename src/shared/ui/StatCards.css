@@ -24,6 +24,16 @@
   font-size: 12px;
   font-weight: 600;
 }
+.stat-content {
+  min-width: 0;
+  flex: 1;
+}
+.stat-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
 .stat-card .stat-value {
   margin: 0;
   color: #102e2c;

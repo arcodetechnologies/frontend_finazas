@@ -1,0 +1,47 @@
+.dashboard-iva .stat-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.iva-reset-button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #d7e3de;
+  border-radius: 8px;
+  color: #345f51;
+  background: #fff;
+  font-size: 23px;
+  line-height: 1;
+}
+.iva-reset-button:hover:not(:disabled) {
+  background: #edf6f2;
+}
+.iva-reset-button:disabled {
+  opacity: 0.6;
+}
+.iva-notice {
+  margin: 10px 0;
+  color: #185d46;
+  font-size: 13px;
+}
+.iva-notice.is-error {
+  color: #b42318;
+}
+.iva-confirmacion-campo {
+  display: grid;
+  gap: 8px;
+  margin: 20px 0;
+}
+.iva-confirmacion-campo input {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid #b8ceca;
+  border-radius: 8px;
+}
+@media (max-width: 540px) {
+  .dashboard-main .dashboard-iva .stat-grid {
+    grid-template-columns: 1fr;
+  }
+}
