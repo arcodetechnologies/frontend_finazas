@@ -441,34 +441,13 @@
 }
 .historial-horas {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
   margin: 18px 0;
-}
-.historial-horas .gestion-card {
-  padding: 18px;
 }
 .historial-horas h2 {
   margin: 0 0 12px;
   font-size: 16px;
-}
-.historial-horas-lista {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.historial-horas-lista li {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 0;
-  border-bottom: 1px solid #e6ecea;
-  color: #263f42;
-}
-.historial-horas-lista li:last-child {
-  border-bottom: 0;
 }
 @media (max-width: 760px) {
   .historial-horas {

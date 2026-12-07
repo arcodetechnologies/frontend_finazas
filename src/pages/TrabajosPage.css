@@ -505,6 +505,21 @@
   display: flex;
   gap: 12px;
 }
+.trabajos-filtros-detalle {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 14px;
+  padding: 0 24px 18px;
+}
+.trabajos-filtros-detalle .field-group {
+  min-width: 0;
+  margin: 0;
+}
+.trabajos-filtros-detalle input,
+.trabajos-filtros-detalle select {
+  width: 100%;
+  min-width: 0;
+}
 .trabajos-filters select {
   height: 46px;
   padding: 0 12px;
@@ -959,6 +974,9 @@
   }
   .trabajos-toolbar {
     padding: 18px 16px 14px;
+  }
+  .trabajos-filtros-detalle {
+    padding-inline: 16px;
   }
   .trabajos-filters {
     flex-direction: column;

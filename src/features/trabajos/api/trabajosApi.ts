@@ -1,6 +1,7 @@
 import { apiRequest } from '../../../shared/api/httpClient'
 import { isSiguienteCodigo, isTrabajo, isTrabajosPage } from '../types'
 import type { GuardarTrabajo, SiguienteCodigo, Trabajo, TrabajosPage } from '../types'
+import { parametrosFiltroTrabajos, type FiltrosTrabajos } from './filtrosTrabajos'
 
 export async function eliminarTrabajo(token: string, id: string): Promise<void> {
   await apiRequest(`/trabajos/${id}`, { accessToken: token, method: 'DELETE' })
@@ -8,18 +9,14 @@ export async function eliminarTrabajo(token: string, id: string): Promise<void> 
 
 export async function listarTrabajos(
   token: string,
-  query: {
-    search: string
-    estado: string
-    tipoServicio: string
+  query: FiltrosTrabajos & {
     page: number
     signal?: AbortSignal
   },
 ): Promise<TrabajosPage> {
-  const params = new URLSearchParams({ page: String(query.page), pageSize: '10' })
-  if (query.search.trim()) params.set('search', query.search.trim())
-  if (query.estado !== 'todos') params.set('estado', query.estado)
-  if (query.tipoServicio !== 'todos') params.set('tipoServicio', query.tipoServicio)
+  const params = parametrosFiltroTrabajos(query)
+  params.set('page', String(query.page))
+  params.set('pageSize', '10')
   const body = await apiRequest(`/trabajos?${params}`, {
     accessToken: token,
     signal: query.signal,

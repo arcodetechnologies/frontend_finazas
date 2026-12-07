@@ -17,13 +17,17 @@ export function TrabajosPage() {
   const token = session?.accessToken ?? ''
   const directory = useTrabajosDirectory(token)
   const editor = useTrabajoEditor(token, directory.refresh)
-  const { search, estado, tipoServicio, revision } = directory
+  const { search, estado, tipoServicio, clienteId, fechaDesde, fechaHasta, revision } = directory
   const loadStats = useCallback(
     (signal: AbortSignal) => {
       void revision
-      return obtenerEstadisticasTrabajos(token, { search, estado, tipoServicio }, signal)
+      return obtenerEstadisticasTrabajos(
+        token,
+        { search, estado, tipoServicio, clienteId, fechaDesde, fechaHasta },
+        signal,
+      )
     },
-    [token, search, estado, tipoServicio, revision],
+    [token, search, estado, tipoServicio, clienteId, fechaDesde, fechaHasta, revision],
   )
   const stats = useRemoteData(loadStats, search ? 250 : 0)
 
@@ -107,6 +111,7 @@ export function TrabajosPage() {
             </p>
           )}
           <TrabajosDirectory
+            token={token}
             directory={directory}
             selectedId={editor.selected?.id}
             onSelect={editor.selectTrabajo}

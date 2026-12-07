@@ -20,6 +20,12 @@ test('Reportes descarga el documento PIS con todos los trabajos filtrados, horas
   })
   expect(customer.status()).toBe(201)
   const { id: clienteId } = (await customer.json()) as { id: string }
+  const account = await page.request.post('/api/cuentas', {
+    headers,
+    data: { nombreCuenta: `Caja reporte ${unique}` },
+  })
+  expect(account.status()).toBe(201)
+  const { id: cuentaId } = (await account.json()) as { id: string }
   for (let i = 1; i <= 12; i++) {
     const response = await page.request.post('/api/trabajos', {
       headers,
@@ -32,9 +38,26 @@ test('Reportes descarga el documento PIS con todos los trabajos filtrados, horas
         tarifaPorHora: 600,
         porcentajeIva: 13,
         descripcion: `Nivelación del terreno ${unique}. Servicio ${i}.`,
+        pagadoInmediato: i === 12,
+        cuentaId: i === 12 ? cuentaId : null,
       },
     })
     expect(response.status(), await response.text()).toBe(201)
+    if (i === 1) {
+      const { id: trabajoId } = (await response.json()) as { id: string }
+      const payment = await page.request.post('/api/abonos', {
+        headers,
+        data: {
+          operacionId: crypto.randomUUID(),
+          clienteId,
+          trabajoId,
+          cuentaId,
+          fechaAbono: fechaHoyCostaRica(),
+          montoAbono: 100,
+        },
+      })
+      expect(payment.status(), await payment.text()).toBe(201)
+    }
   }
   const trips = await page.request.post('/api/trabajos', {
     headers,
@@ -49,22 +72,87 @@ test('Reportes descarga el documento PIS con todos los trabajos filtrados, horas
       modalidadCobro: 'Viaje',
       cantidadViajes: 2,
       tarifaPorViaje: 2000,
+      materiales: [{ nombre: `Lastre ${unique}`, cantidad: 3, precioUnitario: 500 }],
       descripcion: `Transporte ${unique}.`,
     },
   })
   expect(trips.status(), await trips.text()).toBe(201)
+  const hourlyTruck = await page.request.post('/api/trabajos', {
+    headers,
+    data: {
+      codigoTrabajo: `REP-${unique}-HORA`,
+      clienteId,
+      tipoServicio: 'Vagoneta',
+      fechaTrabajo: fechaHoyCostaRica(),
+      cantidadHoras: 1.35,
+      tarifaPorHora: 1200,
+      porcentajeIva: 0,
+      descripcion: `Vagoneta por hora ${unique}.`,
+    },
+  })
+  expect(hourlyTruck.status(), await hourlyTruck.text()).toBe(201)
   await page.goto('/reportes')
   const presentation = page.getByRole('region', { name: 'Reporte de trabajos PIS' })
   await expect(presentation.getByRole('img', { name: 'PIS Movimientos de tierra' })).toBeVisible()
+  await expect(presentation.getByRole('heading', { name: 'Reporte de Trabajo' })).toBeVisible()
+  const stateFilter = page.getByRole('combobox', { name: 'Estado', exact: true })
+  await expect(stateFilter.getByRole('option')).toHaveText([
+    'Todos los estados',
+    'Pendiente',
+    'Pagado',
+  ])
   await page.getByRole('searchbox', { name: 'Buscar trabajo', exact: true }).fill(unique)
+  const total = page
+    .locator('.stat-card')
+    .filter({ has: page.getByRole('heading', { name: /^Total (general|por Pagar)$/ }) })
+  await expect(total).toContainText('₡13.502,00')
+  const untaxedRow = page.getByRole('row').filter({
+    has: page.getByText(`REP-${unique.toUpperCase()}-VIAJE`, { exact: true }),
+  })
+  await expect(
+    page.getByRole('columnheader', { name: 'Precio por viaje', exact: true }),
+  ).toBeVisible()
+  await expect(untaxedRow.getByRole('cell').nth(3)).toBeEmpty()
+  await expect(untaxedRow.getByRole('cell').nth(4)).toHaveText('₡2.000,00')
+  await expect(untaxedRow.getByRole('cell').nth(5)).toHaveText('₡4.000,00')
+  await expect(untaxedRow.getByRole('cell').nth(6)).toBeEmpty()
+  const materialRow = page
+    .getByRole('row')
+    .filter({ has: page.getByText(`Lastre ${unique}`, { exact: true }) })
+  await expect(materialRow.getByRole('cell').nth(3)).toHaveText('₡500,00 / unidad')
+  await expect(materialRow.getByRole('cell').nth(4)).toBeEmpty()
+  await expect(materialRow.getByRole('cell').nth(5)).toHaveText('₡1.500,00')
+  const backhoeHours = page
+    .locator('.gestion-summary')
+    .filter({ has: page.getByRole('heading', { name: 'Total de horas de BackHoe', exact: true }) })
+  const truckHours = page
+    .locator('.gestion-summary')
+    .filter({ has: page.getByRole('heading', { name: 'Total de horas de Vagoneta', exact: true }) })
+  const tripCount = page
+    .locator('.gestion-summary')
+    .filter({ has: page.getByRole('heading', { name: 'Total de viajes', exact: true }) })
+  await expect(backhoeHours.locator('strong')).toHaveText('09:00')
+  await expect(truckHours.locator('strong')).toHaveText('01:35')
+  await expect(tripCount.locator('strong')).toHaveText('2')
+  await stateFilter.selectOption('Pendiente')
+  await expect(total).toContainText('₡12.893,50')
   await expect(
     page
       .locator('.stat-card')
-      .filter({ has: page.getByRole('heading', { name: 'Total general', exact: true }) }),
-  ).toContainText('₡10.102,00')
-  await expect(page.getByText('Total de viajes: 2', { exact: true })).toBeVisible()
-  await expect(page.getByRole('columnheader', { name: 'IVA', exact: true })).toBeVisible()
-  await expect(page.getByRole('columnheader', { name: 'Abonado', exact: true })).toHaveCount(0)
+      .filter({ has: page.getByRole('heading', { name: 'Importe de los trabajos', exact: true }) }),
+  ).toContainText('₡12.993,50')
+  await expect(
+    page
+      .locator('.stat-card')
+      .filter({ has: page.getByRole('heading', { name: 'Abonado', exact: true }) }),
+  ).toContainText('₡100,00')
+  await expect(backhoeHours.locator('strong')).toHaveText('08:15')
+  await expect(truckHours.locator('strong')).toHaveText('01:35')
+  await expect(tripCount.locator('strong')).toHaveText('2')
+  await expect(page.getByRole('columnheader', { name: 'Abonado', exact: true })).toBeVisible()
+  await expect(
+    page.getByRole('columnheader', { name: 'Saldo por cobrar', exact: true }),
+  ).toBeVisible()
   await expect(
     page.getByRole('columnheader', { name: 'Horas / viajes', exact: true }),
   ).toBeVisible()
@@ -80,19 +168,32 @@ test('Reportes descarga el documento PIS con todos los trabajos filtrados, horas
   const bytes = await readFile(path)
   const pdf = bytes.toString('ascii')
   expect(pdf.startsWith('%PDF-1.4')).toBe(true)
+  expect(pdf).toContain('Reporte de Trabajo')
+  expect(pdf).not.toContain('DOCUMENTO DE COBRO')
   expect(pdf).toContain('/Subtype /Image /Width 500 /Height 500')
-  for (let i = 1; i <= 12; i++) expect(pdf).toContain(`REP-${unique.toUpperCase()}-${i}`)
+  for (let i = 1; i <= 11; i++) expect(pdf).toContain(`(REP-${unique.toUpperCase()}-${i})`)
+  expect(pdf).not.toContain(`REP-${unique.toUpperCase()}-12`)
   expect(pdf).toContain(`REP-${unique.toUpperCase()}-VIAJE`)
-  expect(pdf).toContain('9 h 00 min')
+  expect(pdf).toContain('8 h 15 min')
+  expect(pdf).toContain('1 h 35 min')
+  expect(pdf).toContain('Total de horas de BackHoe')
+  expect(pdf).toContain('Total de horas de Vagoneta')
+  expect(pdf).toContain('Total de viajes')
+  expect(pdf).toContain('Precio por viaje')
+  expect(pdf).toContain('2.000,00')
+  expect(pdf).toContain('500,00')
+  expect(pdf).toContain('Lastre')
   expect(pdf).toContain('2 viajes')
-  expect(pdf).toContain('10.102,00')
-  expect(pdf).toContain('702,00')
-  expect(pdf).toContain('TOTAL GENERAL')
+  expect(pdf).toContain('12.993,50')
+  expect(pdf).toContain('12.893,50')
+  expect(pdf).toContain('408,50')
+  expect(pdf).toContain('643,50')
+  expect(pdf).toContain('Total por Pagar')
+  expect(pdf).toContain('(Total del trabajo)')
+  expect(pdf).toContain('Abonos aplicados')
   expect(pdf).not.toContain('DETALLE DE SERVICIOS')
   expect(pdf).not.toContain('TOTAL DEL SERVICIO')
   await expect(page.getByRole('columnheader', { name: 'Descripción', exact: true })).toBeVisible()
-  expect(pdf).not.toContain('ABONADO')
-  expect(pdf).not.toContain('PENDIENTE')
   expect(pdf).not.toContain('vigentes')
   expect(pdf).not.toContain('anulados')
   expect(
@@ -102,4 +203,31 @@ test('Reportes descarga el documento PIS con todos los trabajos filtrados, horas
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   )
+  await page.getByRole('button', { name: 'Página siguiente', exact: true }).click()
+  const partialRow = page
+    .getByRole('row')
+    .filter({ has: page.getByText(`REP-${unique.toUpperCase()}-1`, { exact: true }) })
+  await expect(partialRow).toContainText('₡408,50')
+  await expect(total).toContainText('₡12.893,50')
+  await expect(backhoeHours.locator('strong')).toHaveText('08:15')
+  await expect(truckHours.locator('strong')).toHaveText('01:35')
+  await stateFilter.selectOption('Pagado')
+  await expect(total).toContainText('₡508,50')
+  await expect(
+    page.getByRole('cell', { name: new RegExp(`REP-${unique.toUpperCase()}-12\\b`) }),
+  ).toBeVisible()
+  await stateFilter.selectOption('')
+  await expect(total).toContainText('₡13.502,00')
+  await page.getByRole('combobox', { name: 'Servicio', exact: true }).selectOption('Vagoneta')
+  await expect(total).toContainText('₡7.400,00')
+  await expect(backhoeHours.locator('strong')).toHaveText('00:00')
+  await expect(truckHours.locator('strong')).toHaveText('01:35')
+  await expect(tripCount.locator('strong')).toHaveText('2')
+  await expect(page.getByRole('columnheader', { name: 'IVA', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'IVA', exact: true })).toHaveCount(0)
+  const untaxedDownload = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Descargar reporte PDF', exact: true }).click()
+  const untaxedPath = testInfo.outputPath('reporte-sin-iva.pdf')
+  await (await untaxedDownload).saveAs(untaxedPath)
+  expect((await readFile(untaxedPath)).toString('ascii')).not.toContain('(IVA')
 })

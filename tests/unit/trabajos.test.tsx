@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { AuthContext } from '../../src/features/auth/context/AuthContext'
@@ -283,11 +283,53 @@ it('exige una cuenta antes de enviar un pago inmediato', async () => {
 })
 
 it.each([
+  { horas: '', minutos: '10', cantidadHoras: 0.1, subtotal: '₡4.000,00' },
+  { horas: '0', minutos: '10', cantidadHoras: 0.1, subtotal: '₡4.000,00' },
+  { horas: '1', minutos: '', cantidadHoras: 1, subtotal: '₡24.000,00' },
+])('registra $horas horas y $minutos minutos con cobro proporcional', async (caso) => {
+  const user = userEvent.setup()
+  renderPage()
+  await completarTrabajo(user)
+  await user.clear(screen.getByLabelText('Horas completas'))
+  if (caso.horas) await user.type(screen.getByLabelText('Horas completas'), caso.horas)
+  await user.clear(screen.getByLabelText('Minutos'))
+  if (caso.minutos) await user.type(screen.getByLabelText('Minutos'), caso.minutos)
+  await user.clear(screen.getByLabelText(/Tarifa por hora/))
+  await user.type(screen.getByLabelText(/Tarifa por hora/), '24000')
+  await user.clear(screen.getByLabelText(/IVA/))
+  await user.type(screen.getByLabelText(/IVA/), '0')
+  expect(screen.getByText('Subtotal').nextElementSibling).toHaveTextContent(caso.subtotal)
+  await user.click(screen.getByRole('button', { name: 'Registrar trabajo' }))
+  await waitFor(() =>
+    expect(guardarTrabajo).toHaveBeenCalledWith(
+      'token',
+      expect.objectContaining({ cantidadHoras: caso.cantidadHoras, tarifaPorHora: 24000 }),
+      undefined,
+    ),
+  )
+})
+
+it.each([
+  { horas: '', minutos: '' },
+  { horas: '0', minutos: '0' },
+])('rechaza duración cero con horas "$horas" y minutos "$minutos"', async (caso) => {
+  const user = userEvent.setup()
+  renderPage()
+  await completarTrabajo(user)
+  await user.clear(screen.getByLabelText('Horas completas'))
+  if (caso.horas) await user.type(screen.getByLabelText('Horas completas'), caso.horas)
+  await user.clear(screen.getByLabelText('Minutos'))
+  if (caso.minutos) await user.type(screen.getByLabelText('Minutos'), caso.minutos)
+  await user.click(screen.getByRole('button', { name: 'Registrar trabajo' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('al menos un minuto')
+  expect(guardarTrabajo).not.toHaveBeenCalled()
+})
+
+it.each([
   { label: /Tarifa por hora/, value: '1000.001', message: 'máximo dos decimales' },
   { label: /Tarifa por hora/, value: '10000000000', message: 'no puede superar' },
   { label: 'Horas completas', value: '1000000', message: 'no pueden superar' },
   { label: 'Minutos', value: '60', message: 'entre 00 y 59' },
-  { label: 'Minutos', value: '', message: 'Completa las horas y los minutos' },
 ])(
   'rechaza $label con valor $value antes de enviarlo al backend',
   async ({ label, value, message }) => {
@@ -533,12 +575,47 @@ it('presenta seis indicadores del backend con colones y vuelve a consultarlos al
   expect(stats.getByText('₡80.000,00')).toBeInTheDocument()
   expect(stats.getByText('₡20.000,00')).toBeInTheDocument()
   expect(stats.getAllByRole('article')).toHaveLength(6)
-  expect(listarClientes).not.toHaveBeenCalled()
+  await screen.findByRole('option', { name: cliente.nombreCompleto })
+  expect(listarClientes).toHaveBeenCalledWith('token', expect.objectContaining({ pageSize: 100 }))
   await user.selectOptions(screen.getByLabelText('Filtrar por tipo de servicio'), 'BackHoe')
   await waitFor(() =>
     expect(obtenerEstadisticasTrabajos).toHaveBeenLastCalledWith(
       'token',
       expect.objectContaining({ tipoServicio: 'BackHoe' }),
+      expect.any(AbortSignal),
+    ),
+  )
+})
+
+it('aplica cliente exacto y fechas al listado y a los indicadores y vuelve a la primera página', async () => {
+  vi.mocked(listarTrabajos).mockImplementation(async (_token, query) => ({
+    ...emptyPage,
+    items: [trabajo],
+    totalCount: 20,
+    totalPages: 2,
+    page: query.page,
+  }))
+  const user = userEvent.setup()
+  renderPage()
+  await screen.findByRole('option', { name: cliente.nombreCompleto })
+  await user.click(screen.getByRole('button', { name: 'Página siguiente' }))
+  await waitFor(() =>
+    expect(listarTrabajos).toHaveBeenLastCalledWith('token', expect.objectContaining({ page: 2 })),
+  )
+  await user.selectOptions(screen.getByLabelText('Filtrar por cliente'), cliente.id)
+  fireEvent.change(screen.getByLabelText('Desde'), { target: { value: '2026-11-01' } })
+  fireEvent.change(screen.getByLabelText('Hasta'), { target: { value: '2026-11-30' } })
+  const filters = { clienteId: cliente.id, fechaDesde: '2026-11-01', fechaHasta: '2026-11-30' }
+  await waitFor(() =>
+    expect(listarTrabajos).toHaveBeenLastCalledWith(
+      'token',
+      expect.objectContaining({ ...filters, page: 1 }),
+    ),
+  )
+  await waitFor(() =>
+    expect(obtenerEstadisticasTrabajos).toHaveBeenLastCalledWith(
+      'token',
+      expect.objectContaining(filters),
       expect.any(AbortSignal),
     ),
   )

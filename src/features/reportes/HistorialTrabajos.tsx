@@ -13,7 +13,7 @@ import { formatearMoneda } from '../../shared/format/colones'
 import { PaginaFinanciera } from '../finanzas/components/PaginaFinanciera'
 import { Campo } from '../finanzas/components/CamposFinancieros'
 import { ClienteSelect } from '../finanzas/components/ClienteSelect'
-import { StatCards } from '../../shared/ui/StatCards'
+import { StatCards, type StatItem } from '../../shared/ui/StatCards'
 import { Paginacion } from '../../shared/ui/Paginacion'
 import { descargarPdf } from './descargarPdf'
 import './Reportes.css'
@@ -31,10 +31,13 @@ export function HistorialTrabajos() {
   })
   const [downloading, setDownloading] = useState(false),
     [downloadError, setDownloadError] = useState('')
+  const soloPendientes = filter.estado === 'Pendiente'
   const params = new URLSearchParams(
     [['excluirAnulados', 'true'], ...Object.entries(filter)]
       .filter(([key, value]) => key !== 'page' && value !== '')
-      .map(([k, v]) => [k, String(v)]),
+      .map(([k, v]) =>
+        k === 'estado' && v === 'Pendiente' ? ['soloConSaldo', 'true'] : [k, String(v)],
+      ),
   ).toString()
   const load = useCallback(
     async (signal: AbortSignal) => {
@@ -46,14 +49,17 @@ export function HistorialTrabajos() {
         !isTrabajosPage(body) ||
         !Number.isFinite(body.totalFacturado) ||
         !Number.isFinite(body.totalSubtotal) ||
-        !Number.isFinite(body.totalIva)
+        !Number.isFinite(body.totalIva) ||
+        (soloPendientes && !Number.isFinite(body.totalPendiente))
       )
         throw new Error('No se pudo cargar el reporte.')
       return body
     },
-    [token, params, filter.page],
+    [token, params, filter.page, soloPendientes],
   )
   const remote = useRemoteData(load, filter.search ? 250 : 0)
+  const hayIva = (remote.data?.totalIva ?? 0) > 0
+  const hayViajes = (remote.data?.totalViajes ?? 0) > 0
   function filtrar(key: keyof typeof filter, value: string | number) {
     setFilter((current) => ({ ...current, [key]: value, page: key === 'page' ? Number(value) : 1 }))
   }
@@ -72,7 +78,7 @@ export function HistorialTrabajos() {
   return (
     <PaginaFinanciera
       title="Reportes"
-      description="Prepara un documento de cobro con el detalle de los servicios, sus horas o viajes, IVA y total."
+      description="Prepara un reporte de trabajo con el detalle de los servicios, sus horas o viajes, IVA y total."
     >
       <section className="reporte-presentacion" aria-label="Reporte de trabajos PIS">
         <div className="reporte-logo">
@@ -80,7 +86,7 @@ export function HistorialTrabajos() {
         </div>
         <div>
           <p className="eyebrow">PIS MOVIMIENTOS DE TIERRA</p>
-          <h2>Documento de cobro de servicios</h2>
+          <h2>Reporte de Trabajo</h2>
         </div>
       </section>
       <section className="gestion-card">
@@ -108,7 +114,7 @@ export function HistorialTrabajos() {
               onChange={(e) => filtrar('estado', e.target.value)}
             >
               <option value="">Todos los estados</option>
-              {['Pendiente', 'Parcial', 'Pagado'].map((x) => (
+              {['Pendiente', 'Pagado'].map((x) => (
                 <option key={x}>{x}</option>
               ))}
             </select>
@@ -163,71 +169,73 @@ export function HistorialTrabajos() {
             isLoading={remote.isLoading}
             error={remote.error}
             onRetry={remote.reload}
-            items={[
-              {
-                label: 'Subtotal de servicios',
-                value: formatearMoneda(remote.data?.totalSubtotal ?? 0),
-                icon: 'briefcase',
-                tone: 'mint',
-                format: 'currency',
-                detail: 'Importe de los servicios antes de IVA',
-              },
-              {
-                label: 'IVA',
-                value: formatearMoneda(remote.data?.totalIva ?? 0),
-                icon: 'chart',
-                tone: 'violet',
-                format: 'currency',
-                detail: 'Impuesto aplicado a los servicios',
-              },
-              {
-                label: 'Total general',
-                value: formatearMoneda(remote.data?.totalFacturado ?? 0),
-                icon: 'wallet',
-                tone: 'green',
-                format: 'currency',
-                detail: 'Subtotal de servicios más IVA',
-              },
-            ]}
+            items={(
+              [
+                {
+                  label: soloPendientes ? 'Importe de los trabajos' : 'Subtotal de servicios',
+                  value: formatearMoneda(
+                    (soloPendientes ? remote.data?.totalFacturado : remote.data?.totalSubtotal) ??
+                      0,
+                  ),
+                  icon: 'briefcase',
+                  tone: 'mint',
+                  format: 'currency',
+                  detail: hayIva
+                    ? soloPendientes
+                      ? 'Total original, con IVA y materiales'
+                      : 'Importe de los servicios antes de IVA'
+                    : 'Importe de los servicios y materiales',
+                },
+                {
+                  label: soloPendientes ? 'Abonado' : 'IVA',
+                  value: formatearMoneda(
+                    (soloPendientes ? remote.data?.gananciasDelPeriodo : remote.data?.totalIva) ??
+                      0,
+                  ),
+                  icon: 'chart',
+                  tone: 'violet',
+                  format: 'currency',
+                  detail: soloPendientes
+                    ? 'Pagos ya aplicados a estos trabajos'
+                    : 'Impuesto aplicado a los servicios',
+                },
+                {
+                  label: soloPendientes ? 'Total por Pagar' : 'Total general',
+                  value: formatearMoneda(
+                    (soloPendientes ? remote.data?.totalPendiente : remote.data?.totalFacturado) ??
+                      0,
+                  ),
+                  icon: 'wallet',
+                  tone: 'green',
+                  format: 'currency',
+                  detail: soloPendientes
+                    ? 'Saldo pendiente después de descontar abonos'
+                    : hayIva
+                      ? 'Subtotal de servicios más IVA'
+                      : 'Total de servicios y materiales',
+                },
+              ] satisfies StatItem[]
+            ).filter((item) => item.label !== 'IVA' || hayIva)}
           />
         </div>
         <div className="historial-horas" aria-live="polite">
+          {['BackHoe', 'Vagoneta'].map((servicio) => (
+            <div className="gestion-summary" key={servicio}>
+              <h2>Total de horas de {servicio}</h2>
+              <strong>
+                {remote.isLoading || remote.error
+                  ? '—'
+                  : formatearDuracion(remote.data?.horasPorServicio[servicio] ?? 0)}
+              </strong>
+              <small>Horas y minutos (HH:MM).</small>
+            </div>
+          ))}
           <div className="gestion-summary">
-            Total de horas del filtro
+            <h2>Total de viajes</h2>
             <strong>
-              {remote.isLoading || remote.error
-                ? '—'
-                : formatearDuracion(remote.data?.totalHoras ?? 0)}
-            </strong>
-            <small>Horas reales HH:MM; excluye trabajos anulados.</small>
-            <small>
-              Total de viajes:{' '}
               {remote.isLoading || remote.error ? '—' : (remote.data?.totalViajes ?? 0)}
-            </small>
-          </div>
-          <div className="gestion-card">
-            <h2>Horas por servicio</h2>
-            {remote.isLoading ? (
-              <p role="status">Calculando horas…</p>
-            ) : (
-              <ul className="historial-horas-lista">
-                {Object.entries(remote.data?.horasPorServicio ?? {}).length ? (
-                  Object.entries(remote.data?.horasPorServicio ?? {})
-                    .sort(([a], [b]) => a.localeCompare(b))
-                    .map(([servicio, horas]) => (
-                      <li key={servicio}>
-                        <span>{servicio}</span>
-                        <strong>{formatearDuracion(horas)}</strong>
-                      </li>
-                    ))
-                ) : (
-                  <li>
-                    <span>Sin servicios vigentes en este filtro</span>
-                    <strong>00:00</strong>
-                  </li>
-                )}
-              </ul>
-            )}
+            </strong>
+            <small>Según los filtros; excluye trabajos anulados.</small>
           </div>
         </div>
         {remote.isLoading ? (
@@ -248,10 +256,21 @@ export function HistorialTrabajos() {
                     <th>Servicio</th>
                     <th>Horas / viajes</th>
                     <th>Descripción</th>
-                    <th>Tarifa</th>
-                    <th>Subtotal</th>
-                    <th>IVA</th>
-                    <th>Total</th>
+                    <th>Tarifa / unidad</th>
+                    {hayViajes && <th>Precio por viaje</th>}
+                    {soloPendientes ? (
+                      <>
+                        <th>Total del trabajo</th>
+                        <th>Abonado</th>
+                        <th>Saldo por cobrar</th>
+                      </>
+                    ) : (
+                      <>
+                        <th>Subtotal</th>
+                        {hayIva && <th>IVA</th>}
+                        <th>Total</th>
+                      </>
+                    )}
                   </tr>
                 </thead>
                 <tbody>
@@ -277,28 +296,53 @@ export function HistorialTrabajos() {
                             <small>{x.nombreCliente}</small>
                           </td>
                           <td>
-                            <span>
-                              {formatearMoneda(
-                                x.modalidadCobro === 'Viaje'
-                                  ? (x.tarifaPorViaje ?? 0)
-                                  : x.tarifaPorHora,
-                              )}{' '}
-                              / {x.modalidadCobro === 'Viaje' ? 'viaje' : 'hora'}
-                            </span>
-                          </td>
-                          <td>
-                            {formatearMoneda(
-                              x.subtotalServicio ??
-                                x.subtotal - materiales.reduce((sum, m) => sum + m.importe, 0),
+                            {x.modalidadCobro !== 'Viaje' && (
+                              <span>{formatearMoneda(x.tarifaPorHora)} / hora</span>
                             )}
                           </td>
-                          <td rowSpan={materiales.length + 1}>
-                            {formatearMoneda(x.montoTotal - x.subtotal)}
-                            <small>{x.porcentajeIva}%</small>
-                          </td>
-                          <td rowSpan={materiales.length + 1}>
-                            <strong>{formatearMoneda(x.montoTotal)}</strong>
-                          </td>
+                          {hayViajes && (
+                            <td>
+                              {x.modalidadCobro === 'Viaje' &&
+                                formatearMoneda(x.tarifaPorViaje ?? 0)}
+                            </td>
+                          )}
+                          {!soloPendientes && (
+                            <td>
+                              {formatearMoneda(
+                                x.subtotalServicio ??
+                                  x.subtotal - materiales.reduce((sum, m) => sum + m.importe, 0),
+                              )}
+                            </td>
+                          )}
+                          {soloPendientes ? (
+                            <>
+                              <td rowSpan={materiales.length + 1}>
+                                {formatearMoneda(x.montoTotal)}
+                              </td>
+                              <td rowSpan={materiales.length + 1}>
+                                {formatearMoneda(x.montoAbonado)}
+                              </td>
+                              <td rowSpan={materiales.length + 1}>
+                                <strong>{formatearMoneda(x.saldoPendiente)}</strong>
+                              </td>
+                            </>
+                          ) : (
+                            <>
+                              {hayIva && (
+                                <td rowSpan={materiales.length + 1}>
+                                  {x.montoTotal > x.subtotal && (
+                                    <>
+                                      {formatearMoneda(x.montoTotal - x.subtotal)}
+                                      <small>{x.porcentajeIva}%</small>
+                                    </>
+                                  )}
+                                </td>
+                              )}
+                              <td rowSpan={materiales.length + 1}>
+                                <strong>{formatearMoneda(x.montoTotal)}</strong>
+                              </td>
+                            </>
+                          )}
                         </tr>
                         {materiales.map((material, index) => (
                           <tr key={index}>
@@ -308,7 +352,8 @@ export function HistorialTrabajos() {
                             <td>{material.cantidad}</td>
                             <td>{material.nombre}</td>
                             <td>{formatearMoneda(material.precioUnitario)} / unidad</td>
-                            <td>{formatearMoneda(material.importe)}</td>
+                            {hayViajes && <td />}
+                            {!soloPendientes && <td>{formatearMoneda(material.importe)}</td>}
                           </tr>
                         ))}
                       </Fragment>

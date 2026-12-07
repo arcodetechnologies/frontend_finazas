@@ -17,7 +17,7 @@ test('login informa errores, entra al dashboard y cierra la sesión', async ({ p
     page.getByRole('region', { name: 'Resumen financiero', exact: true }),
   ).toHaveAttribute('aria-busy', 'false')
   api.expired = true
-  await page.getByRole('button', { name: 'Actualizar mi cuenta' }).click()
+  await page.getByRole('button', { name: 'Actualizar resumen' }).click()
   await expect(page).toHaveURL(/\/login$/)
   await expect(page.getByRole('status')).toContainText('Tu sesión terminó')
 })

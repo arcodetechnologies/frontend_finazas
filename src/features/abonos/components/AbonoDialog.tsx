@@ -38,7 +38,7 @@ export function AbonoDialog({
       title={title}
       description={
         mode === 'create'
-          ? 'Elige el trabajo, la cuenta y el monto del pago.'
+          ? 'Abona a un trabajo o distribuye un monto entre los trabajos de un cliente.'
           : mode === 'anular'
             ? 'Revisa esta acción antes de continuar.'
             : 'Estado y origen del pago registrado.'
@@ -62,6 +62,7 @@ export function AbonoDialog({
             pending={busy}
             isAdmin={isAdmin}
             onSave={editor.handleSave}
+            onSaveCliente={editor.handleSaveCliente}
             onCancel={cerrar}
           />
         </>
@@ -88,7 +89,11 @@ export function AbonoDialog({
               <strong>{formatearMoneda(selected.montoAbono)}</strong>?
             </>
           }
-          hint="Se anulará el pago y se recalcularán el saldo del trabajo y de la cuenta. El registro original y su reversión permanecen en el historial."
+          hint={
+            selected.anulado
+              ? 'Este abono ya está anulado. Se eliminará su registro de la base de datos.'
+              : 'Se eliminará el abono de la base de datos, se restaurará el saldo pendiente del trabajo y se descontará el pago de la cuenta.'
+          }
           confirmLabel="Sí, eliminar abono"
           motivo
           danger

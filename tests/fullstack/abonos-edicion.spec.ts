@@ -95,7 +95,8 @@ test('los botones de Abonos permiten editar y eliminar con confirmación y saldo
   await page.getByRole('button', { name: 'Sí, eliminar abono', exact: true }).click()
   expect((await deleted).status()).toBe(200)
   await expect(page.getByRole('dialog')).toHaveCount(0)
-  await expect(row).toContainText('Anulado')
+  await expect(row).toHaveCount(0)
+  expect((await page.request.get(`/api/abonos/${payment.id}`, { headers })).status()).toBe(404)
   expect(
     (await (await page.request.get(`/api/trabajos/${work.id}`, { headers })).json()).montoAbonado,
   ).toBe(0)

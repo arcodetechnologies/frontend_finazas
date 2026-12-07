@@ -152,9 +152,7 @@ export function TrabajoForm({
       minutosNum >= 0 &&
       minutosNum <= 59 &&
       (horasNum > 0 || minutosNum > 0) &&
-      horasNum <= MAXIMO_HORAS &&
-      horas.trim() !== '' &&
-      minutos.trim() !== ''
+      horasNum <= MAXIMO_HORAS
     if (!horasValidas || !(tarifaNum > 0) || !(ivaNum >= 0 && ivaNum <= 100)) return null
     return calcularVistaPrevia(componerHoras(horasNum, minutosNum), tarifaNum, ivaNum)
   }, [horas, minutos, tarifa, iva, porViaje, viajes, precioViaje])
@@ -194,8 +192,6 @@ export function TrabajoForm({
       if (!/^\d+$/.test(viajes) || Number(viajes) < 1 || Number(viajes) > MAXIMO_VIAJES)
         return setError('La cantidad de viajes debe ser un entero entre 1 y 999.999.')
     } else {
-      if (!horas.trim() || !minutos.trim())
-        return setError('Completa las horas y los minutos del trabajo.')
       if (
         !Number.isInteger(horasNum) ||
         horasNum < 0 ||
@@ -489,9 +485,10 @@ export function TrabajoForm({
                   min="0"
                   max="999999"
                   step="1"
+                  placeholder="0"
                   value={horas}
                   onChange={(event) => setHoras(event.target.value)}
-                  required
+                  aria-describedby="trabajo-duracion-ayuda"
                 />
                 <span>h</span>
                 <label className="sr-only" htmlFor="trabajo-minutos">
@@ -505,13 +502,17 @@ export function TrabajoForm({
                   min="0"
                   max="59"
                   step="1"
+                  placeholder="0"
                   value={minutos}
                   onChange={(event) => setMinutos(event.target.value)}
-                  required
+                  aria-describedby="trabajo-duracion-ayuda"
                 />
                 <span>min</span>
               </div>
-              <small>Los minutos se guardan de 00 a 59, separados de las horas.</small>
+              <small id="trabajo-duracion-ayuda">
+                Puedes registrar solo minutos, dejando las horas en 0 o vacías. Minutos de 00 a 59;
+                el cobro es proporcional a la tarifa por hora.
+              </small>
             </div>
           )}
           <div className="field-group">

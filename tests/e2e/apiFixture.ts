@@ -86,6 +86,36 @@ export async function mockApi(page: Page, role = 'Admin') {
           },
         })
       }
+      if (url.pathname === '/api/estadisticas/clientes-con-saldo') {
+        const grouped = new Map<
+          string,
+          { clienteId: string; nombreCliente: string; totalPendiente: number }
+        >()
+        for (const work of state.works.filter(
+          (w) => w.estado !== 'Anulado' && w.saldoPendiente > 0,
+        )) {
+          const row = grouped.get(work.clienteId) ?? {
+            clienteId: work.clienteId,
+            nombreCliente: work.nombreCliente,
+            totalPendiente: 0,
+          }
+          row.totalPendiente += work.saldoPendiente
+          grouped.set(work.clienteId, row)
+        }
+        const items = [...grouped.values()].sort((a, b) =>
+          a.nombreCliente.localeCompare(b.nombreCliente),
+        )
+        const page = Number(url.searchParams.get('page') ?? 1)
+        return route.fulfill({
+          json: {
+            items: items.slice((page - 1) * 10, page * 10),
+            page,
+            pageSize: 10,
+            totalCount: items.length,
+            totalPages: Math.ceil(items.length / 10),
+          },
+        })
+      }
       if (url.pathname === '/api/estadisticas/resumen')
         return route.fulfill({
           json: {
@@ -98,9 +128,13 @@ export async function mockApi(page: Page, role = 'Admin') {
             totalCuentas: state.accounts
               .filter((c) => c.activa && /caja|efectivo/i.test(c.nombreCuenta))
               .reduce((s, c) => s + c.saldoActual, 0),
-            totalFacturado: state.works
-              .filter((w) => w.estado !== 'Anulado')
-              .reduce((s, w) => s + w.montoTotal, 0),
+            totalFacturado:
+              state.accounts
+                .filter((c) => c.activa && /caja|efectivo/i.test(c.nombreCuenta))
+                .reduce((s, c) => s + c.saldoActual, 0) +
+              state.works
+                .filter((w) => w.estado !== 'Anulado')
+                .reduce((s, w) => s + w.saldoPendiente, 0),
             prestamosPorCobrar: 0,
             porCobrarTotal: state.works
               .filter((w) => w.estado !== 'Anulado')

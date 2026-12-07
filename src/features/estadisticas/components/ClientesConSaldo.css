@@ -1,0 +1,52 @@
+.inicio-clientes-saldo {
+  min-width: 0;
+  margin-top: 25px;
+  padding: 23px;
+  border: 1px solid #e2e9e3;
+  border-radius: 12px;
+  background: #fff;
+}
+.inicio-clientes-saldo h2 {
+  margin: 0;
+  color: #183f38;
+  font-size: 16px;
+}
+.inicio-clientes-saldo table {
+  width: 100%;
+  margin-top: 20px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.inicio-clientes-saldo th,
+.inicio-clientes-saldo td {
+  padding: 15px 16px;
+  border-bottom: 1px solid #e6ecea;
+  text-align: left;
+}
+.inicio-clientes-saldo th {
+  color: #375750;
+  background: #f3f7f6;
+  font-weight: 650;
+}
+.inicio-clientes-saldo td:first-child {
+  overflow-wrap: anywhere;
+}
+.inicio-clientes-saldo th:last-child,
+.inicio-clientes-saldo td:last-child {
+  text-align: right;
+}
+.inicio-clientes-saldo td:last-child {
+  color: #b42318;
+  font-weight: 650;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .inicio-clientes-saldo {
+    padding: 18px;
+  }
+  .inicio-clientes-saldo th,
+  .inicio-clientes-saldo td {
+    padding: 12px 8px;
+    font-size: 13px;
+  }
+}

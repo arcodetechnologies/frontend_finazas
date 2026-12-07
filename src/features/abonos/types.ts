@@ -26,6 +26,52 @@ export interface RegistrarAbono {
   montoAbono: number
   nota: string | null
 }
+export type RegistrarAbonoCliente = Omit<RegistrarAbono, 'trabajoId'>
+export interface DistribucionAbonoCliente {
+  clienteId: string
+  nombreCliente: string
+  saldoPendiente: number
+  trabajosPendientes: number
+  montoAbono: number
+  excedente: number
+  aplicaciones: {
+    trabajoId: string
+    codigoTrabajo: string
+    fechaTrabajo: string
+    saldoAnterior: number
+    montoAbono: number
+    saldoRestante: number
+  }[]
+}
+export interface RegistroAbonoCliente {
+  operacionId: string
+  montoAbono: number
+  abonos: Abono[]
+}
+export function isDistribucionAbonoCliente(value: unknown): value is DistribucionAbonoCliente {
+  return (
+    registro(
+      value,
+      ['clienteId', 'nombreCliente'],
+      ['saldoPendiente', 'trabajosPendientes', 'montoAbono', 'excedente'],
+    ) &&
+    Array.isArray(value.aplicaciones) &&
+    value.aplicaciones.every((a) =>
+      registro(
+        a,
+        ['trabajoId', 'codigoTrabajo', 'fechaTrabajo'],
+        ['saldoAnterior', 'montoAbono', 'saldoRestante'],
+      ),
+    )
+  )
+}
+export function isRegistroAbonoCliente(value: unknown): value is RegistroAbonoCliente {
+  return (
+    registro(value, ['operacionId'], ['montoAbono']) &&
+    Array.isArray(value.abonos) &&
+    value.abonos.every(isAbono)
+  )
+}
 export interface EditarAbono {
   cuentaId: string
   fechaAbono: string
@@ -42,6 +88,7 @@ export interface AbonosPage {
   totalVigente: number
 }
 export interface AbonosFilter {
+  clienteId?: string
   search: string
   estado: string
   fechaDesde: string
@@ -86,3 +133,4 @@ export function isAbonosPage(value: unknown): value is AbonosPage {
     )
   )
 }
+import { registro } from '../finanzas/types'

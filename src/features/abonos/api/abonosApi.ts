@@ -1,6 +1,15 @@
 import { apiRequest } from '../../../shared/api/httpClient'
-import { isAbono, isAbonosPage } from '../types'
-import type { Abono, AbonosPage, AbonosFilter, RegistrarAbono, EditarAbono } from '../types'
+import { isAbono, isAbonosPage, isDistribucionAbonoCliente, isRegistroAbonoCliente } from '../types'
+import type {
+  Abono,
+  AbonosPage,
+  AbonosFilter,
+  RegistrarAbono,
+  EditarAbono,
+  RegistrarAbonoCliente,
+  RegistroAbonoCliente,
+  DistribucionAbonoCliente,
+} from '../types'
 import { isTrabajosPage } from '../../trabajos/types'
 import type { TrabajosPage } from '../../trabajos/types'
 
@@ -35,6 +44,7 @@ export async function listarAbonos(
 ): Promise<AbonosPage> {
   const params = new URLSearchParams({ page: String(filter.page), pageSize: '10' })
   if (filter.search.trim()) params.set('search', filter.search.trim())
+  if (filter.clienteId) params.set('clienteId', filter.clienteId)
   if (filter.estado !== 'todos') params.set('anulado', String(filter.estado === 'anulados'))
   if (filter.fechaDesde) params.set('fechaDesde', filter.fechaDesde)
   if (filter.fechaHasta) params.set('fechaHasta', filter.fechaHasta)
@@ -47,13 +57,31 @@ export async function registrarAbono(token: string, data: RegistrarAbono): Promi
   if (!isAbono(body)) throw new Error('No se pudo leer el abono registrado.')
   return body
 }
-export async function anularAbono(token: string, id: string, motivo: string): Promise<Abono> {
-  const body = await apiRequest(`/abonos/${id}/anular`, {
+export async function registrarAbonoCliente(
+  token: string,
+  data: RegistrarAbonoCliente,
+): Promise<RegistroAbonoCliente> {
+  const body = await apiRequest('/abonos/por-cliente', {
     accessToken: token,
-    method: 'PATCH',
-    body: { motivo },
+    method: 'POST',
+    body: data,
   })
-  if (!isAbono(body)) throw new Error('No se pudo leer la anulación del abono.')
+  if (!isRegistroAbonoCliente(body)) throw new Error('No se pudo leer el abono distribuido.')
+  return body
+}
+export async function consultarDistribucionCliente(
+  token: string,
+  clienteId: string,
+  montoAbono: number,
+  signal?: AbortSignal,
+): Promise<DistribucionAbonoCliente> {
+  const params = new URLSearchParams({ montoAbono: String(montoAbono) })
+  const body = await apiRequest(`/abonos/por-cliente/${clienteId}/distribucion?${params}`, {
+    accessToken: token,
+    signal,
+  })
+  if (!isDistribucionAbonoCliente(body))
+    throw new Error('No se pudo consultar la distribución del abono.')
   return body
 }
 export async function buscarTrabajosPendientes(
