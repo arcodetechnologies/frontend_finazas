@@ -31,6 +31,9 @@ export interface ResumenFinanciero {
   deudasPorPagar: number
   pagosDeudasMes: number
   actualizadoEn: string
+  ivaPorPagar: number
+  loQueTengoSinIva: number
+  ivaResetAt: string | null
 }
 function numericObject(value: unknown, keys: string[]): value is Record<string, number> {
   return (
@@ -71,6 +74,10 @@ export async function obtenerResumen(
   signal?: AbortSignal,
 ): Promise<ResumenFinanciero> {
   const body = await apiRequest('/estadisticas/resumen', { accessToken: token, signal })
+  return leerResumen(body)
+}
+
+function leerResumen(body: unknown): ResumenFinanciero {
   if (
     !numericObject(body, [
       'saldoEfectivo',
@@ -87,11 +94,32 @@ export async function obtenerResumen(
       'gastosMes',
       'deudasPorPagar',
       'pagosDeudasMes',
+      'ivaPorPagar',
+      'loQueTengoSinIva',
     ]) ||
     !['periodoDesde', 'periodoHasta', 'actualizadoEn'].every(
       (k) => typeof (body as Record<string, unknown>)[k] === 'string',
+    ) ||
+    !(
+      'ivaResetAt' in body &&
+      (body.ivaResetAt === null ||
+        (typeof body.ivaResetAt === 'string' && Number.isFinite(Date.parse(body.ivaResetAt))))
     )
   )
     throw new Error('No se pudo leer el resumen financiero.')
   return body as unknown as ResumenFinanciero
+}
+
+export async function reiniciarContadorIva(
+  token: string,
+  ivaResetAtAnterior: string | null,
+  confirmacion: string,
+): Promise<ResumenFinanciero> {
+  return leerResumen(
+    await apiRequest('/estadisticas/iva/reiniciar', {
+      accessToken: token,
+      method: 'POST',
+      body: { ivaResetAtAnterior, confirmacion },
+    }),
+  )
 }

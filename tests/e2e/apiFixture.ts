@@ -23,6 +23,7 @@ export async function mockApi(page: Page, role = 'Admin') {
     clients: [] as Cliente[],
     accounts: [] as Cuenta[],
     works: [] as Trabajo[],
+    ivaResetAt: null as string | null,
   }
   const session = () => ({
     accessToken: 'token-e2e',
@@ -116,7 +117,35 @@ export async function mockApi(page: Page, role = 'Admin') {
           },
         })
       }
-      if (url.pathname === '/api/estadisticas/resumen')
+      if (url.pathname === '/api/estadisticas/iva/reiniciar' && method === 'POST') {
+        if (role !== 'Admin') return route.fulfill({ status: 403, json: {} })
+        if (
+          typeof body?.confirmacion !== 'string' ||
+          body.confirmacion.trim().toLowerCase() !== 'corte'
+        )
+          return route.fulfill({ status: 400, json: { detail: 'Escribe corte para confirmar.' } })
+        if (body?.ivaResetAtAnterior !== state.ivaResetAt)
+          return route.fulfill({
+            status: 409,
+            json: { detail: 'El contador de IVA ya fue reiniciado.' },
+          })
+        state.ivaResetAt = new Date().toISOString()
+      }
+      if (
+        url.pathname === '/api/estadisticas/resumen' ||
+        url.pathname === '/api/estadisticas/iva/reiniciar'
+      ) {
+        const ivaPorPagar = state.works
+          .filter(
+            (w) =>
+              w.estado !== 'Anulado' &&
+              w.porcentajeIva > 0 &&
+              (!state.ivaResetAt || Date.parse(w.fechaCreacion) >= Date.parse(state.ivaResetAt)),
+          )
+          .reduce((s, w) => s + w.montoTotal - w.subtotal, 0)
+        const totalCuentas = state.accounts
+          .filter((c) => c.activa && /caja|efectivo/i.test(c.nombreCuenta))
+          .reduce((s, c) => s + c.saldoActual, 0)
         return route.fulfill({
           json: {
             saldoEfectivo: state.accounts
@@ -152,8 +181,12 @@ export async function mockApi(page: Page, role = 'Admin') {
             periodoDesde: '2026-11-01',
             periodoHasta: '2026-11-30',
             actualizadoEn: new Date().toISOString(),
+            ivaPorPagar,
+            loQueTengoSinIva: totalCuentas - ivaPorPagar,
+            ivaResetAt: state.ivaResetAt,
           },
         })
+      }
 
       if (url.pathname === '/api/clientes' && method === 'POST') {
         const cliente = {

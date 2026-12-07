@@ -28,6 +28,7 @@ it.each([
   ['GET', 'auth/me'],
   ['GET', `cuentas/${id}/movimientos`],
   ['GET', 'estadisticas/clientes-con-saldo'],
+  ['POST', 'estadisticas/iva/reiniciar'],
   ['POST', 'abonos/por-cliente'],
   ['GET', `abonos/por-cliente/${id}/distribucion`],
   ['POST', `deudas/${id}/abonos`],

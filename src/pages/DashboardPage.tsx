@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { useAuth } from '../features/auth/hooks/useAuth'
 import { Icon } from '../shared/ui/Icon'
 import { ClientesConSaldo } from '../features/estadisticas/components/ClientesConSaldo'
+import { ResumenIva } from '../features/estadisticas/components/ResumenIva'
 import { useRemoteData } from '../shared/hooks/useRemoteData'
 import { StatCards } from '../shared/ui/StatCards'
 import { obtenerResumen } from '../features/estadisticas/api/estadisticasApi'
@@ -162,6 +163,15 @@ export function DashboardPage() {
               ]}
             />
           </div>
+          <ResumenIva
+            token={token}
+            isAdmin={user.rol === 'Admin'}
+            summary={stats.data}
+            isLoading={stats.isLoading}
+            error={stats.error}
+            onRefresh={stats.reload}
+            onReset={stats.replaceData}
+          />
         </div>
         <p className="summary-note">
           Los saldos incluyen únicamente cuentas activas. Puedes asignar el grupo desde{' '}

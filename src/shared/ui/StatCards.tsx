@@ -1,5 +1,6 @@
 import { Icon } from './Icon'
 import type { IconName } from './Icon'
+import type { ReactNode } from 'react'
 import './StatCards.css'
 
 export interface StatItem {
@@ -10,6 +11,7 @@ export interface StatItem {
   tone: 'mint' | 'green' | 'amber' | 'violet'
   detail?: string
   format?: 'currency'
+  action?: ReactNode
 }
 export function StatCards({
   items,
@@ -35,8 +37,11 @@ export function StatCards({
             <span className="stat-icon">
               <Icon name={item.icon} size={24} />
             </span>
-            <div>
-              <h2>{item.label}</h2>
+            <div className="stat-content">
+              <div className="stat-card-heading">
+                <h2>{item.label}</h2>
+                {item.action}
+              </div>
               <p className="stat-value">{isLoading || error ? '—' : item.value}</p>
               {item.detail && <small>{item.detail}</small>}
             </div>
