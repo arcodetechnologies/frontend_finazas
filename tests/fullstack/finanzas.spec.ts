@@ -104,9 +104,17 @@ test('tesorería y deudas registran y revierten movimientos manteniendo los sald
   await navegar(page, 'Gastos')
   await abrirNuevo(page)
   await page.getByLabel('Concepto *', { exact: true }).fill(`Combustible ${unique}`)
+  await page.getByLabel('Categoría *', { exact: true }).selectOption('Familia')
   await page.getByLabel('Cuenta de pago *', { exact: true }).selectOption(a.id)
   await page.getByLabel('Monto (₡) *', { exact: true }).fill('200')
   const expense = await guardarModal(page, 'Guardar gasto', 'gastos')
+  await page
+    .getByRole('combobox', { name: 'Filtrar por categoría', exact: true })
+    .selectOption('Familia')
+  await filtrar(page, `Combustible ${unique}`)
+  await expect(page.getByRole('row').filter({ hasText: `Combustible ${unique}` })).toContainText(
+    'Familia',
+  )
   await accesibilidad(page)
   await navegar(page, 'Deudas por pagar')
   await abrirNuevo(page)
@@ -184,7 +192,7 @@ test('cotizaciones, préstamos, tarjetas y PDF funcionan sin afectar las cuentas
     `Préstamo ${unique}`,
   )
   await page.getByLabel('Cuenta que recibe el abono *', { exact: true }).selectOption(account.id)
-  await page.getByLabel('Monto del abono (₡) *', { exact: true }).fill('100')
+  await page.getByLabel('Monto del abono (₡) *', { exact: true }).fill('50')
   const abono = page.waitForResponse(
     (r) =>
       new URL(r.url()).pathname === `/api/prestamos/${loan.id}/abonos` &&
@@ -196,6 +204,27 @@ test('cotizaciones, préstamos, tarjetas y PDF funcionan sin afectar las cuentas
     .click()
   expect((await abono).status()).toBe(200)
   await expect(page.getByRole('dialog')).toHaveCount(0)
+  const pendiente = page
+    .locator('.gestion-summary')
+    .filter({ hasText: 'Saldo pendiente del filtro' })
+  await expect(pendiente).toContainText('₡50,00')
+  await page
+    .getByRole('button', { name: `Registrar abono al préstamo ${loan.id}`, exact: true })
+    .click()
+  await page.getByLabel('Cuenta que recibe el abono *', { exact: true }).selectOption(account.id)
+  await page.getByLabel('Monto del abono (₡) *', { exact: true }).fill('50')
+  const segundoAbono = page.waitForResponse(
+    (r) =>
+      new URL(r.url()).pathname === `/api/prestamos/${loan.id}/abonos` &&
+      r.request().method() === 'POST',
+  )
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Registrar abono', exact: true })
+    .click()
+  expect((await segundoAbono).status()).toBe(200)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(pendiente).toContainText('₡0,00')
   await expect(
     page.getByRole('button', { name: `Registrar abono al préstamo ${loan.id}`, exact: true }),
   ).toBeDisabled()

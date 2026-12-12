@@ -50,7 +50,7 @@ export interface GuardarTransferencia {
   monto: number
   descripcion: string | null
 }
-export const categoriasGasto = ['Personal', 'BackHoe', 'Vagoneta', 'Lujocri']
+export const categoriasGasto = ['Personal', 'BackHoe', 'Vagoneta', 'Lujocri', 'Familia']
 export const isGasto = (v: unknown): v is Gasto =>
   registro(
     v,
