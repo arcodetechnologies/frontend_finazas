@@ -16,6 +16,7 @@ import { ClienteSelect } from '../finanzas/components/ClienteSelect'
 import { StatCards, type StatItem } from '../../shared/ui/StatCards'
 import { Paginacion } from '../../shared/ui/Paginacion'
 import { descargarPdf } from './descargarPdf'
+import { VistaPreviaPdf } from './VistaPreviaPdf'
 import './Reportes.css'
 export function HistorialTrabajos() {
   const { session } = useAuth(),
@@ -31,6 +32,7 @@ export function HistorialTrabajos() {
   })
   const [downloading, setDownloading] = useState(false),
     [downloadError, setDownloadError] = useState('')
+  const [previewPath, setPreviewPath] = useState<string | null>(null)
   const soloPendientes = filter.estado === 'Pendiente'
   const params = new URLSearchParams(
     [['excluirAnulados', 'true'], ...Object.entries(filter)]
@@ -149,6 +151,15 @@ export function HistorialTrabajos() {
         <div className="gestion-account-actions">
           <button className="button-secondary" disabled={remote.isLoading} onClick={remote.reload}>
             Actualizar reporte
+          </button>
+          <button
+            id="visualizar-reporte-pdf"
+            type="button"
+            className="button-secondary"
+            disabled={remote.isLoading || !!remote.error}
+            onClick={() => setPreviewPath(`/reportes/trabajos.pdf?${params}`)}
+          >
+            Visualizar
           </button>
           <button
             className="button-primary"
@@ -373,6 +384,9 @@ export function HistorialTrabajos() {
           </>
         )}
       </section>
+      {previewPath && (
+        <VistaPreviaPdf token={token} path={previewPath} onClose={() => setPreviewPath(null)} />
+      )}
       <p className="gestion-hint">
         El PDF incluye todos los servicios sin anular del filtro, hasta 5.000 trabajos. Las
         cotizaciones se descargan desde su propio detalle.

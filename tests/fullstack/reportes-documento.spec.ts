@@ -6,6 +6,12 @@ import { fechaHoyCostaRica } from '../../src/shared/format/fechas'
 test('Reportes descarga el documento PIS con todos los trabajos filtrados, horas, viajes e IVA', async ({
   page,
 }, testInfo) => {
+  const browserErrors: string[] = []
+  page.on('pageerror', (error) => browserErrors.push(error.message))
+  page.on('console', (message) => {
+    if (message.type() === 'error' && message.text().includes('Content Security Policy'))
+      browserErrors.push(message.text())
+  })
   await page.goto('/login')
   await page.getByLabel('Correo electrónico', { exact: true }).fill('admin@e2e.example.test')
   await page.getByLabel('Contraseña', { exact: true }).fill('PruebaIntegrada123!')
@@ -159,9 +165,79 @@ test('Reportes descarga el documento PIS con todos los trabajos filtrados, horas
   await expect(page.getByRole('heading', { name: 'Abonado del período', exact: true })).toHaveCount(
     0,
   )
+  let downloads = 0
+  page.on('download', () => {
+    downloads++
+  })
+  const previewResponse = page.waitForResponse(
+    (r) => new URL(r.url()).pathname === '/api/reportes/trabajos.pdf',
+  )
+  await page.getByRole('button', { name: 'Visualizar', exact: true }).click()
+  const previewRequest = await previewResponse
+  expect(previewRequest.status()).toBe(200)
+  expect(new URL(previewRequest.url()).searchParams.get('soloConSaldo')).toBe('true')
+  expect(new URL(previewRequest.url()).searchParams.get('search')).toBe(unique)
+  const preview = page.getByRole('dialog', { name: 'Vista previa del reporte PDF', exact: true })
+  await expect(preview.getByRole('region', { name: 'Texto de la página del PDF' })).toContainText(
+    'Reporte de Trabajo',
+  )
+  const canvas = preview.getByRole('img', { name: 'Página 1 del reporte PDF', exact: true })
+  const painted = await canvas.evaluate((element) => {
+    const surface = element as HTMLCanvasElement
+    const context = surface.getContext('2d')!
+    const pixels = context.getImageData(0, 0, surface.width, surface.height).data
+    let dark = 0
+    for (let i = 0; i < pixels.length; i += 4)
+      if (pixels[i + 3] && pixels[i] < 150 && pixels[i + 1] < 150) dark++
+    return dark
+  })
+  expect(painted).toBeGreaterThan(100)
+  const renderedPages = [
+    await preview.getByRole('region', { name: 'Texto de la página del PDF' }).innerText(),
+  ]
+  const nextPdf = preview.getByRole('button', { name: 'Página siguiente del PDF', exact: true })
+  for (let i = 0; i < 10 && (await nextPdf.isEnabled()); i++) {
+    await nextPdf.click()
+    await expect(preview.locator('.pdf-preview-page')).toHaveAttribute('aria-busy', 'false')
+    renderedPages.push(
+      await preview.getByRole('region', { name: 'Texto de la página del PDF' }).innerText(),
+    )
+  }
+  // Los códigos largos pueden ocupar varias líneas sin perder ningún carácter.
+  const printedText = renderedPages.join('\n').replace(/\s+/g, '')
+  for (let i = 1; i <= 11; i++) expect(printedText).toContain(`REP-${unique.toUpperCase()}-${i}`)
+  expect(printedText).not.toContain(`REP-${unique.toUpperCase()}-12`)
+  expect(printedText).toContain(`REP-${unique.toUpperCase()}-VIAJE`)
+  expect(printedText).toContain(`REP-${unique.toUpperCase()}-HORA`)
+  await expect(preview.getByRole('region', { name: 'Texto de la página del PDF' })).toContainText(
+    '12.893,50',
+  )
+  await expect(preview.getByRole('region', { name: 'Texto de la página del PDF' })).toContainText(
+    'Total por Pagar',
+  )
+  const summaryText = preview.getByRole('region', { name: 'Texto de la página del PDF' })
+  await expect(summaryText).toContainText(/Total de horas de BackHoe\s+8 h 15 min\s+₡\s*4\.950,00/)
+  await expect(summaryText).toContainText(/Total de horas de Vagoneta\s+1 h 35 min\s+₡\s*1\.900,00/)
+  await expect(summaryText).toContainText(/Total de viajes\s+2\s+₡\s*4\.000,00/)
+  await preview.getByRole('button', { name: 'Aumentar zoom del PDF', exact: true }).click()
+  await expect(preview.getByText('125%', { exact: true })).toBeVisible()
+  await expect(preview.locator('.pdf-preview-page')).toHaveAttribute('aria-busy', 'false')
+  expect(downloads).toBe(0)
+  expect(
+    (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze())
+      .violations,
+  ).toEqual([])
+  await preview.screenshot({ path: testInfo.outputPath('vista-previa-pdf.png') })
+  await page.keyboard.press('Escape')
+  await expect(preview).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Visualizar', exact: true })).toBeFocused()
+  const downloadResponse = page.waitForResponse(
+    (r) => new URL(r.url()).pathname === '/api/reportes/trabajos.pdf',
+  )
   const downloading = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Descargar reporte PDF', exact: true }).click()
   const download = await downloading
+  expect(new URL((await downloadResponse).url()).search).toBe(new URL(previewRequest.url()).search)
   expect(download.suggestedFilename()).toBe('Reporte-de-trabajos-PIS.pdf')
   const path = testInfo.outputPath('reporte-pis.pdf')
   await download.saveAs(path)
@@ -171,14 +247,12 @@ test('Reportes descarga el documento PIS con todos los trabajos filtrados, horas
   expect(pdf).toContain('Reporte de Trabajo')
   expect(pdf).not.toContain('DOCUMENTO DE COBRO')
   expect(pdf).toContain('/Subtype /Image /Width 500 /Height 500')
-  for (let i = 1; i <= 11; i++) expect(pdf).toContain(`(REP-${unique.toUpperCase()}-${i})`)
-  expect(pdf).not.toContain(`REP-${unique.toUpperCase()}-12`)
-  expect(pdf).toContain(`REP-${unique.toUpperCase()}-VIAJE`)
   expect(pdf).toContain('8 h 15 min')
   expect(pdf).toContain('1 h 35 min')
   expect(pdf).toContain('Total de horas de BackHoe')
   expect(pdf).toContain('Total de horas de Vagoneta')
   expect(pdf).toContain('Total de viajes')
+  expect(pdf).toContain('4.950,00')
   expect(pdf).toContain('Precio por viaje')
   expect(pdf).toContain('2.000,00')
   expect(pdf).toContain('500,00')
@@ -225,9 +299,24 @@ test('Reportes descarga el documento PIS con todos los trabajos filtrados, horas
   await expect(tripCount.locator('strong')).toHaveText('2')
   await expect(page.getByRole('columnheader', { name: 'IVA', exact: true })).toHaveCount(0)
   await expect(page.getByRole('heading', { name: 'IVA', exact: true })).toHaveCount(0)
+  const beforePreview = downloads
+  await page.getByRole('button', { name: 'Visualizar', exact: true }).click()
+  const filteredPreview = page.getByRole('dialog', {
+    name: 'Vista previa del reporte PDF',
+    exact: true,
+  })
+  await expect(
+    filteredPreview.getByRole('region', { name: 'Texto de la página del PDF' }),
+  ).toContainText('7.400,00')
+  await expect(
+    filteredPreview.getByRole('region', { name: 'Texto de la página del PDF' }),
+  ).not.toContainText('IVA')
+  expect(downloads).toBe(beforePreview)
+  await filteredPreview.getByRole('button', { name: 'Cerrar vista previa', exact: true }).click()
   const untaxedDownload = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Descargar reporte PDF', exact: true }).click()
   const untaxedPath = testInfo.outputPath('reporte-sin-iva.pdf')
   await (await untaxedDownload).saveAs(untaxedPath)
   expect((await readFile(untaxedPath)).toString('ascii')).not.toContain('(IVA')
+  expect(browserErrors).toEqual([])
 })
