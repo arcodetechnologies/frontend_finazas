@@ -142,7 +142,8 @@ test('Reportes descarga el documento PIS con todos los trabajos filtrados, horas
   await expect(truckHours.locator('strong')).toHaveText('01:35')
   await expect(tripCount.locator('strong')).toHaveText('2')
   await stateFilter.selectOption('Pendiente')
-  await expect(total).toContainText('₡12.893,50')
+  // Total por Pagar sin IVA: subtotal pendiente menos el abono aplicado.
+  await expect(total).toContainText('₡12.250,00')
   await expect(
     page
       .locator('.stat-card')
@@ -212,7 +213,7 @@ test('Reportes descarga el documento PIS con todos los trabajos filtrados, horas
   expect(printedText).toContain(`REP-${unique.toUpperCase()}-VIAJE`)
   expect(printedText).toContain(`REP-${unique.toUpperCase()}-HORA`)
   await expect(preview.getByRole('region', { name: 'Texto de la página del PDF' })).toContainText(
-    '12.893,50',
+    '12.250,00',
   )
   await expect(preview.getByRole('region', { name: 'Texto de la página del PDF' })).toContainText(
     'Total por Pagar',
@@ -269,8 +270,8 @@ test('Reportes descarga el documento PIS con todos los trabajos filtrados, horas
   expect(pdf).toContain('Lastre')
   expect(pdf).toContain('2 viajes')
   expect(pdf).toContain('12.993,50')
-  expect(pdf).toContain('12.893,50')
-  expect(pdf).toContain('408,50')
+  expect(pdf).toContain('12.250,00')
+  expect(pdf).toContain('350,00')
   expect(pdf).toContain('643,50')
   expect(pdf).toContain('Total por Pagar')
   expect(pdf).toContain('(Total del trabajo)')
@@ -291,8 +292,8 @@ test('Reportes descarga el documento PIS con todos los trabajos filtrados, horas
   const partialRow = page
     .getByRole('row')
     .filter({ has: page.getByText(`REP-${unique.toUpperCase()}-1`, { exact: true }) })
-  await expect(partialRow).toContainText('₡408,50')
-  await expect(total).toContainText('₡12.893,50')
+  await expect(partialRow).toContainText('₡350,00')
+  await expect(total).toContainText('₡12.250,00')
   await expect(backhoeHours.locator('strong')).toHaveText('08:15')
   await expect(truckHours.locator('strong')).toHaveText('01:35')
   await stateFilter.selectOption('Pagado')

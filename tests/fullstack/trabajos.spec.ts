@@ -56,7 +56,8 @@ test('trabajos registra y edita en modales, confirma eliminar y anular y actuali
       .getByRole('article')
       .filter({ has: page.getByRole('heading', { name: label, exact: true }) })
   await expect(card('Facturado')).toContainText('₡5.651,41')
-  await expect(card('Por cobrar')).toContainText('₡5.651,41')
+  // Por cobrar muestra el subtotal sin IVA: 2 h 30 min x 2.000,50.
+  await expect(card('Por cobrar')).toContainText('₡5.001,25')
   await expect(card('Cobrado')).toContainText('₡0,00')
   await page.getByRole('button', { name: `Editar ${code}`, exact: true }).click()
   await expect(page.getByRole('dialog', { name: 'Editar trabajo', exact: true })).toBeVisible()

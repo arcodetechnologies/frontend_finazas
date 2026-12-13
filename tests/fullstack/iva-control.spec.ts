@@ -1,8 +1,17 @@
 import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { formatearColones } from '../../src/shared/format/colones'
+import { fechaHoyCostaRica } from '../../src/shared/format/fechas'
 
-test('IVA exige escribir corte, persiste compartido, conserva históricos y suma solo trabajos nuevos válidos', async ({
+type ResumenIva = {
+  ivaPorPagar: number
+  totalCuentas: number
+  loQueTengoSinIva: number
+  totalFacturado: number
+  ivaResetAt: string | null
+}
+
+test('El IVA se reserva al pagar completo, el corte paga cada cuenta y User solo ve su resumen', async ({
   page,
   browser,
 }, testInfo) => {
@@ -25,27 +34,31 @@ test('IVA exige escribir corte, persiste compartido, conserva históricos y suma
     data: { nombreCuenta: `Caja IVA ${unique}`, montoInicial: 10000, tipoCuenta: 'Efectivo' },
   })
   expect(account.status(), await account.text()).toBe(201)
-  const workRequest = {
-    codigoTrabajo: `IVA-${unique}-ANTES`,
-    clienteId,
-    tipoServicio: 'BackHoe',
-    fechaTrabajo: '2025-01-10',
-    cantidadHoras: 1,
-    tarifaPorHora: 1000,
-    porcentajeIva: 13,
-  }
-  const created = await page.request.post('/api/trabajos', { headers, data: workRequest })
-  expect(created.status()).toBe(201)
+  const { id: cuentaId } = (await account.json()) as { id: string }
+
+  // Pago inmediato de 1.000 + 13%: el IVA queda reservado en el fondo global.
+  const created = await page.request.post('/api/trabajos', {
+    headers,
+    data: {
+      codigoTrabajo: `IVA-${unique}-PAGADO`,
+      clienteId,
+      tipoServicio: 'BackHoe',
+      fechaTrabajo: '2025-01-10',
+      cantidadHoras: 1,
+      tarifaPorHora: 1000,
+      porcentajeIva: 13,
+      pagadoInmediato: true,
+      cuentaId,
+    },
+  })
+  expect(created.status(), await created.text()).toBe(201)
   const work = (await created.json()) as { id: string }
   const oldWork = await (await page.request.get(`/api/trabajos/${work.id}`, { headers })).json()
   const before = (await (
     await page.request.get('/api/estadisticas/resumen', { headers })
-  ).json()) as {
-    ivaPorPagar: number
-    totalCuentas: number
-    totalFacturado: number
-    ivaResetAt: string | null
-  }
+  ).json()) as ResumenIva
+  expect(before.ivaPorPagar).toBeGreaterThanOrEqual(130)
+
   await page.goto('/dashboard')
   const panel = page.getByRole('region', { name: 'Control de IVA', exact: true })
   const card = (name: string) =>
@@ -54,6 +67,7 @@ test('IVA exige escribir corte, persiste compartido, conserva históricos y suma
   const net = card('Lo que tengo (sin IVA)').locator('.stat-value')
   await expect(iva).toHaveText(formatearColones(before.ivaPorPagar))
   await expect(net).toHaveText(formatearColones(before.totalCuentas - before.ivaPorPagar))
+
   await page.getByRole('button', { name: 'Reiniciar contador de IVA', exact: true }).click()
   let dialog = page.getByRole('dialog', { name: 'Reiniciar contador de IVA', exact: true })
   const confirm = page.getByRole('button', { name: 'Sí, reiniciar IVA', exact: true })
@@ -62,6 +76,7 @@ test('IVA exige escribir corte, persiste compartido, conserva históricos y suma
   await expect(confirm).toBeDisabled()
   await dialog.getByRole('button', { name: 'Cancelar', exact: true }).click()
   await expect(iva).toHaveText(formatearColones(before.ivaPorPagar))
+
   await page.getByRole('button', { name: 'Reiniciar contador de IVA', exact: true }).click()
   dialog = page.getByRole('dialog', { name: 'Reiniciar contador de IVA', exact: true })
   await expect(dialog.getByLabel('Escribe corte para confirmar', { exact: true })).toHaveValue('')
@@ -74,43 +89,75 @@ test('IVA exige escribir corte, persiste compartido, conserva históricos y suma
     ivaResetAtAnterior: before.ivaResetAt,
     confirmacion: 'corte',
   })
-  const cut = (await response.json()) as {
-    ivaResetAt: string
-    ivaPorPagar: number
-    totalCuentas: number
-    totalFacturado: number
-  }
+  const cut = (await response.json()) as ResumenIva
   expect(cut.ivaPorPagar).toBe(0)
-  expect(cut.totalCuentas).toBe(before.totalCuentas)
-  expect(cut.totalFacturado).toBe(before.totalFacturado)
+  // Pagar el fondo saca de las cuentas exactamente el IVA reservado.
+  expect(cut.totalFacturado).toBe(before.totalFacturado - before.ivaPorPagar)
+  expect(cut.loQueTengoSinIva).toBe(before.totalCuentas - before.ivaPorPagar)
   await expect(dialog).toHaveCount(0)
   await expect(iva).toHaveText('₡0,00')
   await expect(net).toHaveText(formatearColones(cut.totalCuentas))
-  await expect(page.getByRole('status')).toContainText('Contador de IVA reiniciado')
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Contador de IVA reiniciado' }),
+  ).toBeVisible()
   await expect(panel.getByText(/^Último corte:/)).toBeVisible()
   expect(await (await page.request.get(`/api/trabajos/${work.id}`, { headers })).json()).toEqual(
     oldWork,
   )
+  const accountsAfterCut = (await (await page.request.get('/api/cuentas', { headers })).json()) as {
+    id: string
+    saldoActual: number
+  }[]
+  expect(accountsAfterCut.find((c) => c.id === cuentaId)?.saldoActual).toBe(11000)
+
   await page.reload()
   await expect(iva).toHaveText('₡0,00')
   await expect(panel.getByText(/^Último corte:/)).toBeVisible()
-  const fresh = await page.request.post('/api/trabajos', {
+
+  // Un trabajo sin pagar no reserva IVA; al pagarlo completo sí, y al borrar el abono se libera.
+  const pending = await page.request.post('/api/trabajos', {
     headers,
-    data: { ...workRequest, codigoTrabajo: `IVA-${unique}-DESPUES`, tarifaPorHora: 2000 },
+    data: {
+      codigoTrabajo: `IVA-${unique}-NUEVO`,
+      clienteId,
+      tipoServicio: 'BackHoe',
+      fechaTrabajo: fechaHoyCostaRica(),
+      cantidadHoras: 1,
+      tarifaPorHora: 2000,
+      porcentajeIva: 13,
+    },
   })
-  expect(fresh.status()).toBe(201)
-  const { id: freshId } = (await fresh.json()) as { id: string }
-  // Fecha del trabajo anterior al corte; su creación posterior sí debe contabilizarse.
-  await page.getByRole('button', { name: 'Actualizar resumen', exact: true }).click()
-  await expect(iva).toHaveText('₡260,00')
-  await expect(net).toHaveText(formatearColones(cut.totalCuentas - 260))
-  const cancelled = await page.request.patch(`/api/trabajos/${freshId}/anular`, {
-    headers,
-    data: { motivo: 'IVA de trabajo anulado' },
-  })
-  expect(cancelled.status()).toBe(200)
+  expect(pending.status(), await pending.text()).toBe(201)
+  const pendingWork = (await pending.json()) as { id: string }
   await page.getByRole('button', { name: 'Actualizar resumen', exact: true }).click()
   await expect(iva).toHaveText('₡0,00')
+
+  const payment = await page.request.post('/api/abonos', {
+    headers,
+    data: {
+      operacionId: crypto.randomUUID(),
+      clienteId,
+      trabajoId: pendingWork.id,
+      cuentaId,
+      fechaAbono: fechaHoyCostaRica(),
+      montoAbono: 2260,
+    },
+  })
+  expect(payment.status(), await payment.text()).toBe(201)
+  const abono = (await payment.json()) as { id: string }
+  await page.getByRole('button', { name: 'Actualizar resumen', exact: true }).click()
+  await expect(iva).toHaveText('₡260,00')
+  await expect(net).toHaveText(formatearColones(cut.totalCuentas + 2000))
+
+  const reversed = await page.request.patch(`/api/abonos/${abono.id}/anular`, {
+    headers,
+    data: { motivo: 'Reversión del IVA de la prueba' },
+  })
+  expect(reversed.status(), await reversed.text()).toBe(200)
+  await page.getByRole('button', { name: 'Actualizar resumen', exact: true }).click()
+  await expect(iva).toHaveText('₡0,00')
+  await expect(net).toHaveText(formatearColones(cut.totalCuentas))
+
   expect(
     (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze())
       .violations,
@@ -118,6 +165,7 @@ test('IVA exige escribir corte, persiste compartido, conserva históricos y suma
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await panel.screenshot({ path: testInfo.outputPath('control-iva.png') })
 
+  // El rol User solo ve los tres cuadros; no ve el control ni puede pagar el IVA.
   const roles = (await (await page.request.get('/api/usuarios/roles', { headers })).json()) as {
     id: string
     nombre: string
@@ -143,8 +191,14 @@ test('IVA exige escribir corte, persiste compartido, conserva históricos y suma
     const readerLogin = reader.waitForResponse((r) => r.url().endsWith('/api/auth/login'))
     await reader.getByRole('button', { name: 'Iniciar sesión', exact: true }).click()
     const readerToken = (await (await readerLogin).json()) as { accessToken: string }
-    await expect(reader.getByRole('heading', { name: 'IVA por pagar', exact: true })).toBeVisible()
-    await expect(reader.getByText(/^Último corte:/)).toBeVisible()
+    const userSummary = reader.getByRole('region', {
+      name: 'Resumen visible para User',
+      exact: true,
+    })
+    await expect(userSummary).toBeVisible()
+    await expect(userSummary.locator('.stat-card')).toHaveCount(3)
+    await expect(reader.getByRole('region', { name: 'Control de IVA', exact: true })).toHaveCount(0)
+    await expect(reader.getByRole('heading', { name: 'IVA por pagar', exact: true })).toHaveCount(0)
     await expect(
       reader.getByRole('button', { name: 'Reiniciar contador de IVA', exact: true }),
     ).toHaveCount(0)

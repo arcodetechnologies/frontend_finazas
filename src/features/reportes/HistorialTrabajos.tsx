@@ -334,7 +334,9 @@ export function HistorialTrabajos() {
                                 {formatearMoneda(x.montoAbonado)}
                               </td>
                               <td rowSpan={materiales.length + 1}>
-                                <strong>{formatearMoneda(x.saldoPendiente)}</strong>
+                                <strong>
+                                  {formatearMoneda(Math.max(x.subtotal - x.montoAbonado, 0))}
+                                </strong>
                               </td>
                             </>
                           ) : (

@@ -84,7 +84,7 @@ export function ResumenIva({
                 type="button"
                 className="iva-reset-button"
                 aria-label="Reiniciar contador de IVA"
-                title="Reiniciar contador de IVA"
+                title="Pagar y reiniciar IVA"
                 disabled={isLoading || !!error || !summary || busy}
                 onClick={() => {
                   setResetError('')
@@ -102,7 +102,7 @@ export function ResumenIva({
             icon: 'wallet',
             tone: 'green',
             format: 'currency',
-            detail: 'Total de cuentas − IVA por pagar',
+            detail: 'Dinero disponible fuera del fondo global de IVA',
           },
         ]}
       />
@@ -121,10 +121,10 @@ export function ResumenIva({
           busy={busy}
           returnFocusId="reiniciar-iva"
         >
-          <p>¿Quieres iniciar un nuevo período de IVA por pagar?</p>
+          <p>¿Quieres pagar el saldo reservado de IVA y comenzar un nuevo período?</p>
           <p>
-            El contador empezará desde la confirmación. Los trabajos anteriores conservarán sus
-            importes y seguirán disponibles en el historial.
+            El fondo global de IVA se vaciará y el contador empezará desde la confirmación. Los
+            trabajos anteriores conservarán sus importes y seguirán disponibles en el historial.
           </p>
           {resetError && (
             <p className="form-error" role="alert">
@@ -155,7 +155,7 @@ export function ResumenIva({
               onClick={reset}
               disabled={busy || !confirmado}
             >
-              {busy ? 'Reiniciando…' : 'Sí, reiniciar IVA'}
+              {busy ? 'Pagando…' : 'Sí, reiniciar IVA'}
             </button>
           </div>
         </Modal>
