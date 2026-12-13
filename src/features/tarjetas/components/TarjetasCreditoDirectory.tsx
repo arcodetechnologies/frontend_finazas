@@ -55,67 +55,84 @@ export function TarjetasCreditoDirectory({
             : 'Solicita a la persona administradora que agregue una tarjeta.'}
         </p>
       ) : (
-        <div
-          className="gestion-table-wrap"
-          tabIndex={0}
-          role="region"
-          aria-label="Tabla de tarjetas de crédito"
-        >
-          <table className="gestion-table">
-            <caption className="sr-only">Tarjetas de crédito registradas</caption>
-            <thead>
-              <tr>
-                <th scope="col">Tarjeta</th>
-                <th scope="col">Banco</th>
-                <th scope="col">Terminación</th>
-                <th scope="col">Consumos registrados</th>
-                {isAdmin && (
-                  <th scope="col" className="gestion-cell-actions">
-                    Acciones
-                  </th>
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {tarjetas.map((t) => (
-                <tr key={t.id}>
-                  <td className="gestion-cell-primary">{t.nombre}</td>
-                  <td>{t.banco}</td>
-                  <td>
-                    {t.ultimosCuatroDigitos ? `•••• ${t.ultimosCuatroDigitos}` : 'Sin registrar'}
-                  </td>
-                  <td>{t.cantidadConsumos}</td>
+        <>
+          {isAdmin && (
+            <p className="gestion-scroll-hint">
+              Desliza la tabla para ver Reiniciar gastos y las demás acciones de cada tarjeta.
+            </p>
+          )}
+          <div
+            className="gestion-table-wrap"
+            tabIndex={0}
+            role="region"
+            aria-label="Tabla de tarjetas de crédito"
+          >
+            <table className="gestion-table">
+              <caption className="sr-only">Tarjetas de crédito registradas</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Tarjeta</th>
+                  <th scope="col">Banco</th>
+                  <th scope="col">Terminación</th>
+                  <th scope="col">Consumos del período</th>
                   {isAdmin && (
-                    <td className="gestion-cell-actions">
-                      <div className="gestion-row-actions">
-                        <ActionButton
-                          tone="edit"
-                          icon="edit"
-                          aria-label={`Editar tarjeta ${t.nombre}`}
-                          aria-haspopup="dialog"
-                          disabled={editor.isBusy}
-                          onClick={() => editor.editar(t)}
-                        >
-                          Editar
-                        </ActionButton>
-                        <ActionButton
-                          tone="danger"
-                          icon="trash"
-                          aria-label={`Eliminar tarjeta ${t.nombre}`}
-                          aria-haspopup="dialog"
-                          disabled={editor.isBusy}
-                          onClick={() => editor.eliminar(t)}
-                        >
-                          Eliminar
-                        </ActionButton>
-                      </div>
-                    </td>
+                    <th scope="col" className="gestion-cell-actions">
+                      Acciones
+                    </th>
                   )}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {tarjetas.map((t) => (
+                  <tr key={t.id}>
+                    <td className="gestion-cell-primary">{t.nombre}</td>
+                    <td>{t.banco}</td>
+                    <td>
+                      {t.ultimosCuatroDigitos ? `•••• ${t.ultimosCuatroDigitos}` : 'Sin registrar'}
+                    </td>
+                    <td>{t.cantidadConsumos}</td>
+                    {isAdmin && (
+                      <td className="gestion-cell-actions">
+                        <div className="gestion-row-actions">
+                          <ActionButton
+                            tone="warning"
+                            icon="power"
+                            aria-label={`Reiniciar gastos de ${t.nombre}`}
+                            aria-haspopup="dialog"
+                            disabled={editor.isBusy || t.cantidadConsumos === 0}
+                            onClick={() => editor.reiniciar(t)}
+                          >
+                            Reiniciar gastos
+                          </ActionButton>
+                          <ActionButton
+                            tone="edit"
+                            icon="edit"
+                            aria-label={`Editar tarjeta ${t.nombre}`}
+                            aria-haspopup="dialog"
+                            disabled={editor.isBusy}
+                            onClick={() => editor.editar(t)}
+                          >
+                            Editar
+                          </ActionButton>
+                          <ActionButton
+                            tone="danger"
+                            icon="trash"
+                            aria-label={`Eliminar tarjeta ${t.nombre}`}
+                            aria-haspopup="dialog"
+                            disabled={editor.isBusy}
+                            onClick={() => editor.eliminar(t)}
+                          >
+                            Eliminar
+                          </ActionButton>
+                        </div>
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </section>
   )

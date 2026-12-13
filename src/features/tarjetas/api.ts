@@ -24,3 +24,10 @@ export async function guardarTarjeta(token: string, data: GuardarTarjetaCredito,
 export async function eliminarTarjeta(token: string, id: string) {
   await apiRequest(`/tarjetas/catalogo/${id}`, { accessToken: token, method: 'DELETE' })
 }
+export async function reiniciarGastosTarjeta(token: string, id: string) {
+  await apiRequest(`/tarjetas/catalogo/${id}/reiniciar-gastos`, {
+    accessToken: token,
+    method: 'POST',
+    body: { confirmado: true },
+  })
+}

@@ -19,6 +19,8 @@ export interface ResumenFinanciero {
   saldoMutual: number
   totalCuentas: number
   totalFacturado: number
+  totalFacturadoSinIva: number
+  saldoPendienteTarjetaMutual: number
   prestamosPorCobrar: number
   porCobrarTotal: number
 
@@ -86,6 +88,8 @@ function leerResumen(body: unknown): ResumenFinanciero {
       'saldoMutual',
       'totalCuentas',
       'totalFacturado',
+      'totalFacturadoSinIva',
+      'saldoPendienteTarjetaMutual',
       'prestamosPorCobrar',
       'porCobrarTotal',
       'saldoDisponible',

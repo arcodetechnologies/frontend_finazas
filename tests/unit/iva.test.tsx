@@ -21,6 +21,8 @@ const summary: ResumenFinanciero = {
   saldoMutual: 0,
   totalCuentas: 10000,
   totalFacturado: 12300,
+  totalFacturadoSinIva: 10000,
+  saldoPendienteTarjetaMutual: 0,
   prestamosPorCobrar: 0,
   porCobrarTotal: 2300,
   saldoDisponible: 10000,

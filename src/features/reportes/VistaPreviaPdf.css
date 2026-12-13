@@ -1,5 +1,36 @@
-.pdf-preview {
+.app-modal.pdf-preview-modal {
+  box-sizing: border-box;
+  width: min(1800px, calc(100vw - 32px));
+  height: calc(100dvh - 32px);
+  max-height: calc(100dvh - 32px);
+  border-radius: 16px;
+}
+.pdf-preview-modal .app-modal-heading {
+  align-items: center;
+  padding: 16px 20px;
+}
+.pdf-preview-modal .app-modal-heading h2 {
+  font-size: clamp(18px, 2vw, 22px);
+}
+.pdf-preview-modal .app-modal-heading p {
+  margin-top: 4px;
+  font-size: 12px;
+}
+.app-modal.pdf-preview-modal .app-modal-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   min-width: 0;
+  padding: 14px 20px 12px;
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
+.pdf-preview {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
 }
 .pdf-preview-controls,
 .pdf-preview-pagination,
@@ -9,39 +40,64 @@
   gap: 10px;
 }
 .pdf-preview-controls {
+  flex-shrink: 0;
   justify-content: space-between;
   flex-wrap: wrap;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
   color: #37544e;
   font-size: 13px;
 }
 .pdf-preview-controls .button-secondary {
   min-width: 38px;
 }
+.pdf-preview-zoom {
+  flex-wrap: wrap;
+}
 .pdf-preview-paper {
-  height: min(62dvh, 760px);
-  min-height: 240px;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
   overflow: auto;
   padding: 12px;
   border: 1px solid #dbe4e4;
   border-radius: 8px;
   background: #edf1f2;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
 }
 .pdf-preview-page {
   min-height: 240px;
 }
 .pdf-preview-page canvas {
   display: block;
+  margin-inline: auto;
   background: #fff;
   box-shadow: 0 2px 8px #173c3420;
 }
 .pdf-preview-page[aria-busy='true'] canvas {
   visibility: hidden;
 }
-.pdf-preview-actions {
-  margin-top: 16px;
+.app-modal.pdf-preview-modal .pdf-preview-actions {
+  position: static;
+  flex-shrink: 0;
+  margin-top: 10px;
+  padding-block: 10px 0;
+  box-shadow: none;
 }
-@media (max-width: 540px) {
+@media (max-width: 640px) {
+  .app-modal.pdf-preview-modal {
+    width: calc(100vw - 16px);
+    height: calc(100dvh - 16px);
+    max-height: calc(100dvh - 16px);
+    border-radius: 12px;
+  }
+  .pdf-preview-modal .app-modal-heading {
+    gap: 12px;
+    padding: 12px 14px;
+  }
+  .app-modal.pdf-preview-modal .app-modal-content {
+    padding: 10px 12px;
+  }
   .pdf-preview-paper {
     padding: 8px;
   }

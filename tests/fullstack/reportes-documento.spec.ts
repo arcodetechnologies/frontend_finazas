@@ -6,6 +6,7 @@ import { fechaHoyCostaRica } from '../../src/shared/format/fechas'
 test('Reportes descarga el documento PIS con todos los trabajos filtrados, horas, viajes e IVA', async ({
   page,
 }, testInfo) => {
+  if (testInfo.project.name === 'desktop') await page.setViewportSize({ width: 1920, height: 1080 })
   const browserErrors: string[] = []
   page.on('pageerror', (error) => browserErrors.push(error.message))
   page.on('console', (message) => {
@@ -181,6 +182,7 @@ test('Reportes descarga el documento PIS con todos los trabajos filtrados, horas
   await expect(preview.getByRole('region', { name: 'Texto de la página del PDF' })).toContainText(
     'Reporte de Trabajo',
   )
+  await preview.screenshot({ path: testInfo.outputPath('vista-previa-ancho-completo.png') })
   const canvas = preview.getByRole('img', { name: 'Página 1 del reporte PDF', exact: true })
   const painted = await canvas.evaluate((element) => {
     const surface = element as HTMLCanvasElement
@@ -228,6 +230,14 @@ test('Reportes descarga el documento PIS con todos los trabajos filtrados, horas
       .violations,
   ).toEqual([])
   await preview.screenshot({ path: testInfo.outputPath('vista-previa-pdf.png') })
+  const reduceZoom = preview.getByRole('button', { name: 'Reducir zoom del PDF', exact: true })
+  await reduceZoom.click()
+  await reduceZoom.click()
+  await expect(preview.getByText('75%', { exact: true })).toBeVisible()
+  await expect(preview.locator('.pdf-preview-page')).toHaveAttribute('aria-busy', 'false')
+  await preview.getByRole('button', { name: 'Ajustar al ancho', exact: true }).click()
+  await expect(preview.getByText('100%', { exact: true })).toBeVisible()
+  await expect(preview.locator('.pdf-preview-page')).toHaveAttribute('aria-busy', 'false')
   await page.keyboard.press('Escape')
   await expect(preview).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Visualizar', exact: true })).toBeFocused()

@@ -28,7 +28,7 @@ export function TarjetasPage() {
   return (
     <PaginaFinanciera
       title="Tarjetas de crédito"
-      description="Administra tus tarjetas de crédito y lleva el control de sus consumos."
+      description="Consulta los gastos pendientes. Cuando pagues una tarjeta, reinicia sus gastos para empezar otro período."
       newLabel="Nuevo consumo"
       onNew={() => {
         catalogo.reload()

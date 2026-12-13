@@ -1,5 +1,5 @@
 import { useFinancieroEditor } from '../../finanzas/hooks/useFinancieroEditor'
-import { guardarTarjeta, eliminarTarjeta } from '../api'
+import { guardarTarjeta, eliminarTarjeta, reiniciarGastosTarjeta } from '../api'
 import type { GuardarTarjetaCredito, TarjetaCredito } from '../types'
 
 export function useTarjetaCreditoEditor(token: string, onSaved: () => void) {
@@ -18,13 +18,21 @@ export function useTarjetaCreditoEditor(token: string, onSaved: () => void) {
       'Tarjeta eliminada. Sus consumos anteriores se conservan.',
     )
   }
+  async function handleReiniciar() {
+    await editor.run(
+      () => reiniciarGastosTarjeta(token, editor.selected!.id),
+      'Gastos reiniciados. Los consumos anteriores se conservaron y puedes empezar un nuevo período.',
+    )
+  }
   return {
     ...editor,
     handleSave,
     handleEliminar,
+    handleReiniciar,
     nueva: () => editor.open('create', null),
     editar: (tarjeta: TarjetaCredito) => editor.open('edit', tarjeta),
     eliminar: (tarjeta: TarjetaCredito) => editor.open('extra', tarjeta),
+    reiniciar: (tarjeta: TarjetaCredito) => editor.open('estado', tarjeta),
   }
 }
 export type TarjetaCreditoEditorState = ReturnType<typeof useTarjetaCreditoEditor>

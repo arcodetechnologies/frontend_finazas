@@ -26,7 +26,7 @@ export function DeudasPage() {
     >
       <DirectorioFinanciero
         directory={directory}
-        estados={['Pendiente', 'Parcial', 'Pagado', 'Anulado']}
+        estados={['Pendiente', 'Parcial', 'Pagado']}
         selectedId={editor.selected?.id}
         onSelect={editor.selectDeuda}
         onEdit={undefined}

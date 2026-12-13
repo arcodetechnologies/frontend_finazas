@@ -26,6 +26,7 @@ export const navigationGroups: { label: string; items: NavigationItem[] }[] = [
       { path: '/deudas', label: 'Deudas por pagar', icon: 'hourglass' },
       { path: '/prestamos', label: 'Préstamos', icon: 'users' },
       { path: '/tarjetas', label: 'Tarjetas', icon: 'wallet' },
+      { path: '/sobres', label: 'Sobres', icon: 'wallet', admin: true },
     ],
   },
   {

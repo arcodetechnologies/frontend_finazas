@@ -147,6 +147,7 @@ it.each([
   '/api/tarjetas',
   '/api/tarjetas/catalogo',
   '/api/tarjetas/catalogo/12345678-1234-1234-1234-123456789abc',
+  '/api/tarjetas/catalogo/12345678-1234-1234-1234-123456789abc/reiniciar-gastos',
   '/api/cotizaciones',
   '/api/usuarios/roles',
   '/api/actividad-economica',

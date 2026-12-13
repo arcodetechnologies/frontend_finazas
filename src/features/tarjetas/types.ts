@@ -5,6 +5,7 @@ export interface Consumo {
   tipoTarjeta: string
   nombreTarjeta?: string
   tarjetaEliminada?: boolean
+  activo?: boolean
   anulado?: boolean
   fechaConsumo: string
   descripcionComercio: string
@@ -38,7 +39,8 @@ export const isConsumo = (v: unknown): v is Consumo =>
   ) &&
   objeto(v) &&
   (v.estado === 'Pendiente' || v.estado === 'Pagado') &&
-  (v.anulado === undefined || typeof v.anulado === 'boolean')
+  (v.anulado === undefined || typeof v.anulado === 'boolean') &&
+  (v.activo === undefined || typeof v.activo === 'boolean')
 
 export interface TarjetaCredito {
   id: string

@@ -4,7 +4,7 @@ import { fechaHoyCostaRica } from '../../src/shared/format/fechas'
 import type { ClientesConSaldoPage } from '../../src/features/estadisticas/api/clientesConSaldoApi'
 import AxeBuilder from '@axe-core/playwright'
 
-test('Inicio muestra diez indicadores reales y permite asignar el grupo de una cuenta', async ({
+test('Inicio muestra doce indicadores reales y permite asignar el grupo de una cuenta', async ({
   page,
 }) => {
   await page.goto('/login')
@@ -58,6 +58,8 @@ test('Inicio muestra diez indicadores reales y permite asignar el grupo de una c
     BAC: 'saldoBac',
     Mutual: 'saldoMutual',
     'Total facturado': 'totalFacturado',
+    'Total facturado sin IVA': 'totalFacturadoSinIva',
+    'Crédito Mutual': 'saldoPendienteTarjetaMutual',
     'Total de cuentas': 'totalCuentas',
     'Por cobrar de trabajos': 'porCobrar',
     'Por cobrar de préstamos': 'prestamosPorCobrar',
@@ -69,7 +71,7 @@ test('Inicio muestra diez indicadores reales y permite asignar el grupo de una c
       .filter({ has: page.getByRole('heading', { name: label, exact: true }) })
     await expect(card.locator('.stat-value')).toHaveText(formatearColones(data[key]))
   }
-  await expect(page.locator('.dashboard-main .stat-card')).toHaveCount(10)
+  await expect(page.locator('.dashboard-main .stat-card')).toHaveCount(12)
   await expect(
     page.getByText('Total de cuentas + por cobrar de trabajos', { exact: true }),
   ).toBeVisible()
@@ -80,7 +82,7 @@ test('Inicio muestra diez indicadores reales y permite asignar el grupo de una c
   await expect(
     page.getByRole('region', { name: 'Resumen financiero', exact: true }),
   ).toHaveAttribute('aria-busy', 'false')
-  await expect(page.locator('.dashboard-main .stat-card')).toHaveCount(10)
+  await expect(page.locator('.dashboard-main .stat-card')).toHaveCount(12)
 })
 
 test('Inicio reemplaza módulos y cuenta por saldos de clientes y solicita solo la página visible', async ({
@@ -148,7 +150,7 @@ test('Inicio reemplaza módulos y cuenta por saldos de clientes y solicita solo 
     page.getByRole('heading', { name: 'Tu negocio, paso a paso', exact: true }),
   ).toHaveCount(0)
   await expect(page.getByRole('heading', { name: 'Mi cuenta', exact: true })).toHaveCount(0)
-  await expect(page.locator('.dashboard-main .stat-card')).toHaveCount(10)
+  await expect(page.locator('.dashboard-main .stat-card')).toHaveCount(12)
   expect(
     requests.filter((url) => url.pathname === endpoint).map((url) => url.searchParams.get('page')),
   ).toEqual(['1'])

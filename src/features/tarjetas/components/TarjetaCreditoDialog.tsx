@@ -11,23 +11,46 @@ export function TarjetaCreditoDialog({ editor }: { editor: TarjetaCreditoEditorS
   const { mode, selected } = editor
   if (mode === 'closed') return null
   const deleting = mode === 'extra'
+  const resetting = mode === 'estado'
   return (
     <EditorModal
       editor={editor}
       title={
-        deleting ? 'Eliminar tarjeta' : selected ? 'Editar tarjeta' : 'Nueva tarjeta de crédito'
+        resetting
+          ? 'Reiniciar gastos de la tarjeta'
+          : deleting
+            ? 'Eliminar tarjeta'
+            : selected
+              ? 'Editar tarjeta'
+              : 'Nueva tarjeta de crédito'
       }
       description={
-        deleting
-          ? 'Revisa la tarjeta antes de confirmar.'
-          : 'Identifica la tarjeta para asignarle sus consumos.'
+        resetting
+          ? 'Confirma el cierre del período después de pagar la tarjeta.'
+          : deleting
+            ? 'Revisa la tarjeta antes de confirmar.'
+            : 'Identifica la tarjeta para asignarle sus consumos.'
       }
       onClose={editor.close}
       busy={editor.isBusy || pending}
 
       returnFocusId="nueva-tarjeta"
     >
-      {deleting && selected ? (
+      {resetting && selected ? (
+        <ConfirmarAccion
+          message={
+            <>
+              ¿Ya pagaste <strong>{selected.nombre}</strong> y quieres reiniciar sus gastos?
+            </>
+          }
+          hint="Se cerrarán todos los consumos actuales de esta tarjeta, incluidos los que no se ven por los filtros. El historial se conserva y los nuevos gastos empiezan otro período."
+          confirmLabel="Sí, reiniciar gastos"
+          busy={editor.isBusy}
+          error={editor.error}
+          onConfirm={editor.handleReiniciar}
+          onClose={editor.close}
+        />
+      ) : deleting && selected ? (
         <ConfirmarAccion
           message={
             <>
