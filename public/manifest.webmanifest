@@ -1,0 +1,26 @@
+{
+  "name": "Easy Finanzas",
+  "short_name": "Easy Finanzas",
+  "description": "Consulta clara y segura de las finanzas de tu negocio.",
+  "lang": "es-CR",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#f3f7f6",
+  "theme_color": "#123b4a",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

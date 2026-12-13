@@ -102,6 +102,11 @@ it('permite las rutas de trabajos y cuentas y bloquea variantes no previstas', a
     '/api/estadisticas/iva/reiniciar',
     '/api/abonos/00000000-0000-4000-8000-000000000001',
     '/api/abonos/00000000-0000-4000-8000-000000000001/anular',
+    '/api/sobres',
+    '/api/sobres/00000000-0000-4000-8000-000000000001/depositos',
+    '/api/sobres/00000000-0000-4000-8000-000000000001/retiros',
+    '/api/sobres/00000000-0000-4000-8000-000000000001/movimientos',
+    '/api/sobres/00000000-0000-4000-8000-000000000001',
   ]
   for (const path of permitidas) {
     const { req, res } = request(path)

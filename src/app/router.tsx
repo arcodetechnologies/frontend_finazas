@@ -1,5 +1,5 @@
 import { lazy, useEffect } from 'react'
-import { Navigate, Route, Routes, useLocation } from 'react-router'
+import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
 import { ProtectedRoute } from '../features/auth/components/ProtectedRoute'
 import { SessionRecovery } from '../features/auth/components/SessionRecovery'
 import { useAuth } from '../features/auth/hooks/useAuth'
@@ -84,29 +84,36 @@ export function AppRouter() {
         <Route element={<AppLayout />}>
           <Route element={<RouteContent />}>
             <Route path="/dashboard" element={<DashboardPage />} />
-            <Route path="/clientes" element={<ClientesPage />} />
-            <Route path="/trabajos" element={<TrabajosPage />} />
-            <Route path="/abonos" element={<AbonosPage />} />
-            <Route path="/cuentas" element={<CuentasPage />} />
-            <Route path="/gastos" element={<GastosPage />} />
-            <Route path="/transferencias" element={<TransferenciasPage />} />
-            <Route path="/transacciones" element={<TransaccionesPage />} />
-            <Route path="/deudas" element={<DeudasPage />} />
-            <Route path="/prestamos" element={<PrestamosPage />} />
-            <Route path="/tarjetas" element={<TarjetasPage />} />
-            <Route path="/sobres" element={<SobresPage />} />
-            <Route path="/cotizaciones" element={<CotizacionesPage />} />
-            <Route path="/reportes" element={<ReportesPage />} />
-            <Route
-              path="/historial"
-              element={<Navigate to={{ pathname: '/reportes', search, hash }} replace />}
-            />
-            <Route path="/actividad-economica" element={<ActividadEconomicaPage />} />
-            <Route path="/usuarios" element={<UsuariosPage />} />
+            <Route element={<AdminOnlyRoute />}>
+              <Route path="/clientes" element={<ClientesPage />} />
+              <Route path="/trabajos" element={<TrabajosPage />} />
+              <Route path="/abonos" element={<AbonosPage />} />
+              <Route path="/cuentas" element={<CuentasPage />} />
+              <Route path="/gastos" element={<GastosPage />} />
+              <Route path="/transferencias" element={<TransferenciasPage />} />
+              <Route path="/transacciones" element={<TransaccionesPage />} />
+              <Route path="/deudas" element={<DeudasPage />} />
+              <Route path="/prestamos" element={<PrestamosPage />} />
+              <Route path="/tarjetas" element={<TarjetasPage />} />
+              <Route path="/sobres" element={<SobresPage />} />
+              <Route path="/cotizaciones" element={<CotizacionesPage />} />
+              <Route path="/reportes" element={<ReportesPage />} />
+              <Route
+                path="/historial"
+                element={<Navigate to={{ pathname: '/reportes', search, hash }} replace />}
+              />
+              <Route path="/actividad-economica" element={<ActividadEconomicaPage />} />
+              <Route path="/usuarios" element={<UsuariosPage />} />
+            </Route>
           </Route>
         </Route>
       </Route>
       <Route path="*" element={<Navigate to={session ? '/dashboard' : '/login'} replace />} />
     </Routes>
   )
+}
+
+function AdminOnlyRoute() {
+  const { session } = useAuth()
+  return session?.user.rol === 'Admin' ? <Outlet /> : <Navigate to="/dashboard" replace />
 }
