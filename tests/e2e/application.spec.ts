@@ -66,6 +66,14 @@ test('una cuenta User solo puede consultar Inicio', async ({ page }) => {
   await expect(page.locator('.sidebar-nav a')).toHaveAttribute('href', '/dashboard')
   await expect(page.getByRole('link', { name: 'Clientes', exact: true })).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Usuarios y roles', exact: true })).toHaveCount(0)
+  await expect(page.locator('.stat-card h2')).toHaveText([
+    'Lo que tengo (sin IVA)',
+    'Por cobrar de trabajos',
+    'Total facturado sin IVA',
+  ])
+  await expect(
+    page.getByRole('region', { name: 'Clientes con saldo pendiente', exact: true }),
+  ).toHaveCount(0)
   await page.goto('/clientes')
   await expect(page).toHaveURL(/\/dashboard$/)
   await expect(page.getByRole('heading', { name: 'Hola, Ana.' })).toBeVisible()

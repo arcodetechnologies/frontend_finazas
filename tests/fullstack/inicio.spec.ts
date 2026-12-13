@@ -38,7 +38,11 @@ test('Inicio muestra doce indicadores reales y permite asignar el grupo de una c
   expect(before.totalCuentas).toBe(
     before.saldoEfectivo + before.saldoBcr + before.saldoBac + before.saldoMutual,
   )
-  expect(before.totalFacturado).toBeCloseTo(before.totalCuentas + before.porCobrar, 2)
+  // Por cobrar ya excluye el IVA; el facturado sin IVA es cuentas - fondo + pendiente.
+  expect(before.totalFacturadoSinIva).toBeCloseTo(
+    before.totalCuentas - before.ivaPorPagar + before.porCobrar,
+    2,
+  )
   const changed = await page.request.put(`/api/cuentas/${account.id}`, {
     headers,
     data: { nombreCuenta: `Reserva ${unique}`, tipoCuenta: 'Mutual' },
@@ -50,7 +54,10 @@ test('Inicio muestra doce indicadores reales y permite asignar el grupo de una c
   expect(data.saldoEfectivo).toBeCloseTo(before.saldoEfectivo - 2000.5, 2)
   expect(data.saldoMutual).toBeCloseTo(before.saldoMutual + 2000.5, 2)
   expect(data.totalCuentas).toBe(before.totalCuentas)
-  expect(data.totalFacturado).toBeCloseTo(data.totalCuentas + data.porCobrar, 2)
+  expect(data.totalFacturadoSinIva).toBeCloseTo(
+    data.totalCuentas - data.ivaPorPagar + data.porCobrar,
+    2,
+  )
   await page.goto('/dashboard')
   for (const [label, key] of Object.entries({
     Efectivo: 'saldoEfectivo',
