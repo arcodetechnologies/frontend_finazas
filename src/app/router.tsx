@@ -42,6 +42,9 @@ const PrestamosPage = lazy(() =>
 const TarjetasPage = lazy(() =>
   import('../pages/TarjetasPage').then((module) => ({ default: module.TarjetasPage })),
 )
+const SobresPage = lazy(() =>
+  import('../pages/SobresPage').then((module) => ({ default: module.SobresPage })),
+)
 const CotizacionesPage = lazy(() =>
   import('../pages/CotizacionesPage').then((module) => ({ default: module.CotizacionesPage })),
 )
@@ -91,6 +94,7 @@ export function AppRouter() {
             <Route path="/deudas" element={<DeudasPage />} />
             <Route path="/prestamos" element={<PrestamosPage />} />
             <Route path="/tarjetas" element={<TarjetasPage />} />
+            <Route path="/sobres" element={<SobresPage />} />
             <Route path="/cotizaciones" element={<CotizacionesPage />} />
             <Route path="/reportes" element={<ReportesPage />} />
             <Route

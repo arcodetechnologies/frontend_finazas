@@ -121,7 +121,31 @@ export function DashboardPage() {
               },
             ]}
           />
+          <section className="dashboard-credit-cards" aria-labelledby="credit-cards-title">
+            <div className="section-heading">
+              <h2 id="credit-cards-title">Tarjetas de crédito</h2>
+            </div>
+            <StatCards
+              label="Saldos pendientes de tarjetas de crédito"
+              isLoading={stats.isLoading}
+              error={stats.error}
+              onRetry={stats.reload}
+              items={[
+                {
+                  label: 'Crédito Mutual',
+                  value: formatearMoneda(stats.data?.saldoPendienteTarjetaMutual ?? 0),
+                  icon: 'wallet',
+                  tone: 'amber',
+                  detail: 'Total pendiente de pagar',
+                  format: 'currency',
+                },
+              ]}
+            />
+          </section>
           <div className="dashboard-totals">
+            <div className="section-heading">
+              <h2 id="business-summary-title">Resumen del negocio</h2>
+            </div>
             <StatCards
               label="Totales del negocio"
               isLoading={stats.isLoading}
@@ -134,6 +158,14 @@ export function DashboardPage() {
                   icon: 'chart',
                   tone: 'green',
                   detail: 'Total de cuentas + por cobrar de trabajos',
+                  format: 'currency',
+                },
+                {
+                  label: 'Total facturado sin IVA',
+                  value: formatearMoneda(stats.data?.totalFacturadoSinIva ?? 0),
+                  icon: 'chart',
+                  tone: 'violet',
+                  detail: 'Total facturado menos el IVA de trabajos válidos',
                   format: 'currency',
                 },
                 {

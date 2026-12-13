@@ -255,7 +255,7 @@ test('cotizaciones, préstamos, tarjetas y PDF funcionan sin afectar las cuentas
     .click()
   expect((await editado).status()).toBe(200)
   await expect(page.getByRole('dialog')).toHaveCount(0)
-  await expect(page.getByRole('cell', { name: 'Pagado', exact: true })).toBeVisible()
+  await expect(page.getByRole('row').filter({ hasText: `Comercio ${unique}` })).toHaveCount(0)
   await navegar(page, 'Cotizaciones')
   await abrirNuevo(page)
   await page.getByLabel('Buscar cliente', { exact: true }).fill(`Cliente cotización ${unique}`)

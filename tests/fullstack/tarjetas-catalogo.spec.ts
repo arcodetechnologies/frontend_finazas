@@ -71,35 +71,42 @@ test('permite agregar, editar y eliminar tarjetas conservando sus consumos anter
   const charge = (await chargeResponse.json()) as { id: string }
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await page.getByRole('searchbox', { name: 'Buscar registros' }).fill(merchant)
-  const statusFilter = page.getByRole('combobox', { name: 'Filtrar por estado', exact: true })
-  await expect(statusFilter.locator('option')).toHaveText([
-    'Todos los estados',
-    'Pendiente',
-    'Pagado',
-  ])
-  for (const estado of ['Pagado', 'Pendiente'] as const) {
-    await page.getByRole('button', { name: `Editar registro ${charge.id}`, exact: true }).click()
-    modal = page.getByRole('dialog', { name: 'Editar consumo', exact: true })
-    const state = modal.getByLabel('Estado *', { exact: true })
-    await expect(state.locator('option')).toHaveText(['Pendiente', 'Pagado'])
-    await state.selectOption(estado)
-    const changed = page.waitForResponse(
-      (r) =>
-        new URL(r.url()).pathname === `/api/tarjetas/${charge.id}` &&
-        r.request().method() === 'PUT',
-    )
-    await modal.getByRole('button', { name: 'Guardar cambios', exact: true }).click()
-    expect((await changed).status()).toBe(200)
-    await expect(page.getByRole('dialog')).toHaveCount(0)
-    await expect(page.getByRole('row').filter({ hasText: merchant })).toContainText(estado)
-    await statusFilter.selectOption(estado)
-    await expect(page.getByRole('row').filter({ hasText: merchant })).toHaveCount(1)
-    const stateTotal = await (
-      await page.request.get(`/api/tarjetas?categoria=${card.codigo}`, { headers })
-    ).json()
-    expect(stateTotal.totalVigente).toBe(estado === 'Pagado' ? 0 : 2500.5)
-    await statusFilter.selectOption('')
-  }
+  await expect(page.getByRole('combobox', { name: 'Filtrar por estado', exact: true })).toHaveCount(
+    0,
+  )
+  await page.getByRole('button', { name: `Editar registro ${charge.id}`, exact: true }).click()
+  modal = page.getByRole('dialog', { name: 'Editar consumo', exact: true })
+  const state = modal.getByLabel('Estado *', { exact: true })
+  await expect(state.locator('option')).toHaveText(['Pendiente', 'Pagado'])
+  await state.selectOption('Pagado')
+  const changed = page.waitForResponse(
+    (r) =>
+      new URL(r.url()).pathname === `/api/tarjetas/${charge.id}` && r.request().method() === 'PUT',
+  )
+  await modal.getByRole('button', { name: 'Guardar cambios', exact: true }).click()
+  expect((await changed).status()).toBe(200)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByRole('row').filter({ hasText: merchant })).toHaveCount(0)
+  const paid = await (
+    await page.request.get(`/api/tarjetas?categoria=${card.codigo}&estado=Pagado`, { headers })
+  ).json()
+  expect(paid.items[0].id).toBe(charge.id)
+  expect(paid.totalVigente).toBe(0)
+  // Corregir el pago por API conserva el registro y vuelve a mostrarlo al quedar pendiente.
+  const restore = await page.request.put(`/api/tarjetas/${charge.id}`, {
+    headers,
+    data: {
+      tipoTarjeta: card.codigo,
+      fechaConsumo: paid.items[0].fechaConsumo,
+      descripcionComercio: merchant,
+      detalleAsignacion: null,
+      monto: 2500.5,
+      estado: 'Pendiente',
+    },
+  })
+  expect(restore.status()).toBe(200)
+  await page.getByRole('button', { name: 'Actualizar listado', exact: true }).click()
+  await expect(page.getByRole('row').filter({ hasText: merchant })).toContainText('Pendiente')
   await catalog.getByRole('button', { name: `Eliminar tarjeta ${editedName}`, exact: true }).click()
   modal = page.getByRole('dialog', { name: 'Eliminar tarjeta', exact: true })
   await expect(modal).toContainText('Los movimientos anteriores y sus importes se conservan')

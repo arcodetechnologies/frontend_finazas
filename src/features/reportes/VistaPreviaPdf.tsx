@@ -182,7 +182,7 @@ function DocumentoPdf({ blob }: { blob: Blob }) {
             type="button"
             className="button-secondary"
             aria-label="Reducir zoom del PDF"
-            disabled={zoom <= 1}
+            disabled={zoom <= 0.5}
             onClick={() => setZoom((n) => n - 0.25)}
           >
             −
@@ -196,6 +196,9 @@ function DocumentoPdf({ blob }: { blob: Blob }) {
             onClick={() => setZoom((n) => n + 0.25)}
           >
             +
+          </button>
+          <button type="button" className="button-secondary" onClick={() => setZoom(1)}>
+            Ajustar al ancho
           </button>
         </div>
       </div>
@@ -228,6 +231,7 @@ export function VistaPreviaPdf({
       title="Vista previa del reporte PDF"
       description="Reporte con los filtros seleccionados."
       size="wide"
+      className="pdf-preview-modal"
       onClose={onClose}
       returnFocusId="visualizar-reporte-pdf"
     >

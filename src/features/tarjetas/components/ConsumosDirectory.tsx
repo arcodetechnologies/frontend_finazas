@@ -2,7 +2,7 @@ import { ActionButton } from '../../../shared/ui/ActionButton'
 import { DirectorioFinanciero } from '../../finanzas/components/DirectorioFinanciero'
 import { formatearFecha } from '../../../shared/format/fechas'
 import { formatearMoneda } from '../../../shared/format/colones'
-import { estadosConsumo, nombreTarjeta } from '../types'
+import { nombreTarjeta } from '../types'
 import type { TarjetaCredito } from '../types'
 import type { ConsumoEditorState } from '../hooks/useConsumoEditor'
 
@@ -19,7 +19,6 @@ export function ConsumosDirectory({
     <DirectorioFinanciero
       directory={editor.directory}
       ariaLabel="Directorio de consumos de tarjeta"
-      estados={[...estadosConsumo]}
       categorias={tarjetas.map((t) => ({
         value: t.codigo,
         label: `${t.nombre}${t.eliminada ? ' (eliminada)' : ''}`,

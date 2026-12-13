@@ -164,6 +164,17 @@ export async function mockApi(page: Page, role = 'Admin') {
               state.works
                 .filter((w) => w.estado !== 'Anulado')
                 .reduce((s, w) => s + w.saldoPendiente, 0),
+            totalFacturadoSinIva:
+              state.accounts
+                .filter((c) => c.activa && /caja|efectivo/i.test(c.nombreCuenta))
+                .reduce((s, c) => s + c.saldoActual, 0) +
+              state.works
+                .filter((w) => w.estado !== 'Anulado')
+                .reduce((s, w) => s + w.saldoPendiente, 0) -
+              state.works
+                .filter((w) => w.estado !== 'Anulado')
+                .reduce((s, w) => s + w.montoTotal - w.subtotal, 0),
+            saldoPendienteTarjetaMutual: 0,
             prestamosPorCobrar: 0,
             porCobrarTotal: state.works
               .filter((w) => w.estado !== 'Anulado')

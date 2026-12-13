@@ -79,6 +79,9 @@ test('login, cookie HttpOnly, recarga, clientes persistidos y revocación funcio
   await expect(
     page.getByRole('status').filter({ hasText: 'Trabajo registrado correctamente.' }),
   ).toBeVisible()
+  // Los trabajos pagados quedan después de pendientes/parciales; localiza
+  // este trabajo por código para no depender de la página visible.
+  await page.getByLabel('Buscar trabajos', { exact: true }).fill(workCode)
   await page
     .getByRole('button', { name: `Ver ${workCode} ${clientName} editado`, exact: true })
     .click()
@@ -117,6 +120,7 @@ test('login, cookie HttpOnly, recarga, clientes persistidos y revocación funcio
   )
 
   await page.reload()
+  await page.getByLabel('Buscar trabajos', { exact: true }).fill(workCode)
   await expect(
     page.getByRole('button', { name: `Ver ${workCode} ${clientName} editado`, exact: true }),
   ).toBeVisible()

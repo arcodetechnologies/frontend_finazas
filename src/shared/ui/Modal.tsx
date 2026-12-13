@@ -13,6 +13,7 @@ export function Modal({
   contentKey,
   returnFocusId,
   size = 'default',
+  className = '',
 }: {
   title: string
   description?: string
@@ -22,6 +23,7 @@ export function Modal({
   contentKey?: string
   returnFocusId?: string
   size?: 'default' | 'wide'
+  className?: string
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const titleId = useId()
@@ -53,7 +55,7 @@ export function Modal({
   return (
     <dialog
       ref={dialog}
-      className={`app-modal${size === 'wide' ? ' app-modal-wide' : ''}`}
+      className={`app-modal${size === 'wide' ? ' app-modal-wide' : ''} ${className}`.trim()}
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       onCancel={(event) => {
