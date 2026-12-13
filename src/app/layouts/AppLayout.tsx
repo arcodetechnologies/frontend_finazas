@@ -16,6 +16,13 @@ export function AppLayout() {
   }, [pathname])
   if (!session) return null
   const { user } = session
+  const visibleItems = navigationItems.filter((item) => !item.admin || user.rol === 'Admin')
+  const visibleGroups = navigationGroups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => visibleItems.includes(item)),
+    }))
+    .filter((group) => group.items.length > 0)
   const initials = user.nombreCompleto
     .trim()
     .split(/\s+/)
@@ -38,21 +45,19 @@ export function AppLayout() {
           </span>
         </NavLink>
         <nav className="sidebar-nav">
-          {navigationGroups.map((group) => (
+          {visibleGroups.map((group) => (
             <div key={group.label}>
               <p className="nav-section-label">{group.label}</p>
-              {group.items
-                .filter((item) => !item.admin || user.rol === 'Admin')
-                .map((item) => (
-                  <NavLink
-                    key={item.path}
-                    className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
-                    to={item.path}
-                  >
-                    <Icon name={item.icon} />
-                    <span>{item.label}</span>
-                  </NavLink>
-                ))}
+              {group.items.map((item) => (
+                <NavLink
+                  key={item.path}
+                  className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+                  to={item.path}
+                >
+                  <Icon name={item.icon} />
+                  <span>{item.label}</span>
+                </NavLink>
+              ))}
             </div>
           ))}
         </nav>
@@ -88,7 +93,7 @@ export function AppLayout() {
           </NavLink>
         </header>
         <nav className="mobile-navigation" aria-label="Navegación móvil">
-          {navigationItems
+          {visibleItems
             .filter((item) =>
               ['/dashboard', '/clientes', '/trabajos', '/abonos', '/cuentas'].includes(item.path),
             )
@@ -98,25 +103,29 @@ export function AppLayout() {
                 {item.label}
               </NavLink>
             ))}
-          <details className="mobile-more" ref={mobileMenu}>
-            <summary>Más secciones</summary>
-            <div>
-              {navigationItems
-                .filter(
-                  (item) =>
-                    !['/dashboard', '/clientes', '/trabajos', '/abonos', '/cuentas'].includes(
-                      item.path,
-                    ) &&
-                    (!item.admin || user.rol === 'Admin'),
-                )
-                .map((item) => (
-                  <NavLink key={item.path} to={item.path}>
-                    <Icon name={item.icon} size={16} />
-                    {item.label}
-                  </NavLink>
-                ))}
-            </div>
-          </details>
+          {visibleItems.some(
+            (item) =>
+              !['/dashboard', '/clientes', '/trabajos', '/abonos', '/cuentas'].includes(item.path),
+          ) && (
+            <details className="mobile-more" ref={mobileMenu}>
+              <summary>Más secciones</summary>
+              <div>
+                {visibleItems
+                  .filter(
+                    (item) =>
+                      !['/dashboard', '/clientes', '/trabajos', '/abonos', '/cuentas'].includes(
+                        item.path,
+                      ),
+                  )
+                  .map((item) => (
+                    <NavLink key={item.path} to={item.path}>
+                      <Icon name={item.icon} size={16} />
+                      {item.label}
+                    </NavLink>
+                  ))}
+              </div>
+            </details>
+          )}
         </nav>
         <Outlet />
       </div>

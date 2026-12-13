@@ -27,6 +27,8 @@ it.each([
   ['POST', 'auth/login'],
   ['GET', 'auth/me'],
   ['GET', `cuentas/${id}/movimientos`],
+  ['GET', 'sobres'],
+  ['POST', `sobres/${id}/depositos`],
   ['GET', 'estadisticas/clientes-con-saldo'],
   ['POST', 'estadisticas/iva/reiniciar'],
   ['POST', 'abonos/por-cliente'],
@@ -82,4 +84,9 @@ it('una ruta externa inyectada en la reescritura se rechaza sin enviar solicitud
   await handler(req, res)
   expect(res.statusCode).toBe(404)
   expect(fetch).not.toHaveBeenCalled()
+})
+
+it('Vercel entrega la ruta de Sobres al enrutador SPA al recargarla', () => {
+  const config = JSON.parse(readFileSync('vercel.json', 'utf8'))
+  expect(config.rewrites).toContainEqual({ source: '/sobres', destination: '/index.html' })
 })

@@ -58,22 +58,17 @@ test('clientes permite registrar, editar, buscar y desactivar conservando sus da
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
 
-test('una cuenta User no tiene controles de desactivación', async ({ page }) => {
-  const api = await mockApi(page, 'User')
-  api.clients.push({
-    id: 'cliente-1',
-    nombreCompleto: 'Cliente Diario',
-    telefono: '+50688887777',
-    correo: null,
-    direccion: null,
-    notas: null,
-    activo: true,
-  })
+test('una cuenta User solo puede consultar Inicio', async ({ page }) => {
+  await mockApi(page, 'User')
   await signIn(page)
-  await page.getByRole('link', { name: 'Clientes', exact: true }).click()
-  await page.getByRole('button', { name: 'Ver Cliente Diario' }).click()
-  await expect(page.getByRole('button', { name: 'Editar cliente' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Desactivar cliente' })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Hola, Ana.' })).toBeVisible()
+  await expect(page.locator('.sidebar-nav a')).toHaveCount(1)
+  await expect(page.locator('.sidebar-nav a')).toHaveAttribute('href', '/dashboard')
+  await expect(page.getByRole('link', { name: 'Clientes', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Usuarios y roles', exact: true })).toHaveCount(0)
+  await page.goto('/clientes')
+  await expect(page).toHaveURL(/\/dashboard$/)
+  await expect(page.getByRole('heading', { name: 'Hola, Ana.' })).toBeVisible()
 })
 
 test('trabajos registra pago inmediato, edita la descripción y anula un pendiente', async ({

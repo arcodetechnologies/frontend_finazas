@@ -207,8 +207,13 @@ export function DashboardPage() {
         </div>
         <p className="summary-note">
           Los saldos incluyen únicamente cuentas activas. Puedes asignar el grupo desde{' '}
-          <Link to="/cuentas">Organizar cuentas</Link>. Si un grupo todavía no tiene cuentas,
-          aparece en cero. Los totales son acumulados y excluyen registros anulados.
+          {user.rol === 'Admin' && (
+            <>
+              <Link to="/cuentas">Organizar cuentas</Link>.{' '}
+            </>
+          )}
+          Si un grupo todavía no tiene cuentas, aparece en cero. Los totales son acumulados y
+          excluyen registros anulados.
         </p>
       </section>
 

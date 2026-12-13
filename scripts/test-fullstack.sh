@@ -43,6 +43,8 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto;
 INSERT INTO roles (nombre) VALUES ('Admin'), ('User');
 INSERT INTO usuarios (rol_id, nombre_completo, email, password_hash)
 SELECT id, 'Admin Integración', 'admin@e2e.example.test', crypt('PruebaIntegrada123!', gen_salt('bf', 4)) FROM roles WHERE nombre='Admin';
+INSERT INTO usuarios (rol_id, nombre_completo, email, password_hash)
+SELECT id, 'Usuario Consulta', 'user@e2e.example.test', crypt('ConsultaIntegrada123!', gen_salt('bf', 4)) FROM roles WHERE nombre='User';
 SQL
 docker run --detach --name "$finanzas_api" --network "$finanzas_network" "${finanzas_api_env[@]}" "$finanzas_api_image" >/dev/null
 finanzas_ready=false

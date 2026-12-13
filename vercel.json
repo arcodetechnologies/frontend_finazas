@@ -60,6 +60,10 @@
       "destination": "/index.html"
     },
     {
+      "source": "/sobres",
+      "destination": "/index.html"
+    },
+    {
       "source": "/cotizaciones",
       "destination": "/index.html"
     },
