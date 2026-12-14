@@ -28,7 +28,10 @@ export function RouteContent() {
       <Suspense
         fallback={
           <main className="dashboard-main" id="main-content" tabIndex={-1}>
-            <p role="status">Cargando sección…</p>
+            <div className="route-loading" role="status">
+              <span className="route-loading-bar" aria-hidden="true" />
+              <p>Cargando sección…</p>
+            </div>
           </main>
         }
       >

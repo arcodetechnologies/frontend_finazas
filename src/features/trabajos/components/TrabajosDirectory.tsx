@@ -1,5 +1,6 @@
 import { Paginacion } from '../../../shared/ui/Paginacion'
 import { Icon } from '../../../shared/ui/Icon'
+import { ListSkeleton } from '../../../shared/ui/ListSkeleton'
 import {
   claseEstadoTrabajo,
   formatearCantidadTrabajo,
@@ -153,11 +154,8 @@ export function TrabajosDirectory({
             Volver a intentar
           </button>
         </div>
-      ) : isLoading ? (
-        <div className="trabajos-empty" role="status">
-          <Icon name="refresh" className="spinning" size={25} />
-          <p>Cargando trabajos…</p>
-        </div>
+      ) : isLoading && !items.length ? (
+        <ListSkeleton label="Cargando trabajos…" rows={6} columns={5} />
       ) : items.length ? (
         <>
           <p className="trabajos-scroll-hint">
@@ -167,6 +165,7 @@ export function TrabajosDirectory({
             className="trabajos-table-wrap"
             role="region"
             aria-label="Tabla de trabajos"
+            aria-busy={isLoading}
             tabIndex={0}
           >
             <table className="trabajos-table">
