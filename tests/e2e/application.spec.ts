@@ -71,6 +71,10 @@ test('una cuenta User solo puede consultar Inicio', async ({ page }) => {
     'Por cobrar de trabajos',
     'Lo que tengo + por cobrar',
     'Crédito Mutual',
+    'Efectivo',
+    'BCR',
+    'BAC',
+    'Mutual',
   ])
   await expect(
     page.getByRole('region', { name: 'Clientes con saldo pendiente', exact: true }),
