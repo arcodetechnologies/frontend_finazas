@@ -19,6 +19,10 @@ type RequestOptions = Omit<RequestInit, 'body'> & {
 
 let refreshAuthentication: ((token: string) => Promise<string | null>) | null = null
 
+// Un doble clic no debe crear el mismo registro dos veces: mientras una mutación
+// idéntica está en curso, la segunda llamada espera y recibe el mismo resultado.
+const mutacionesEnCurso = new Map<string, Promise<unknown>>()
+
 export function onTokenExpired(handler: (token: string) => Promise<string | null>) {
   refreshAuthentication = handler
   return () => {
@@ -75,7 +79,6 @@ async function readError(response: Response): Promise<string> {
 }
 
 export async function apiRequest(path: string, options: RequestOptions = {}): Promise<unknown> {
-  const apiUrl = getApiUrl()
   const {
     accessToken,
     body,
@@ -85,9 +88,57 @@ export async function apiRequest(path: string, options: RequestOptions = {}): Pr
     retryAuthentication = true,
     ...init
   } = options
+  const method = (init.method ?? 'GET').toUpperCase()
+  const payload = body === undefined ? undefined : JSON.stringify(body)
+  const clave =
+    method === 'GET' || method === 'HEAD'
+      ? ''
+      : `${method} ${path} ${accessToken ?? ''} ${payload ?? ''}`
+  if (clave) {
+    const enCurso = mutacionesEnCurso.get(clave)
+    if (enCurso) return enCurso
+  }
+  const solicitud = ejecutar(
+    path,
+    {
+      ...init,
+      method,
+      accessToken,
+      headers: providedHeaders,
+      signal,
+      responseType,
+      retryAuthentication,
+    },
+    payload,
+  )
+  if (clave) {
+    mutacionesEnCurso.set(clave, solicitud)
+    void solicitud
+      .catch(() => undefined)
+      .finally(() => {
+        if (mutacionesEnCurso.get(clave) === solicitud) mutacionesEnCurso.delete(clave)
+      })
+  }
+  return solicitud
+}
+
+async function ejecutar(
+  path: string,
+  options: RequestOptions,
+  payload: string | undefined,
+): Promise<unknown> {
+  const apiUrl = getApiUrl()
+  const {
+    accessToken,
+    headers: providedHeaders,
+    signal,
+    responseType = 'json',
+    retryAuthentication = true,
+    ...init
+  } = options
   const headers = new Headers(providedHeaders)
   headers.set('Accept', responseType === 'blob' ? 'application/pdf' : 'application/json')
-  if (body !== undefined) headers.set('Content-Type', 'application/json')
+  if (payload !== undefined) headers.set('Content-Type', 'application/json')
   if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`)
   headers.set('X-EasyFinanzas-Client', 'web')
 
@@ -97,7 +148,7 @@ export async function apiRequest(path: string, options: RequestOptions = {}): Pr
       ...init,
       credentials: 'same-origin',
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: payload,
       signal: signal
         ? AbortSignal.any([signal, AbortSignal.timeout(15_000)])
         : AbortSignal.timeout(15_000),

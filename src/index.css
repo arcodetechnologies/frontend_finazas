@@ -53,3 +53,103 @@ button:disabled {
 #root {
   min-height: 100vh;
 }
+
+/* Movimiento breve y opcional: se apaga si el sistema pide menos animaciones. */
+@media (prefers-reduced-motion: no-preference) {
+  .dashboard-main > * {
+    animation: content-in 260ms ease-out both;
+  }
+
+  .stat-card,
+  .metric-card {
+    transition:
+      transform 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .stat-card:hover,
+  .metric-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(21, 63, 52, 0.12);
+  }
+
+  button:not(:disabled):active {
+    transform: scale(0.985);
+  }
+
+  table tbody tr {
+    animation: row-in 200ms ease-out both;
+  }
+}
+
+@keyframes content-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.route-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 26px;
+}
+
+.route-loading p {
+  margin: 0;
+  color: #53685a;
+  font-size: 12px;
+}
+
+.route-loading-bar {
+  position: relative;
+  width: min(320px, 60vw);
+  height: 4px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #e2e9e3;
+}
+
+.route-loading-bar::after {
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  border-radius: inherit;
+  background: #579466;
+  content: '';
+  animation: route-loading-slide 1.1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-loading-bar::after {
+    animation: none;
+    width: 100%;
+    opacity: 0.5;
+  }
+}
+
+@keyframes route-loading-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(260%);
+  }
+}

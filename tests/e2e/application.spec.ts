@@ -67,9 +67,10 @@ test('una cuenta User solo puede consultar Inicio', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Clientes', exact: true })).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Usuarios y roles', exact: true })).toHaveCount(0)
   await expect(page.locator('.stat-card h2')).toHaveText([
-    'Lo que tengo (sin IVA)',
+    'Lo que tengo',
     'Por cobrar de trabajos',
-    'Total facturado sin IVA',
+    'Lo que tengo + por cobrar',
+    'Crédito Mutual',
   ])
   await expect(
     page.getByRole('region', { name: 'Clientes con saldo pendiente', exact: true }),

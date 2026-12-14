@@ -165,7 +165,7 @@ test('El IVA se reserva al pagar completo, el corte paga cada cuenta y User solo
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await panel.screenshot({ path: testInfo.outputPath('control-iva.png') })
 
-  // El rol User solo ve los tres cuadros; no ve el control ni puede pagar el IVA.
+  // El rol User ve su resumen; no ve el control ni puede pagar el IVA.
   const roles = (await (await page.request.get('/api/usuarios/roles', { headers })).json()) as {
     id: string
     nombre: string
@@ -196,7 +196,7 @@ test('El IVA se reserva al pagar completo, el corte paga cada cuenta y User solo
       exact: true,
     })
     await expect(userSummary).toBeVisible()
-    await expect(userSummary.locator('.stat-card')).toHaveCount(3)
+    await expect(userSummary.locator('.stat-card')).toHaveCount(4)
     await expect(reader.getByRole('region', { name: 'Control de IVA', exact: true })).toHaveCount(0)
     await expect(reader.getByRole('heading', { name: 'IVA por pagar', exact: true })).toHaveCount(0)
     await expect(

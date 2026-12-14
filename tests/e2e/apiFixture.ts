@@ -67,9 +67,11 @@ export async function mockApi(page: Page, role = 'Admin') {
             ),
           )
         const estado = url.searchParams.get('estado'),
-          tipo = url.searchParams.get('tipoServicio')
+          tipo = url.searchParams.get('tipoServicio'),
+          modalidad = url.searchParams.get('modalidadCobro')
         if (estado) items = items.filter((w) => w.estado === estado)
         if (tipo) items = items.filter((w) => w.tipoServicio === tipo)
+        if (modalidad) items = items.filter((w) => (w.modalidadCobro ?? 'Hora') === modalidad)
         const active = items.filter((w) => w.estado !== 'Anulado')
         return route.fulfill({
           json: {
@@ -427,6 +429,9 @@ export async function mockApi(page: Page, role = 'Admin') {
         if (estado) items = items.filter((item) => item.estado === estado)
         const tipoServicio = url.searchParams.get('tipoServicio')
         if (tipoServicio) items = items.filter((item) => item.tipoServicio === tipoServicio)
+        const modalidadCobro = url.searchParams.get('modalidadCobro')
+        if (modalidadCobro)
+          items = items.filter((item) => (item.modalidadCobro ?? 'Hora') === modalidadCobro)
         items.sort((a, b) => b.fechaCreacion.localeCompare(a.fechaCreacion))
         const pageNumber = Number(url.searchParams.get('page') || 1)
         const pageSize = Number(url.searchParams.get('pageSize') || 10)

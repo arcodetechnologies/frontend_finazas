@@ -6,9 +6,34 @@ import { ClientesConSaldo } from '../features/estadisticas/components/ClientesCo
 import { ResumenIva } from '../features/estadisticas/components/ResumenIva'
 import { useRemoteData } from '../shared/hooks/useRemoteData'
 import { StatCards } from '../shared/ui/StatCards'
-import { obtenerResumen } from '../features/estadisticas/api/estadisticasApi'
+import {
+  obtenerResumen,
+  type ResumenFinanciero,
+} from '../features/estadisticas/api/estadisticasApi'
 import { formatearMoneda } from '../shared/format/colones'
 import './DashboardPage.css'
+
+// El User ve las cuentas sin el IVA apartado. Se reparte en proporción a cada saldo
+// y la última cuenta ajusta el redondeo para que la suma cuadre con «Lo que tengo».
+function cuentasSinIva(data: ResumenFinanciero | null): Record<string, number> {
+  const efectivo = data?.saldoEfectivo ?? 0
+  const bcr = data?.saldoBcr ?? 0
+  const bac = data?.saldoBac ?? 0
+  const mutual = data?.saldoMutual ?? 0
+  const total = data?.totalCuentas ?? 0
+  const neto = data?.loQueTengoSinIva ?? 0
+  if (total === 0) return { efectivo, bcr, bac, mutual }
+  const parte = (saldo: number) => Math.round(((saldo * neto) / total) * 100) / 100
+  const netoEfectivo = parte(efectivo)
+  const netoBcr = parte(bcr)
+  const netoBac = parte(bac)
+  return {
+    efectivo: netoEfectivo,
+    bcr: netoBcr,
+    bac: netoBac,
+    mutual: Math.round((neto - netoEfectivo - netoBcr - netoBac) * 100) / 100,
+  }
+}
 
 export function DashboardPage() {
   const { session } = useAuth()
@@ -18,6 +43,7 @@ export function DashboardPage() {
 
   const { user } = session!
   const isAdmin = user.rol === 'Admin'
+  const cuentas = cuentasSinIva(stats.data)
   const firstName = user.nombreCompleto.trim().split(/\s+/)[0] || 'de nuevo'
   const [today] = useState(() => new Date())
   const date = new Intl.DateTimeFormat('es-CR', {
@@ -84,46 +110,56 @@ export function DashboardPage() {
         <div role="region" aria-label="Resumen financiero" aria-busy={stats.isLoading}>
           {isAdmin ? (
             <>
-              <StatCards
-                label="Saldos por cuenta"
-                isLoading={stats.isLoading}
-                error={stats.error}
-                onRetry={stats.reload}
-                items={[
-                  {
-                    label: 'Efectivo',
-                    value: formatearMoneda(stats.data?.saldoEfectivo ?? 0),
-                    icon: 'wallet',
-                    tone: 'mint',
-                    detail: 'Disponible en cajas y efectivo',
-                    format: 'currency',
-                  },
-                  {
-                    label: 'BCR',
-                    value: formatearMoneda(stats.data?.saldoBcr ?? 0),
-                    icon: 'wallet',
-                    tone: 'green',
-                    detail: 'Disponible en cuentas BCR',
-                    format: 'currency',
-                  },
-                  {
-                    label: 'BAC',
-                    value: formatearMoneda(stats.data?.saldoBac ?? 0),
-                    icon: 'wallet',
-                    tone: 'violet',
-                    detail: 'Disponible en cuentas BAC',
-                    format: 'currency',
-                  },
-                  {
-                    label: 'Mutual',
-                    value: formatearMoneda(stats.data?.saldoMutual ?? 0),
-                    icon: 'wallet',
-                    tone: 'amber',
-                    detail: 'Disponible en cuentas Mutual',
-                    format: 'currency',
-                  },
-                ]}
-              />
+              <div className="dashboard-accounts">
+                <StatCards
+                  label="Saldos por cuenta"
+                  isLoading={stats.isLoading}
+                  error={stats.error}
+                  onRetry={stats.reload}
+                  items={[
+                    {
+                      label: 'Efectivo',
+                      value: formatearMoneda(stats.data?.saldoEfectivo ?? 0),
+                      icon: 'wallet',
+                      tone: 'yellow',
+                      detail: 'Disponible en cajas y efectivo',
+                      format: 'currency',
+                    },
+                    {
+                      label: 'BCR',
+                      value: formatearMoneda(stats.data?.saldoBcr ?? 0),
+                      icon: 'wallet',
+                      tone: 'bcr',
+                      detail: 'Disponible en cuentas BCR',
+                      format: 'currency',
+                    },
+                    {
+                      label: 'BAC',
+                      value: formatearMoneda(stats.data?.saldoBac ?? 0),
+                      icon: 'wallet',
+                      tone: 'bac',
+                      detail: 'Disponible en cuentas BAC',
+                      format: 'currency',
+                    },
+                    {
+                      label: 'Mutual',
+                      value: formatearMoneda(stats.data?.saldoMutual ?? 0),
+                      icon: 'wallet',
+                      tone: 'mutual',
+                      detail: 'Disponible en cuentas Mutual',
+                      format: 'currency',
+                    },
+                    {
+                      label: 'Total de cuentas',
+                      value: formatearMoneda(stats.data?.totalCuentas ?? 0),
+                      icon: 'wallet',
+                      tone: 'total',
+                      detail: 'Efectivo + BCR + BAC + Mutual',
+                      format: 'currency',
+                    },
+                  ]}
+                />
+              </div>
               <section className="dashboard-credit-cards" aria-labelledby="credit-cards-title">
                 <div className="section-heading">
                   <h2 id="credit-cards-title">Tarjetas de crédito</h2>
@@ -172,19 +208,10 @@ export function DashboardPage() {
                       format: 'currency',
                     },
                     {
-                      label: 'Total de cuentas',
-                      value: formatearMoneda(stats.data?.totalCuentas ?? 0),
-                      icon: 'wallet',
-                      tone: 'mint',
-                      detail: 'Efectivo + BCR + BAC + Mutual',
-                      format: 'currency',
-                    },
-                    {
                       label: 'Por cobrar de trabajos',
                       value: formatearMoneda(stats.data?.porCobrar ?? 0),
                       icon: 'incoming',
                       tone: 'amber',
-                      detail: 'Saldo pendiente de trabajos sin anular',
                       format: 'currency',
                     },
                     {
@@ -209,38 +236,98 @@ export function DashboardPage() {
               />
             </>
           ) : (
-            <StatCards
-              label="Resumen visible para User"
-              isLoading={stats.isLoading}
-              error={stats.error}
-              onRetry={stats.reload}
-              items={[
-                {
-                  label: 'Lo que tengo (sin IVA)',
-                  value: formatearMoneda(stats.data?.loQueTengoSinIva ?? 0),
-                  icon: 'wallet',
-                  tone: 'mint',
-                  detail: 'Total de cuentas − IVA por pagar',
-                  format: 'currency',
-                },
-                {
-                  label: 'Por cobrar de trabajos',
-                  value: formatearMoneda(stats.data?.porCobrar ?? 0),
-                  icon: 'incoming',
-                  tone: 'amber',
-                  detail: 'Saldo pendiente de trabajos sin anular',
-                  format: 'currency',
-                },
-                {
-                  label: 'Total facturado sin IVA',
-                  value: formatearMoneda(stats.data?.totalFacturadoSinIva ?? 0),
-                  icon: 'chart',
-                  tone: 'violet',
-                  detail: 'Total facturado menos el IVA de trabajos válidos',
-                  format: 'currency',
-                },
-              ]}
-            />
+            <>
+              <div className="dashboard-totals">
+                <StatCards
+                  label="Resumen visible para User"
+                  isLoading={stats.isLoading}
+                  error={stats.error}
+                  onRetry={stats.reload}
+                  items={[
+                    {
+                      label: 'Lo que tengo',
+                      value: formatearMoneda(stats.data?.loQueTengoSinIva ?? 0),
+                      icon: 'wallet',
+                      tone: 'total',
+                      detail: 'Total de cuentas menos el IVA por pagar',
+                      format: 'currency',
+                    },
+                    {
+                      label: 'Por cobrar de trabajos',
+                      value: formatearMoneda(stats.data?.porCobrar ?? 0),
+                      icon: 'incoming',
+                      tone: 'amber',
+                      format: 'currency',
+                    },
+                    {
+                      label: 'Lo que tengo + por cobrar',
+                      value: formatearMoneda(
+                        (stats.data?.loQueTengoSinIva ?? 0) + (stats.data?.porCobrar ?? 0),
+                      ),
+                      icon: 'chart',
+                      tone: 'green',
+                      detail: 'Lo que tengo más el saldo por cobrar',
+                      format: 'currency',
+                    },
+                    {
+                      label: 'Crédito Mutual',
+                      value: formatearMoneda(stats.data?.saldoPendienteTarjetaMutual ?? 0),
+                      icon: 'wallet',
+                      tone: 'red',
+                      detail: 'Gastado en la tarjeta Mutual',
+                      format: 'currency',
+                    },
+                  ]}
+                />
+              </div>
+              <section aria-labelledby="user-accounts-title">
+                <div className="section-heading">
+                  <h2 id="user-accounts-title">Cuentas</h2>
+                </div>
+                <div className="dashboard-totals">
+                  <StatCards
+                    label="Saldos por cuenta"
+                    isLoading={stats.isLoading}
+                    error={stats.error}
+                    onRetry={stats.reload}
+                    items={[
+                      {
+                        label: 'Efectivo',
+                        value: formatearMoneda(cuentas.efectivo),
+                        icon: 'wallet',
+                        tone: 'yellow',
+                        detail: 'Disponible en cajas y efectivo',
+                        format: 'currency',
+                      },
+                      {
+                        label: 'BCR',
+                        value: formatearMoneda(cuentas.bcr),
+                        icon: 'wallet',
+                        tone: 'bcr',
+                        detail: 'Disponible en cuentas BCR',
+                        format: 'currency',
+                      },
+                      {
+                        label: 'BAC',
+                        value: formatearMoneda(cuentas.bac),
+                        icon: 'wallet',
+                        tone: 'bac',
+                        detail: 'Disponible en cuentas BAC',
+                        format: 'currency',
+                      },
+                      {
+                        label: 'Mutual',
+                        value: formatearMoneda(cuentas.mutual),
+                        icon: 'wallet',
+                        tone: 'mutual',
+                        detail: 'Disponible en cuentas Mutual',
+                        format: 'currency',
+                      },
+                    ]}
+                  />
+                </div>
+              </section>
+            </>
           )}
         </div>
         {isAdmin && (

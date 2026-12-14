@@ -1,5 +1,6 @@
 import { Paginacion } from '../../../shared/ui/Paginacion'
 import { Icon } from '../../../shared/ui/Icon'
+import { ListSkeleton } from '../../../shared/ui/ListSkeleton'
 import type { Cliente } from '../types'
 import type { ClientesDirectoryState } from '../hooks/useClientesDirectory'
 
@@ -67,11 +68,8 @@ export function ClientesDirectory({
             Volver a intentar
           </button>
         </div>
-      ) : isLoading ? (
-        <div className="directory-empty" role="status">
-          <Icon name="refresh" className="spinning" size={25} />
-          <p>Cargando clientes…</p>
-        </div>
+      ) : isLoading && !items.length ? (
+        <ListSkeleton label="Cargando clientes…" rows={6} columns={4} />
       ) : items.length ? (
         <>
           <p className="clientes-scroll-hint">
@@ -81,6 +79,7 @@ export function ClientesDirectory({
             className="clients-table-wrap"
             role="region"
             aria-label="Tabla de clientes"
+            aria-busy={isLoading}
             tabIndex={0}
           >
             <table className="clients-table">

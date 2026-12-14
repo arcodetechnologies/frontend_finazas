@@ -83,6 +83,85 @@
   background: #ebebfb;
   color: #555995;
 }
+.stat-blue {
+  background: linear-gradient(120deg, #f3f7fd, #fff);
+}
+.stat-blue .stat-icon {
+  background: #d9e7fb;
+  color: #1d4f9c;
+}
+.stat-yellow {
+  background: #ffe566;
+  border-color: #e0c430;
+}
+.stat-yellow .stat-icon {
+  background: #f5c400;
+  color: #5c4a00;
+}
+.stat-yellow h2,
+.stat-yellow .stat-value,
+.stat-yellow small {
+  color: #4a3b00;
+}
+.stat-bcr {
+  background: #0b4ea2;
+  border-color: #083d80;
+}
+.stat-bcr .stat-icon {
+  background: #ffffff24;
+  color: #fff;
+}
+.stat-bac {
+  background: #d3122a;
+  border-color: #a80e22;
+}
+.stat-bac .stat-icon {
+  background: #ffffff24;
+  color: #fff;
+}
+.stat-mutual {
+  background: #e67a1f;
+  border-color: #c46516;
+}
+.stat-mutual .stat-icon {
+  background: #ffffff24;
+  color: #fff;
+}
+.stat-red {
+  background: #c62828;
+  border-color: #9b1c1c;
+}
+.stat-red .stat-icon {
+  background: #ffffff24;
+  color: #fff;
+}
+.stat-total {
+  background: #2e9b57;
+  border-color: #217a43;
+}
+.stat-total .stat-icon {
+  background: #ffffff24;
+  color: #fff;
+}
+.stat-bcr h2,
+.stat-bcr .stat-value,
+.stat-bac h2,
+.stat-bac .stat-value,
+.stat-mutual h2,
+.stat-mutual .stat-value,
+.stat-red h2,
+.stat-red .stat-value,
+.stat-total h2,
+.stat-total .stat-value {
+  color: #fff;
+}
+.stat-bcr small,
+.stat-bac small,
+.stat-mutual small,
+.stat-red small,
+.stat-total small {
+  color: #ffffffcc;
+}
 .stat-error {
   margin: 10px 0 0;
   color: #8f392d;

@@ -1,0 +1,44 @@
+.list-skeleton {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  border: 1px solid #e2e9e3;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.list-skeleton-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 14px;
+}
+
+.list-skeleton-cell {
+  height: 14px;
+  border-radius: 7px;
+  background: linear-gradient(90deg, #edf2ee 25%, #f7faf8 50%, #edf2ee 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.list-skeleton-row:first-child .list-skeleton-cell {
+  height: 11px;
+  background-color: #e6ece7;
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .list-skeleton-cell {
+    animation: none;
+    background: #eef2ef;
+  }
+}

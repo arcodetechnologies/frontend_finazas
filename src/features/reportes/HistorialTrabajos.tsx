@@ -24,6 +24,7 @@ export function HistorialTrabajos() {
   const [filter, setFilter] = useState({
     clienteId: '',
     tipoServicio: '',
+    modalidadCobro: '',
     estado: '',
     fechaDesde: '',
     fechaHasta: '',
@@ -60,10 +61,18 @@ export function HistorialTrabajos() {
     [token, params, filter.page, soloPendientes],
   )
   const remote = useRemoteData(load, filter.search ? 250 : 0)
+  const servicioSeleccionado =
+    filter.tipoServicio === 'Vagoneta' && filter.modalidadCobro
+      ? `Vagoneta-${filter.modalidadCobro}`
+      : filter.tipoServicio
   const hayIva = (remote.data?.totalIva ?? 0) > 0
   const hayViajes = (remote.data?.totalViajes ?? 0) > 0
   function filtrar(key: keyof typeof filter, value: string | number) {
     setFilter((current) => ({ ...current, [key]: value, page: key === 'page' ? Number(value) : 1 }))
+  }
+  function elegirServicio(value: string) {
+    const [tipoServicio, modalidadCobro = ''] = value.split('-')
+    setFilter((current) => ({ ...current, tipoServicio, modalidadCobro, page: 1 }))
   }
   async function download() {
     if (downloading) return
@@ -101,12 +110,14 @@ export function HistorialTrabajos() {
           <Campo name="servicio" label="Servicio">
             <select
               id="servicio"
-              value={filter.tipoServicio}
-              onChange={(e) => filtrar('tipoServicio', e.target.value)}
+              value={servicioSeleccionado}
+              onChange={(e) => elegirServicio(e.target.value)}
             >
               <option value="">Todos los servicios</option>
-              <option>BackHoe</option>
-              <option>Vagoneta</option>
+              <option value="BackHoe">BackHoe</option>
+              <option value="Vagoneta">Vagoneta (hora y viaje)</option>
+              <option value="Vagoneta-Hora">Vagoneta por hora</option>
+              <option value="Vagoneta-Viaje">Vagoneta por viaje</option>
             </select>
           </Campo>
           <Campo name="estado" label="Estado">

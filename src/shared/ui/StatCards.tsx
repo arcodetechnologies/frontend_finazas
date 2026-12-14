@@ -8,7 +8,18 @@ export interface StatItem {
   label: string
   value: string | number
   icon: IconName
-  tone: 'mint' | 'green' | 'amber' | 'violet'
+  tone:
+    | 'mint'
+    | 'green'
+    | 'amber'
+    | 'violet'
+    | 'blue'
+    | 'yellow'
+    | 'bcr'
+    | 'bac'
+    | 'mutual'
+    | 'red'
+    | 'total'
   detail?: string
   format?: 'currency'
   action?: ReactNode
