@@ -120,8 +120,8 @@
   color: #fff;
 }
 .stat-mutual {
-  background: #e67a1f;
-  border-color: #c46516;
+  background: #b45309;
+  border-color: #92400e;
 }
 .stat-mutual .stat-icon {
   background: #ffffff24;
@@ -136,8 +136,8 @@
   color: #fff;
 }
 .stat-total {
-  background: #2e9b57;
-  border-color: #217a43;
+  background: #1f7a3f;
+  border-color: #176130;
 }
 .stat-total .stat-icon {
   background: #ffffff24;
@@ -161,6 +161,12 @@
 .stat-red small,
 .stat-total small {
   color: #ffffffcc;
+}
+/* Texto sólido en las tarjetas cuyo fondo exige 4.5:1 también para el detalle. */
+.stat-bac small,
+.stat-mutual small,
+.stat-total small {
+  color: #fff;
 }
 .stat-error {
   margin: 10px 0 0;
