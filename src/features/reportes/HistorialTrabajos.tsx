@@ -7,6 +7,7 @@ import {
   formatearDuracion,
   formatearHoras,
   materialesDeTrabajo,
+  type Trabajo,
 } from '../trabajos/types'
 import { formatearFecha } from '../../shared/format/fechas'
 import { formatearMoneda } from '../../shared/format/colones'
@@ -16,6 +17,7 @@ import { ClienteSelect } from '../finanzas/components/ClienteSelect'
 import { StatCards, type StatItem } from '../../shared/ui/StatCards'
 import { Paginacion } from '../../shared/ui/Paginacion'
 import { descargarPdf } from './descargarPdf'
+import { SeleccionTrabajos } from './SeleccionTrabajos'
 import { VistaPreviaPdf } from './VistaPreviaPdf'
 import './Reportes.css'
 export function HistorialTrabajos() {
@@ -34,14 +36,17 @@ export function HistorialTrabajos() {
   const [downloading, setDownloading] = useState(false),
     [downloadError, setDownloadError] = useState('')
   const [previewPath, setPreviewPath] = useState<string | null>(null)
+  const [seleccionados, setSeleccionados] = useState<Trabajo[]>([])
   const soloPendientes = filter.estado === 'Pendiente'
-  const params = new URLSearchParams(
+  const parametros = new URLSearchParams(
     [['excluirAnulados', 'true'], ...Object.entries(filter)]
       .filter(([key, value]) => key !== 'page' && value !== '')
       .map(([k, v]) =>
         k === 'estado' && v === 'Pendiente' ? ['soloConSaldo', 'true'] : [k, String(v)],
       ),
-  ).toString()
+  )
+  seleccionados.forEach((trabajo) => parametros.append('ids', trabajo.id))
+  const params = parametros.toString()
   const load = useCallback(
     async (signal: AbortSignal) => {
       const body = await apiRequest(`/trabajos?${params}&page=${filter.page}`, {
@@ -62,15 +67,21 @@ export function HistorialTrabajos() {
   )
   const remote = useRemoteData(load, filter.search ? 250 : 0)
   const servicioSeleccionado =
-    filter.tipoServicio === 'Vagoneta' && filter.modalidadCobro
-      ? `Vagoneta-${filter.modalidadCobro}`
-      : filter.tipoServicio
+    filter.modalidadCobro === 'Hora' && !filter.tipoServicio
+      ? 'Hora'
+      : filter.tipoServicio === 'Vagoneta' && filter.modalidadCobro
+        ? `Vagoneta-${filter.modalidadCobro}`
+        : filter.tipoServicio
   const hayIva = (remote.data?.totalIva ?? 0) > 0
   const hayViajes = (remote.data?.totalViajes ?? 0) > 0
   function filtrar(key: keyof typeof filter, value: string | number) {
     setFilter((current) => ({ ...current, [key]: value, page: key === 'page' ? Number(value) : 1 }))
   }
   function elegirServicio(value: string) {
+    if (value === 'Hora') {
+      setFilter((current) => ({ ...current, tipoServicio: '', modalidadCobro: 'Hora', page: 1 }))
+      return
+    }
     const [tipoServicio, modalidadCobro = ''] = value.split('-')
     setFilter((current) => ({ ...current, tipoServicio, modalidadCobro, page: 1 }))
   }
@@ -114,6 +125,7 @@ export function HistorialTrabajos() {
               onChange={(e) => elegirServicio(e.target.value)}
             >
               <option value="">Todos los servicios</option>
+              <option value="Hora">BackHoe y Vagoneta por hora (sin viajes)</option>
               <option value="BackHoe">BackHoe</option>
               <option value="Vagoneta">Vagoneta (hora y viaje)</option>
               <option value="Vagoneta-Hora">Vagoneta por hora</option>
@@ -159,6 +171,18 @@ export function HistorialTrabajos() {
             />
           </Campo>
         </div>
+        <SeleccionTrabajos
+          token={token}
+          seleccionados={seleccionados}
+          onChange={setSeleccionados}
+        />
+        {seleccionados.length > 0 && (
+          <p className="reporte-seleccion-aviso" role="status">
+            Se incluirán {seleccionados.length}{' '}
+            {seleccionados.length === 1 ? 'trabajo específico' : 'trabajos específicos'} además de
+            los resultados de los filtros.
+          </p>
+        )}
         <div className="gestion-account-actions">
           <button className="button-secondary" disabled={remote.isLoading} onClick={remote.reload}>
             Actualizar reporte
