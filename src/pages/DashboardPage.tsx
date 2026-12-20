@@ -249,7 +249,7 @@ export function DashboardPage() {
                       value: formatearMoneda(stats.data?.loQueTengoSinIva ?? 0),
                       icon: 'wallet',
                       tone: 'total',
-                      detail: 'Total de cuentas menos el IVA por pagar',
+                      detail: 'Total de cuentas',
                       format: 'currency',
                     },
                     {
